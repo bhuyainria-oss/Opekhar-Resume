@@ -34,7 +34,7 @@
 .t-clear header{border:0}.t-clear h2{border-bottom:.35mm solid #cfcad6;padding-bottom:.25em}.t-clear .ro{color:var(--c);font-weight:600}
 /* Awning: colour field across the top with a scalloped edge */
 .t-awning header{background:var(--c);color:#fff;padding:12mm var(--pad) 7mm}
-.sheet.t-awning header+.cols{background:radial-gradient(5.25mm at 50% 0,var(--c) 97%,#0000) 0 -.1mm/10.5mm 5.25mm repeat-x}
+.sheet.t-awning header+.cols{margin-top:-.5mm;background:radial-gradient(5.25mm at 50% 0,var(--c) 97%,#0000) 0 -.1mm/10.5mm 5.25mm repeat-x}
 .sheet.t-awning header+.cols .col{padding-top:12mm}
 .t-awning .ph{border-radius:4mm}
 /* Ledger: dates hang in a left margin */
