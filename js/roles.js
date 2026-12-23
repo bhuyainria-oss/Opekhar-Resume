@@ -66,7 +66,7 @@ Student or first job|Starting out|student,intern,trainee,apprentice,werkstudent,
   const LIST = [...lines(RAW).map(x => row(...x, LEAD.get(x[0]))), ...lines(RolesMore.rows).map(x => row(x[0], x[1], x[2], x[3], x[4], '', `${x[0]}, ${x[5]}`, x[6], x[7], x[8], x[9], x.slice(10)))];
   // The longest matching word wins, so "store manager" beats "store" and "care assistant" beats "assistant". On a tie the more special job, further down the list, wins.
   const match = t => {
-    t = ' ' + (t || '').toLowerCase().replace(/[^\p{L}\d']+/gu, ' ') + ' '; let best = null, len = 0;
+    t = ' ' + (t || '').toLowerCase().replace(/[^\p{L}\d']+/gu, ' ') + ' '; let best = LIST.find(r => r.lead && ' ' + r.lead.title.toLowerCase().replace(/[^\p{L}\d']+/gu, ' ') + ' ' === t) || null, len = 0; if (best) return best;
     for (const r of LIST) for (const w of [...r.words, r.name.toLowerCase()]) if (w.length >= len && t.includes(' ' + w)) { best = r; len = w.length; }
     return best;
   };
@@ -97,6 +97,7 @@ Student or first job|Starting out|student,intern,trainee,apprentice,werkstudent,
       summary = `${L.starter} ${['Looking for a first role where I can learn from an experienced team.', 'Ready to start right away and keen to learn.', 'Looking for a team that takes training seriously.', 'Now looking for a first full-time job.', 'Happy to start small and take on more step by step.'][k % 5]}`;
       sections = [edu(n, `Main subjects: ${top.slice(0, -1).join(', ')} and ${top.at(-1)}`), R.section('custom', { title: 'Practice and projects', items: [R.item({ role: 'Practical experience', from: String(2025 + k % 2), text: L.first })] }), R.section('work', { title: 'Other work', items: [R.item({ role: s[0], org: s[1], from: 'May 2025', to: k % 3 ? 'Present' : 'Sep 2026', text: s[2] })] })];
     } else sections = [R.section('work', { items: [w(r.now, r.now.pts), w(r.before, r.before.pts)] }), edu(0)];
+    if (summary.length < 95) summary += ` Skilled in ${cut(r.skills).slice(0, 3).map(Improve.soft).join(', ').replace(/, ([^,]+)$/, ' and $1')}.`;
     return { ...d, title: r.name + (level === 'senior' ? ', senior' : level ? ', starting out' : '') + ' example', tpl: T.id, color: T.color, font: T.font, summary, p: { ...d.p, name, role: title, email: mail + '@example.com', phone: '+49 30 23125 ' + String(k).padStart(3, '0'), city: r.now.place }, 
       sections: [...sections, R.section('skills', { text: skills }), ...(level || !r.person ? [R.section('langs', { items: TONGUES[k % TONGUES.length].map(([name, level]) => R.item({ name, level })) })] : [])] };
   }
