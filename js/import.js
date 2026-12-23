@@ -7,7 +7,7 @@ const Importer = (() => {
     lib.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.min.mjs', base).href;
     const task = lib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }), doc = await task.promise, out = [], sides = [];
     for (let n = 1; n <= Math.min(doc.numPages, 8); n++) {
-      const page = await doc.getPage(n), W = page.view[2], items = (await page.getTextContent()).items.filter(i => i.str?.trim())
+      const page = await doc.getPage(n), W = page.view[2]; let items = (await page.getTextContent()).items.filter(i => i.str?.trim())
         .map(i => ({ s: /^(\p{Lu} )+\p{Lu}$/u.test(i.str.trim()) ? i.str.replace(/ /g, '') : i.str, x: i.transform[4], y: i.transform[5], w: i.width, h: Math.hypot(i.transform[2], i.transform[3]) || 10 }));
       const rows = list => {
         const l = []; list.sort((a, b) => b.y - a.y || a.x - b.x);
@@ -25,6 +25,12 @@ const Importer = (() => {
         const cross = items.filter(i => i.x < x - 1 && i.x + i.w > x + 1).length, L = items.filter(i => i.x + i.w <= x + 1), Rt = items.filter(i => i.x >= x - 1);
         const left = new Set(Rt.map(i => Math.round(i.x))).size, starts = Rt.filter(i => Math.abs(i.x - Math.min(...Rt.map(k => k.x))) < 14).length;
         if (cross < best && rows([...L]).length >= 6 && starts >= 6 && left && rows([...L]).some(isHead) && rows([...Rt]).some(isHead)) { best = cross; cut = x; }   // real columns each have a heading
+      }
+      // A header across the full width above two columns: read it as one piece first
+      if (cut && n === 1) {
+        const tops = [...new Set(items.map(i => Math.round(i.y)))].sort((a, b) => b - a), head = tops.find(y => { const r = items.filter(i => Math.round(i.y) === y); return isHead(rows([...r]).join(' ')) || r.some(i => isHead(i.s)); }), band = items.filter(i => i.y > (head ?? 1e9) + 4);
+        const across = band.some(a => a.x < cut && band.some(b => b.x >= cut && Math.abs(b.y - a.y) < a.h * .45 && b.x - a.x - a.w > 0 && b.x - a.x - a.w < a.h * 4)) || band.some(i => i.x < cut - 20 && i.x + i.w > cut + 20);
+        if (across && band.length < items.length * .4) { out.push(...rows([...band])); items = items.filter(i => !band.includes(i)); }
       }
       if (cut) { const L = items.filter(i => i.x < cut), Q = items.filter(i => i.x >= cut), big = l => Math.max(...l.map(i => i.h)); const [a, b] = big(L) >= big(Q) ? [L, Q] : [Q, L]; out.push(...rows(a)); sides.push(...rows(b)); }
       else out.push(...rows(items));

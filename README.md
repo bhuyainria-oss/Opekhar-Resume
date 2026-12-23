@@ -5,10 +5,10 @@ A free resume and cover letter builder. It works without an account. Signing in 
 ## What it does
 
 - Guided form with a live preview split into real pages
-- Sixteen original templates, any colour, four fonts, margins, spacing, heading and date styles, A4 or US Letter
+- 34 original templates, any colour, four fonts, margins, spacing, heading and date styles, A4 or US Letter
 - Drag to reorder sections, custom sections, undo and redo
 - Upload an old resume (PDF, .docx, .txt), read in the browser
-- Phrases, skills and finished example resumes for 53 jobs
+- Phrases, skills and 526 finished example resumes: 176 jobs, 175 of them at three career levels
 - Progress score and one-tap fit to one page
 - Tap the preview to edit that spot
 - Matching cover letter, with a first draft from the resume
@@ -44,7 +44,9 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `js/pdf.js`, `fonts/pdf/` | PDF export: copies the browser's layout, embeds the fonts, no library |
 | `js/docx.js` | Word export |
 | `js/import.js` | Reads uploaded resumes |
-| `js/roles.js` | 53 jobs: phrases, skills and a finished example each |
+| `js/roles.js`, `js/roles-more.js` | 176 jobs: phrases, skills and up to three finished examples each. All invented |
+| `js/rewrite.js` | Sentence rules: spelling, nouns to verbs, passive to active, cause and result, splitting, similar points. No AI |
+| `js/adapt.js` | Reads a job ad, scores the match and proposes changes to the resume |
 | `examples.html`, `js/examples.js` | Example gallery |
 | `impressum.html`, `privacy.html`, `js/legal.js` | Legal pages |
 | `js/improve.js` | Rewrites points and writes a profile by fixed rules, without AI |
@@ -82,4 +84,4 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=9`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=10`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.

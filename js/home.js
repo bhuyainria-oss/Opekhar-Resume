@@ -8,6 +8,9 @@
   };
   const fan = document.getElementById('fan'), grid = document.getElementById('grid');
   grid.innerHTML = R.TEMPLATES.map(t => `<a href="builder.html#use-${t.id}"><div class="slot"></div><h3>${t.name}</h3><p>${t.note}</p></a>`).join('');
+  const slots = [...grid.querySelectorAll('.slot')], see = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting && !e.target.firstChild) e.target.append(draw(R.TEMPLATES[slots.indexOf(e.target)], e.target.clientWidth)); }), { rootMargin: '400px' });
+  const cards = [...grid.children]; cards.slice(12).forEach(c => { c.hidden = true; });
+  document.getElementById('all').onclick = e => { cards.forEach(c => { c.hidden = false; }); e.target.parentNode.remove(); slots.forEach(s => { s.style.minHeight = s.clientWidth * H / W + 'px'; }); cards[12].focus(); };
   let last = 0;
   const paint = () => {
     if (innerWidth === last) return; last = innerWidth;
@@ -15,7 +18,7 @@
     fan.replaceChildren(...[['lantern', w - pw * .82, 60, 7], ['shoreline', 0, 70, -6], ['awning', (w - pw) / 2, 16, 0]].map(([id, x, y, r]) => {
       const p = draw(R.TEMPLATES.find(t => t.id === id), pw); p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.rotate = r + 'deg'; return p;
     }));
-    grid.querySelectorAll('.slot').forEach((s, i) => s.replaceChildren(draw(R.TEMPLATES[i], s.clientWidth)));
+    grid.querySelectorAll('.slot').forEach(s => { s.replaceChildren(); s.style.minHeight = s.clientWidth * H / W + 'px'; see.unobserve(s); see.observe(s); });
   };
   R.ready().then(paint);
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 150); });

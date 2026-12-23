@@ -22,3 +22,4 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;padding-block:24px;background:#2
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:6px 15px;border:1.5px solid var(--line);border-radius:22px;background:none;cursor:pointer}.chips [aria-pressed=true]{background:#231a35;color:#fff;border-color:#231a35}
 .ex .slot{display:block;aspect-ratio:210/297;background:#fff;border-radius:8px;outline:1px solid var(--line)}
 .ex h2{font-size:20px;margin-top:14px}
+#groups{margin-top:12px}@media(max-width:520px){#groups,#levels{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none}#groups{margin-top:4px}.chips button{flex:none}}.tools h3 a{color:inherit}

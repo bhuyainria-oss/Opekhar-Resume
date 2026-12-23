@@ -78,10 +78,49 @@
 .t-gallery .main .b{padding-left:38mm}.t-gallery .main .b.s{display:grid;grid-template-columns:33mm minmax(0,1fr);gap:0 5mm;padding-left:0;border-top:.25mm solid #cfcad6;padding-top:.8em}.t-gallery .main .b.s>*{grid-column:2}.t-gallery .main .b.s>h2,.t-gallery .main .b.s>[data-f=summary]>h2{grid-column:1;grid-row:1}.t-gallery .main .b.s>[data-f=summary]{grid-column:1/-1;display:grid;grid-template-columns:subgrid}.t-gallery h1{font-weight:800}.t-gallery .ph{border-radius:2mm}
 /* Harbour: solid column on the left */
 .t-harbour .cols{grid-template-columns:63mm minmax(0,1fr)}.t-harbour .side{grid-area:1/1;background:var(--c);color:#fff;padding:calc(15mm*var(--m,1)) calc(8mm*var(--m,1)) calc(12mm*var(--m,1)) calc(10mm*var(--m,1))}.t-harbour .main{grid-area:1/2;padding:calc(15mm*var(--m,1)) calc(14mm*var(--m,1)) calc(13mm*var(--m,1)) calc(11mm*var(--m,1))}.t-harbour .side :is(h2,.d,.o,.lv i){color:#fff}.t-harbour .side li{background-image:radial-gradient(closest-side,#fff 92%,#0000)}.t-harbour .side :is(.tg,.lv) li{background:none}.t-harbour .ph{width:38mm;height:38mm;border-radius:3mm;margin-bottom:6mm}.t-harbour h1{font-weight:500}
+/* Atelier: contact on the right */
+.t-atelier header{border-bottom:.35mm solid var(--c);margin:0 var(--pad);padding:var(--pad) 0 6mm}.t-atelier header>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8mm;align-items:start}.t-atelier h1,.t-atelier .ro{grid-column:1}.t-atelier header .ct{grid-area:1/2/span 3/3;display:block;margin:0;text-align:right}.t-atelier header .ct span{display:block}.t-atelier h1{font-weight:800;letter-spacing:-.01em}.t-atelier .ph{border-radius:3mm}
+/* Templates with a header above two columns */
+.tp header+.cols .col{padding-top:8mm}.sheet.tp .side{padding:calc(15mm*var(--m,1)) calc(9mm*var(--m,1)) calc(13mm*var(--m,1)) calc(9mm*var(--m,1))}.sheet.tp .main{padding:calc(15mm*var(--m,1)) calc(14mm*var(--m,1)) calc(13mm*var(--m,1))}.sheet.tp header+.cols .col{padding-top:8mm}
+/* Marquee: solid header, tinted column on the right */
+.t-marquee header{background:var(--c);color:#fff;padding:11mm calc(14mm*var(--m,1)) 9mm}.t-marquee .cols{grid-template-columns:minmax(0,1fr) 60mm}.t-marquee .main{grid-area:1/1}.t-marquee .side{grid-area:1/2;background:color-mix(in srgb,var(--c) 11%,#fff)}.t-marquee .ph{border-radius:3mm;width:30mm;height:30mm}
+/* Timeline: jobs along a line */
+.t-timeline .main>.b{margin:0;padding:calc(.85em*var(--g,1)) 0 0 7mm;border-left:.5mm solid color-mix(in srgb,var(--c) 32%,#fff)}.t-timeline .main>.b.c{padding-top:calc(.2em*var(--g,1))}.t-timeline .main>.b.s{padding-top:calc(1.5em*var(--g,1))}.sheet.t-timeline .col>.b:first-child{padding-top:0}.t-timeline .main .eh{margin-left:-8.75mm;padding-left:8.75mm;background:radial-gradient(closest-side,var(--c) 95%,#0000) 0 .2em/3mm 3mm no-repeat}.t-timeline .ro{color:var(--c);font-weight:600}
+/* Folio: centred between rules */
+.t-folio header{display:block;text-align:center;margin:0 var(--pad);padding:var(--pad) 0 0}.t-folio header>div{border-top:.9mm solid var(--c);padding-top:7mm}.t-folio .ct{justify-content:center;border-top:.25mm solid var(--c);border-bottom:.25mm solid var(--c);padding:2mm 0;margin-top:5mm}.t-folio .ph{margin:5mm auto 0;border-radius:0}.t-folio h1{font-weight:500;font-size:2.8em}.t-folio h2{text-align:center;color:#26242b;font-weight:600}
+/* Satchel: rounded card on the right */
+.t-satchel .cols{grid-template-columns:minmax(0,1fr) 68mm}.t-satchel .main{grid-area:1/1;padding:calc(16mm*var(--m,1)) calc(8mm*var(--m,1)) calc(13mm*var(--m,1)) calc(15mm*var(--m,1))}.t-satchel .side{grid-area:1/2;margin:calc(12mm*var(--m,1)) calc(12mm*var(--m,1)) calc(12mm*var(--m,1)) 0;padding:8mm 7mm;background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:7mm}.t-satchel h1{color:var(--c);font-weight:800}.t-satchel .ph{width:42mm;height:42mm;border-radius:7mm;margin:0 0 6mm}
+/* Ribbon: contact on a band */
+.t-ribbon header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 7mm;padding-bottom:0}.t-ribbon header>div{display:contents}.t-ribbon h1,.t-ribbon .ro{grid-column:1}.t-ribbon h1{align-self:end}.t-ribbon .ro{align-self:start}.t-ribbon .ph{grid-area:1/2/span 2/3;border-radius:3mm}.t-ribbon header .ct{grid-column:1/-1;margin:5mm calc(var(--pad)*-1) 0;padding:2.4mm var(--pad);background:var(--c);color:#fff}.t-ribbon h1{font-weight:800}
+/* Terrace: wide header, narrow column on the left */
+.t-terrace header{padding:14mm calc(14mm*var(--m,1)) 7mm;border-bottom:1.4mm solid var(--c)}.t-terrace .cols{grid-template-columns:58mm minmax(0,1fr)}.t-terrace .side{grid-area:1/1}.t-terrace .main{grid-area:1/2}.sheet.t-terrace .main{padding-left:calc(9mm*var(--m,1));border-left:.25mm solid #cfcad6}.sheet.t-terrace .side{padding-left:calc(14mm*var(--m,1));padding-right:calc(5mm*var(--m,1))}.t-terrace h1{font-weight:500;font-size:2.9em}.t-terrace .ph{border-radius:0}
+/* Bars: titles on solid bars */
+.t-bars h2{background:var(--c);color:#fff;padding:.24em .7em .28em}.t-bars h1{color:var(--c);font-weight:800}.t-bars .ph{border-radius:0}
+/* Monolith: dark block */
+.t-monolith header{background:var(--c);color:#fff;margin:0;padding:17mm var(--pad) 11mm;border-bottom:1.6mm solid color-mix(in srgb,var(--c) 45%,#fff)}.t-monolith h1{font-size:3.1em;font-weight:700}.t-monolith .ph{border-radius:0;width:32mm;height:32mm}.t-monolith h2{color:#26242b;font-size:1.25em}.sheet.t-monolith header+.cols .col{padding-top:9mm}
+/* Avenue: two open columns */
+.t-avenue header{padding:15mm calc(14mm*var(--m,1)) 0}.t-avenue .cols{grid-template-columns:minmax(0,1fr) 62mm}.t-avenue .main{grid-area:1/1}.t-avenue .side{grid-area:1/2}.sheet.t-avenue .main{padding-right:calc(6mm*var(--m,1))}.sheet.t-avenue .side{padding-right:calc(14mm*var(--m,1))}.t-avenue h2{border-top:.5mm solid var(--c);padding-top:.4em}.t-avenue h1{font-size:3em;font-weight:800;letter-spacing:-.01em}.t-avenue .ro{color:var(--c);font-weight:600}
+/* Underscore: short lines */
+.t-underscore h2{width:fit-content;border-bottom:1.1mm solid var(--c);padding-bottom:.12em;color:#26242b;font-size:1.28em}.t-underscore h1{font-weight:800;font-size:2.9em}.t-underscore .ro{color:var(--c);font-weight:600}.t-underscore .ph{border-radius:50% 50% 50% 0}
+/* Frame: thin border on every page */
+.t-frame{--pad:calc(19mm*var(--m,1))}.t-frame::before{content:"";position:absolute;inset:8mm;border:.4mm solid var(--c)}.t-frame h1{font-weight:500;color:var(--c)}.t-frame h2{border-bottom:.25mm solid #cfcad6;padding-bottom:.2em}.t-frame .ph{border-radius:0}
+/* Beacon: clean header, solid column on the left */
+.t-beacon header{padding:13mm calc(14mm*var(--m,1)) 8mm}.t-beacon h1{color:var(--c);font-weight:800;font-size:2.8em}.t-beacon .cols{grid-template-columns:62mm minmax(0,1fr)}.t-beacon .side{grid-area:1/1;background:var(--c);color:#fff}.t-beacon .main{grid-area:1/2}.sheet.t-beacon .side{padding-left:calc(14mm*var(--m,1))}.sheet.t-beacon .main{padding-left:calc(10mm*var(--m,1))}.t-beacon .side :is(h2,.d,.o,.lv i){color:#fff}.t-beacon .side li{background-image:radial-gradient(closest-side,#fff 92%,#0000)}.t-beacon .side :is(.tg,.lv) li{background:none}.t-beacon .ph{border-radius:3mm}
+/* Pillbox: rounded titles */
+.t-pillbox h2{width:fit-content;background:var(--c);color:#fff;border-radius:5mm;padding:.2em 1.1em .26em}.t-pillbox h1{font-size:2.9em;color:var(--c)}.t-pillbox .ph{border-radius:8mm;width:30mm;height:30mm}
+/* Starboard: header on the right */
+.t-starboard header{flex-direction:row-reverse;text-align:right}.t-starboard .ct{justify-content:flex-end}.t-starboard h1{color:var(--c)}.t-starboard h2{border-bottom:.8mm solid var(--c);padding-bottom:.2em;color:#26242b}.t-starboard .ph{border-radius:2mm}
+/* Mist: titles on pale bands */
+.t-mist h2{background:color-mix(in srgb,var(--c) 11%,#fff);border-left:1.6mm solid var(--c);padding:.28em .7em .32em}.t-mist h1{font-weight:800}.t-mist .ro{color:var(--c);font-weight:600}.t-mist .ph{border-radius:4mm}
+/* Vellum: light serif, much air */
+.t-vellum{--pad:calc(21mm*var(--m,1))}.t-vellum h1{font-weight:400;font-size:3.3em}.t-vellum .ro{color:var(--c)}.t-vellum h2{font-weight:400;font-size:1.4em}.t-vellum .r{font-weight:600}.t-vellum header{border:0}.t-vellum .ph{border-radius:50%}
+/* Mezzanine: tinted header and column in one field */
+.t-mezzanine header{background:color-mix(in srgb,var(--c) 12%,#fff);padding:12mm calc(14mm*var(--m,1)) 9mm}.t-mezzanine .cols{grid-template-columns:60mm minmax(0,1fr)}.t-mezzanine .side{grid-area:1/1;background:color-mix(in srgb,var(--c) 12%,#fff)}.t-mezzanine .main{grid-area:1/2}.sheet.t-mezzanine .side{padding-left:calc(14mm*var(--m,1));padding-right:calc(6mm*var(--m,1))}.sheet.t-mezzanine header+.cols .side{padding-top:2mm}.sheet.t-mezzanine .main{padding-left:calc(10mm*var(--m,1))}.t-mezzanine :is(h1,.ro){color:var(--c)}.t-mezzanine h1{font-weight:800}.t-mezzanine .ph{border-radius:50% 50% 0 50%}
 /* Heading styles a person can choose over the template's own */
+.sheet:is(.h-plain,.h-line,.h-bar) .col h2{width:auto;border-radius:0}
 .sheet.h-plain .col h2{border:0;background:none;color:var(--c);padding:0;margin-left:0;display:block;text-align:left}.sheet.h-plain .col h2::before,.sheet.h-plain .col h2::after,.sheet.h-line .col h2::before,.sheet.h-line .col h2::after,.sheet.h-bar .col h2::before,.sheet.h-bar .col h2::after{display:none}
 .sheet.h-line .col h2{border:0;border-bottom:.4mm solid var(--c);background:none;color:var(--c);padding:0 0 .2em;margin-left:0;display:block;text-align:left}
 .sheet.h-bar .col h2{border:0;border-left:1.3mm solid var(--c);background:none;color:var(--c);padding:0 0 0 2.6mm;margin-left:0;display:block;text-align:left}
 .sheet.h-caps .col h2{text-transform:uppercase;letter-spacing:.07em;font-size:1em}
-.sheet:is(.t-lantern,.t-harbour):is(.h-plain,.h-line,.h-bar) .side h2{color:#fff;border-color:#fff}
+.sheet:is(.t-lantern,.t-harbour,.t-beacon):is(.h-plain,.h-line,.h-bar) .side h2{color:#fff;border-color:#fff}
 .t-ledger:is(.h-plain,.h-line,.h-bar) .main h2{margin-left:-36mm}

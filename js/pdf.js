@@ -45,22 +45,25 @@ const Pdf = (() => {
 
   // ---------- reading one page ----------
   async function read(sheet, doc) {
-    const O = sheet.getBoundingClientRect(), H = O.height, W = O.width, MM = 96 / 25.4, bg = [], runs = [], links = [], photos = [], at = e => { const r = e.getBoundingClientRect(); return { x: r.left - O.left, y: r.top - O.top, w: r.width, h: r.height }; };
+    const O = sheet.getBoundingClientRect(), H = O.height, W = O.width, MM = 96 / 25.4, bg = [], runs = [], dots = [], links = [], photos = [], at = e => { const r = e.getBoundingClientRect(); return { x: r.left - O.left, y: r.top - O.top, w: r.width, h: r.height }; };
     const main = color(doc.color.replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a, 16)}, ${parseInt(b, 16)}, ${parseInt(c, 16)})`)), box = (c, ...a) => { if (c) bg.push(rgb(c) + '\n' + shape(...a, H) + ' f'); }, tri = (c, p) => bg.push(rgb(c) + '\n' + p.map(([x, y], i) => `${n(x * PT)} ${n((H - y) * PT)} ${i ? 'l' : 'm'}`).join('\n') + ' h f');
     const T = sheet.className, head = sheet.querySelector('header');
     if (T.includes('t-spine')) box(main, 0, 0, 8 * MM, H, [0, 0, 0, 0]);
+    if (T.includes('t-frame')) { const a = 8 * MM, t = .4 * MM; for (const q of [[a, a, W - 2 * a, t], [a, H - a - t, W - 2 * a, t], [a, a, t, H - 2 * a], [W - a - t, a, t, H - 2 * a]]) box(main, ...q, [0, 0, 0, 0]); }
     if (T.includes('t-kite') && head) { tri(mix(main, .28), [[W - 30 * MM, 0], [W, 0], [W, 60 * MM]]); tri(main, [[W - 52 * MM, 0], [W, 0], [W, 44 * MM]]); }
     for (const e of sheet.querySelectorAll('*')) {
       const cs = getComputedStyle(e); if (cs.display === 'none') continue; const b = at(e); if (!b.w || !b.h) continue;
       box(color(cs.backgroundColor), b.x, b.y, b.w, b.h, radii(cs, b.w, b.h));
       for (const [s, x, y, w, h] of [['Top', b.x, b.y, b.w, 0], ['Bottom', b.x, b.y + b.h, b.w, 0], ['Left', b.x, b.y, 0, b.h], ['Right', b.x + b.w, b.y, 0, b.h]]) { const t = parseFloat(cs[`border${s}Width`]); if (t && cs[`border${s}Style`] !== 'none') box(color(cs[`border${s}Color`]), s === 'Right' ? x - t : x, s === 'Bottom' ? y - t : y, w || t, h || t, [0, 0, 0, 0]); }
       if (e.tagName === 'LI' && cs.backgroundImage.includes('radial')) { const f = parseFloat(cs.fontSize), r = .157 * f; box(color((cs.backgroundImage.match(/(rgba?|color)\([^)]*\)/) || [])[0]) || main, b.x + .32 * f - r, b.y + .73 * f - r, 2 * r, 2 * r, [r, r, r, r]); }
+      if (T.includes('t-timeline') && e.matches('.main .eh')) dots.push(() => { const f = parseFloat(cs.fontSize), o = 3 * MM * .475; box(main, b.x + 1.5 * MM - o, b.y + .2 * f + 1.5 * MM - o, 2 * o, 2 * o, [o, o, o, o]); });
       if (e.classList.contains('cols') && T.includes('t-awning') && head) for (let x = 0, r = 5.25 * MM, y = b.y - .1 * MM; x < b.w; x += 2 * r) { const o = r * .985; bg.push(`q 0 0 ${n(W * PT)} ${n((H - y) * PT)} re W n\n${rgb(main)}\n${shape(x + r - o, y - o, 2 * o, 2 * o, [o, o, o, o], H)} f Q`); }
       if (e.classList.contains('side') && T.includes('t-fold')) box(main, b.x, b.y + 16 * MM, .3 * MM, b.h - 32 * MM, [0, 0, 0, 0]);
       if (e.tagName === 'H2' && T.includes('t-column') && !/h-(plain|line|bar)/.test(T)) { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), g = parseFloat(cs.fontSize), y = b.y + (b.h - parseFloat(cs.paddingBottom)) / 2; box(main, b.x, y, t.left - O.left - g - b.x, .25 * MM, [0, 0, 0, 0]); box(main, t.right - O.left + g, y, b.x + b.w - (t.right - O.left + g), .25 * MM, [0, 0, 0, 0]); }
       if (e.tagName === 'IMG') photos.push({ e, b, r: radii(cs, b.w, b.h) });
       if (e.tagName === 'A') for (const r of e.getClientRects()) links.push({ url: e.href, x: r.left - O.left, y: r.top - O.top, w: r.width, h: r.height });
     }
+    dots.forEach(f => f());
     // Text: one entry per line and style, with the exact place of every letter
     const walk = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT), range = document.createRange();
     for (let t; (t = walk.nextNode());) {

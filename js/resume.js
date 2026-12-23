@@ -20,7 +20,25 @@ const Resume = (() => {
     { id: 'signal', name: 'Signal', note: 'A thick coloured line, then plain text.', font: 'Gabarito', color: '#b3321f' },
     { id: 'gallery', name: 'Gallery', note: 'Section titles in their own narrow column.', font: 'Source Sans', color: '#231a35' },
     { id: 'harbour', name: 'Harbour', note: 'Solid column on the left, calm on the right.', font: 'Source Serif', color: '#1f5f8b', side: true },
-    { id: 'compact', name: 'Compact', note: 'Fits a long career on fewer pages.', font: 'Source Sans', color: '#231a35' }
+    { id: 'compact', name: 'Compact', note: 'Fits a long career on fewer pages.', font: 'Source Sans', color: '#231a35' },
+    { id: 'atelier', name: 'Atelier', note: 'Name on the left, contact on the right.', font: 'Figtree', color: '#231a35' },
+    { id: 'marquee', name: 'Marquee', note: 'Solid header above two columns.', font: 'Source Sans', color: '#0f6e78', side: true, top: true },
+    { id: 'timeline', name: 'Timeline', note: 'Your jobs along one line.', font: 'Figtree', color: '#b3321f' },
+    { id: 'folio', name: 'Folio', note: 'Centred between fine rules, like a title page.', font: 'Source Serif', color: '#231a35' },
+    { id: 'satchel', name: 'Satchel', note: 'Contact and skills on a rounded card.', font: 'Figtree', color: '#34406e', side: true },
+    { id: 'ribbon', name: 'Ribbon', note: 'Contact details on a coloured ribbon.', font: 'Source Sans', color: '#8c1d4f' },
+    { id: 'terrace', name: 'Terrace', note: 'Wide header, narrow column on the left.', font: 'Source Serif', color: '#0f6e78', side: true, top: true },
+    { id: 'bars', name: 'Bars', note: 'Section titles on solid bars.', font: 'Source Sans', color: '#1f5f8b' },
+    { id: 'monolith', name: 'Monolith', note: 'A dark block for the name, strict and calm.', font: 'Gabarito', color: '#231a35' },
+    { id: 'avenue', name: 'Avenue', note: 'Two open columns, no colour fields.', font: 'Figtree', color: '#7a4a12', side: true, top: true },
+    { id: 'underscore', name: 'Underscore', note: 'Short thick lines under the titles.', font: 'Figtree', color: '#0f6e78' },
+    { id: 'frame', name: 'Frame', note: 'A thin border around every page.', font: 'Source Serif', color: '#7a4a12' },
+    { id: 'beacon', name: 'Beacon', note: 'Clean header, solid column on the left.', font: 'Source Sans', color: '#34406e', side: true, top: true },
+    { id: 'pillbox', name: 'Pillbox', note: 'Rounded titles, friendly look.', font: 'Gabarito', color: '#8c1d4f' },
+    { id: 'starboard', name: 'Starboard', note: 'Name and contact on the right.', font: 'Source Sans', color: '#1f5f8b' },
+    { id: 'mist', name: 'Mist', note: 'Titles on pale bands.', font: 'Figtree', color: '#4a2545' },
+    { id: 'vellum', name: 'Vellum', note: 'Light serif with plenty of air.', font: 'Source Serif', color: '#8c1d4f' },
+    { id: 'mezzanine', name: 'Mezzanine', note: 'Tinted header and column, one soft field.', font: 'Figtree', color: '#b3321f', side: true, top: true }
   ];
   const FONTS = ['Source Sans', 'Source Serif', 'Figtree', 'Gabarito'];
   const COLORS = ['#231a35', '#1f5f8b', '#0f6e78', '#4a2545', '#b3321f', '#7a4a12', '#8c1d4f', '#34406e'];
@@ -126,7 +144,7 @@ const Resume = (() => {
     const photo = d.showPhoto && p.photo ? `<img class="ph" alt="" src="${esc(p.photo)}">` : '';
     const name = `<h1 data-f="p.name">${esc(p.name || 'Your name')}</h1>${p.role ? `<p class="ro" data-f="p.role">${esc(p.role)}</p>` : ''}`;
     let main = [], side = [];
-    if (T.side) {
+    if (T.side && !T.top) {
       main.push(['', name]);
       if (photo) side.push(['', photo]);
       if (contact(p)) side.push(['s', `<h2>${W.contact}</h2><div class="ct" data-f="p.email">${contact(p)}</div>`]);
@@ -149,9 +167,9 @@ const Resume = (() => {
     const sheet = n => {
       while (sheets.length <= n) {
         const e = document.createElement('div'), first = !sheets.length;
-        e.className = `sheet t-${d.tpl} h-${d.heads}`;
+        e.className = `sheet t-${d.tpl} h-${d.heads}${T.top ? ' tp' : ''}`;
         e.style.cssText = `--c:${d.color};--fs:${d.size};--lh:${d.lh};--m:${d.margin};--g:${d.gap};--ff:"${d.font}";--w:${PAPER[d.paper][0]};--h:${PAPER[d.paper][1]}`;
-        e.innerHTML = `${first && !T.side ? `<header><div>${name}<div class="ct" data-f="p.email">${contact(p)}</div></div>${photo}</header>` : ''}<div class="cols"><div class="col main"></div>${T.side ? '<div class="col side"></div>' : ''}</div>`;
+        e.innerHTML = `${first && (!T.side || T.top) ? `<header><div>${name}<div class="ct" data-f="p.email">${contact(p)}</div></div>${photo}</header>` : ''}<div class="cols"><div class="col main"></div>${T.side ? '<div class="col side"></div>' : ''}</div>`;
         stage.append(e); sheets.push(e);
       }
       return sheets[n];
