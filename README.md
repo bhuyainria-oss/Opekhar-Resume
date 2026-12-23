@@ -5,8 +5,11 @@ A free resume and cover letter builder. It works without an account. Signing in 
 ## What it does
 
 - Guided form with a live preview split into real pages
-- Six original templates, any colour, four fonts, A4 or US Letter
+- Twelve original templates, any colour, four fonts, A4 or US Letter
 - Drag to reorder sections, custom sections, undo and redo
+- Upload an old resume (PDF, .docx, .txt), read in the browser
+- Phrases, skills and example resumes for 15 kinds of job
+- Progress score and one-tap fit to one page
 - Matching cover letter
 - Several resumes, with copy, backup and restore
 - Resume check, job ad word match and an application tracker
@@ -32,11 +35,14 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `builder.html`, `css/builder.css`, `js/builder.js` | Editor |
 | `js/resume.js`, `css/resume.css` | Data model, page splitting and templates |
 | `js/docx.js` | Word export |
+| `js/import.js` | Reads uploaded resumes |
+| `js/roles.js` | Phrases and skills by job |
+| `js/improve.js` | Rewrites work points by fixed rules, without AI |
 | `js/cloud.js`, `js/config.js` | Accounts, syncing and share links |
 | `view.html`, `js/view.js` | Page behind a share link |
 | `supabase/migrations/` | Database tables and access rules |
 | `supabase/functions/join/` | Server function that creates an invited account |
-| `vendor/` | Supabase browser library (MIT) |
+| `vendor/` | Supabase browser library (MIT) and pdf.js (Apache 2.0) |
 | `fonts/` | Self-hosted fonts under the SIL Open Font License |
 
 To add a template, add an entry to `TEMPLATES` in `js/resume.js` and its rules, starting with `.t-yourid`, in `css/resume.css`.
@@ -60,4 +66,4 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=3`. Raise the number in all three HTML files when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=4`. Raise the number in all three HTML files when you change a script or style, so visitors get the new file straight away.

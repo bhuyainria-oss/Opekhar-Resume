@@ -10,7 +10,13 @@ const Resume = (() => {
     { id: 'ledger', name: 'Ledger', note: 'Dates in the margin, easy to scan.', font: 'Source Serif', color: '#231a35' },
     { id: 'shoreline', name: 'Shoreline', note: 'Soft tinted column on the left.', font: 'Figtree', color: '#0f6e78', side: true },
     { id: 'lantern', name: 'Lantern', note: 'Solid column on the right, large photo.', font: 'Source Sans', color: '#4a2545', side: true },
-    { id: 'column', name: 'Column', note: 'Centred and bookish.', font: 'Source Serif', color: '#7a4a12' }
+    { id: 'column', name: 'Column', note: 'Centred and bookish.', font: 'Source Serif', color: '#7a4a12' },
+    { id: 'kite', name: 'Kite', note: 'A folded corner of colour, plain below.', font: 'Figtree', color: '#0f6e78' },
+    { id: 'poster', name: 'Poster', note: 'A very large name. Good for short resumes.', font: 'Gabarito', color: '#8c1d4f' },
+    { id: 'tabs', name: 'Tabs', note: 'Section headings on coloured tabs.', font: 'Source Sans', color: '#34406e' },
+    { id: 'fold', name: 'Fold', note: 'Two columns split by a fine line.', font: 'Source Serif', color: '#1f5f8b', side: true },
+    { id: 'spine', name: 'Spine', note: 'A band of colour down the edge.', font: 'Figtree', color: '#4a2545' },
+    { id: 'compact', name: 'Compact', note: 'Fits a long career on fewer pages.', font: 'Source Sans', color: '#231a35' }
   ];
   const FONTS = ['Source Sans', 'Source Serif', 'Figtree', 'Gabarito'];
   const COLORS = ['#231a35', '#1f5f8b', '#0f6e78', '#4a2545', '#b3321f', '#7a4a12', '#8c1d4f', '#34406e'];

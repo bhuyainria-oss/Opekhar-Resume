@@ -1,5 +1,5 @@
 {
-  const R = Resume, { esc } = R, $ = i => document.getElementById(i), KEY = 'opekhar.v1', MM = 96 / 25.4;
+  const R = Resume, R_ = Roles, { esc } = R, $ = i => document.getElementById(i), KEY = 'opekhar.v1', MM = 96 / 25.4;
   const TABS = [['content', 'Content'], ['design', 'Design'], ['letter', 'Cover letter'], ['check', 'Check'], ['match', 'Job match'], ['tracker', 'Tracker']];
   const STAGES = ['Saved', 'Applied', 'Interview', 'Offer', 'Closed'];
   const STARTERS = ['Reduced [problem] by [number]% by [what you did]', 'Led a team of [number] to deliver [result]', 'Handled [number] [customers, orders or cases] a [day or week]', 'Trained [number] new colleagues in [topic]', 'Introduced [tool or process], saving [time or cost]', 'Planned and ran [event or project] for [audience]'];
@@ -62,6 +62,7 @@
     $('info').textContent = `${view === 'letter' ? 'Cover letter' : 'Resume'}, ${count} page${count > 1 ? 's' : ''}`;
     $('paper').replaceChildren(...sheets.map(s => wrap(s, Math.max(200, Math.min(room, 760)))));
     if (tab === 'check') $('checks').innerHTML = checks();
+    if ($('meter')) $('meter').innerHTML = meter();
   }
 
   // ---------- form ----------
@@ -75,20 +76,23 @@
     const K = R.KINDS[s.kind], at = `sections.${i}`; let body = '';
     if (K.form === 'entries') body = s.items.map((it, n) => {
       const q = `${at}.items.${n}`, x = `data-s="${i}" data-i="${n}"`;
-      return `<details class="it" data-id="${it.id}" ${open.has(it.id) ? 'open' : ''}><summary><b>${esc([it.role, it.org].filter(Boolean).join(', ') || 'New entry')}</b>${n ? act('iup', 'Move entry up', '↑', x) : ''}${act('idel', 'Delete entry', '×', x)}</summary><div class="f n">${inp(K.f[0], q + '.role')}${inp(K.f[1], q + '.org')}${inp('From', q + '.from', { ph: 'Mar 2022' })}${inp('To', q + '.to', { ph: doc.lang === 'de' ? 'heute' : 'Present' })}${inp('City', q + '.place', { w: 1 })}${area('What you did, one point per line', q + '.text')}${s.kind === 'work' ? `<div class="w"><p class="hint">Stuck? Add a starter and replace the brackets.</p><div class="chips">${STARTERS.map((t, k) => `<button type="button" data-a="starter" ${x} data-k="${k}">${esc(t)}</button>`).join('')}</div></div>` : ''}</div></details>`;
+      return `<details class="it" data-id="${it.id}" ${open.has(it.id) ? 'open' : ''}><summary><b>${esc([it.role, it.org].filter(Boolean).join(', ') || 'New entry')}</b>${n ? act('iup', 'Move entry up', '↑', x) : ''}${act('idel', 'Delete entry', '×', x)}</summary><div class="f n">${inp(K.f[0], q + '.role')}${inp(K.f[1], q + '.org')}${inp('From', q + '.from', { ph: 'Mar 2022' })}${inp('To', q + '.to', { ph: doc.lang === 'de' ? 'heute' : 'Present' })}${inp('City', q + '.place', { w: 1 })}${area('What you did, one point per line', q + '.text')}${['work', 'projects', 'volunteer'].includes(s.kind) ? `<div class="w"><button type="button" class="btn alt" data-a="improve" ${x}>Improve my wording</button></div>` : ''}${s.kind === 'work' ? `<div class="w"><p class="hint">${R_.match(it.role) ? 'Ideas for ' + R_.match(it.role).name.toLowerCase() : 'Ideas (type a job title for better ones)'}. Tap one to add it, then replace the brackets. Keep only what is true.</p><div class="chips">${suggest(it).map((t, k) => `<button type="button" data-a="starter" ${x} data-k="${k}">${esc(t)}</button>`).join('')}</div></div>` : ''}</div></details>`;
     }).join('') + `<button type="button" class="add" data-a="iadd" data-s="${i}">+ Add entry</button>`;
     else if (K.form === 'levels') body = s.items.map((it, n) => `<div class="lvl"><input id="f-l-${i}-${n}" aria-label="Language" placeholder="Language" data-p="${at}.items.${n}.name" value="${esc(it.name)}"><input id="f-v-${i}-${n}" aria-label="Level" placeholder="Level, such as B2" data-p="${at}.items.${n}.level" value="${esc(it.level)}">${act('idel', 'Remove', '×', `data-s="${i}" data-i="${n}"`)}</div>`).join('') + `<button type="button" class="add" data-a="iadd" data-s="${i}">+ Add language</button>`;
-    else body = area(K.form === 'tags' ? 'Separate with commas' : 'Text', at + '.text', '', 3);
+    else body = area(K.form === 'tags' ? 'Separate with commas' : 'Text', at + '.text', '', 3) + (s.kind === 'skills' && myRole() ? (l => l.length ? `<p class="hint" style="margin-top:10px">Common for ${esc(myRole().name.toLowerCase())}:</p><div class="chips">${l.map(x => `<button type="button" data-a="skill" data-s="${i}" data-k="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>` : '')(R.tags(myRole().skills).filter(x => !R.tags(s.text).some(y => y.toLowerCase() === x.toLowerCase()))) : '');
     return `<section class="sec" data-n="${i}"><header>${act('grip', 'Drag to reorder', '⠿').replace('class="ic"', 'class="ic grip"')}<input id="f-t-${s.id}" aria-label="Section heading" data-p="${at}.title" value="${esc(s.title)}" placeholder="${esc(K[doc.lang])}">${i ? act('sup', 'Move section up', '↑', `data-s="${i}"`) : ''}${i < doc.sections.length - 1 ? act('sdown', 'Move section down', '↓', `data-s="${i}"`) : ''}${act('sdel', 'Delete section', '×', `data-s="${i}"`)}</header>${body}</section>`;
   }
+  const suggest = it => R_.match(it.role)?.points || STARTERS;
+  const myRole = () => R_.match(doc.p.role) || doc.sections.filter(s => s.kind === 'work').flatMap(s => s.items).map(i => R_.match(i.role)).find(Boolean);
+  const meter = () => { const l = tests(), n = l.filter(t => t[0]).length, next = l.find(t => !t[0]); return `<div class="meter"><b>${Math.round(n / l.length * 100)}% complete</b><div class="bar"><i style="width:${n / l.length * 100}%"></i></div><span>${next ? 'Next: ' + next[2] : 'Everything on the checklist is done.'}</span></div>`; };
   const note = () => store.example && doc.title === 'Example resume' ? '<div class="note"><span>This is a made-up example.</span><button type="button" class="btn" data-a="start">Start mine</button></div>' : '';
   const FORM = {
-    content: () => `${note()}<h2>Your details</h2><div class="f n">${inp('Full name', 'p.name', { ac: 'name' })}${inp('Job title', 'p.role')}${inp('Email', 'p.email', { type: 'email', ac: 'email' })}${inp('Phone', 'p.phone', { type: 'tel', ac: 'tel' })}${inp('City', 'p.city')}${inp('Link', 'p.link1', { ph: 'linkedin.com/in/you' })}${inp('Second link', 'p.link2', { w: 1 })}</div>
+    content: () => `${note()}<div id="meter">${meter()}</div><h2>Your details</h2><div class="f n">${inp('Full name', 'p.name', { ac: 'name' })}${inp('Job title', 'p.role')}${inp('Email', 'p.email', { type: 'email', ac: 'email' })}${inp('Phone', 'p.phone', { type: 'tel', ac: 'tel' })}${inp('City', 'p.city')}${inp('Link', 'p.link1', { ph: 'linkedin.com/in/you' })}${inp('Second link', 'p.link2', { w: 1 })}</div>
       <div class="photo" style="margin:14px 0 20px">${doc.p.photo ? `<img alt="Your photo" src="${esc(doc.p.photo)}">` : ''}<button type="button" class="btn alt" data-a="photo">${doc.p.photo ? 'Change photo' : 'Add photo'}</button>${doc.p.photo ? '<button type="button" class="add" data-a="nophoto">Remove</button>' : '<span class="hint" style="margin:0">Optional</span>'}</div>
-      <div class="sec">${area('Profile: two or three sentences on what you do and what you are good at', 'summary')}</div>${doc.sections.map(secHTML).join('')}
+      <div class="sec">${area('Profile: two or three sentences on what you do and what you are good at', 'summary')}${!doc.summary.trim() && myRole() ? '<button type="button" class="add" data-a="profile">+ Suggest a profile</button>' : ''}</div>${doc.sections.map(secHTML).join('')}
       <div class="sec"><h3>Add a section</h3><div class="chips" style="margin-top:12px">${Object.entries(R.KINDS).map(([k, v]) => `<button type="button" data-a="sadd" data-k="${k}">+ ${k === 'custom' ? 'Your own' : v.en}</button>`).join('')}</div></div>`,
     design: () => `<h2>Template</h2><div class="tpls" id="tpls">${R.TEMPLATES.map(t => `<button type="button" data-a="tpl" data-k="${t.id}" aria-pressed="${t.id === doc.tpl}"><span class="slot"></span>${t.name}</button>`).join('')}</div>
-      <h3>Colour</h3><div class="sw">${R.COLORS.map(c => `<button type="button" data-a="color" data-k="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${c === doc.color}"></button>`).join('')}<input type="color" id="f-color" data-p="color" value="${esc(doc.color)}" aria-label="Any colour"></div>
+      <div style="margin-bottom:22px"><button type="button" class="btn alt" data-a="fit">Fit on one page</button> <span id="fitmsg" class="hint" role="status"></span></div><h3>Colour</h3><div class="sw">${R.COLORS.map(c => `<button type="button" data-a="color" data-k="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${c === doc.color}"></button>`).join('')}<input type="color" id="f-color" data-p="color" value="${esc(doc.color)}" aria-label="Any colour"></div>
       <div class="f n"><label>Font<select id="f-font" data-p="font">${R.FONTS.map(f => `<option ${f === doc.font ? 'selected' : ''}>${f}</option>`).join('')}</select></label>
       <label>Paper<select id="f-paper" data-p="paper"><option value="a4" ${doc.paper === 'a4' ? 'selected' : ''}>A4</option><option value="letter" ${doc.paper === 'letter' ? 'selected' : ''}>US Letter</option></select></label>
       <label>Text size<input type="range" id="f-size" data-p="size" data-num min=".85" max="1.2" step=".025" value="${doc.size}"></label><label>Line spacing<input type="range" id="f-lh" data-p="lh" data-num min="1.2" max="1.7" step=".02" value="${doc.lh}"></label>
@@ -101,7 +105,8 @@
       <div class="board">${STAGES.map(s => { const l = store.jobs.filter(j => j.stage === s); return `<div><h3>${s} (${l.length})</h3>${l.map(j => `<div class="card"><b>${esc(j.role)}</b>${j.org ? `<span>${esc(j.org)}</span>` : ''}<small>Added ${esc(j.date)}</small><select id="j-${j.id}" data-job="${j.id}" aria-label="Stage">${STAGES.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="add" data-a="jdel" data-k="${j.id}">Remove</button></div>`).join('')}</div>`; }).join('')}</div>`
   };
 
-  function checks() {
+  const checks = () => tests().map(([ok, a, b]) => `<li class="${ok ? 'ok' : ''}"><span>${ok ? a : b}</span></li>`).join('');
+  function tests() {
     const w = doc.sections.filter(s => s.kind === 'work').flatMap(s => s.items.filter(R.full)), pts = w.flatMap(i => R.lines(i.text)), n = doc.summary.trim().length, nums = pts.filter(t => /\d/.test(t)).length, sk = doc.sections.filter(s => s.kind === 'skills').flatMap(s => R.tags(s.text)).length;
     const pages = view === 'resume' ? count : R.pages(doc).length, side = R.TEMPLATES.find(t => t.id === doc.tpl).side;
     return [
@@ -111,11 +116,12 @@
       [w.length && w.every(i => R.lines(i.text).length >= 2), 'Every job has at least two points', 'Give each job at least two points on what you did'],
       [w.length && w.every(i => i.from.trim()), 'Every job has dates', 'Add dates to each job'],
       [nums >= 2, 'Your points include numbers', 'Add numbers to at least two points, such as team size, volume or time saved'],
+      [!pts.some(Improve.isWeak), 'Your points start with what you did', 'Tap "Improve my wording" in your jobs: some points start with "I" or "Responsible for"'],
       [sk >= 5, 'You list five or more skills', 'List at least five skills'],
       [!/\[[^\]]+\]/.test(R.text(doc)), 'No unfinished placeholders', 'Replace the text still in [brackets]'],
       [pages <= 2, `It fits on ${pages} page${pages > 1 ? 's' : ''}`, `It runs to ${pages} pages. Two is a sensible limit for most jobs`],
       [!side, 'One-column template, safest for online systems', 'Applying through an online form? Consider a one-column template such as Clear']
-    ].map(([ok, a, b]) => `<li class="${ok ? 'ok' : ''}"><span>${ok ? a : b}</span></li>`).join('');
+    ];
   }
   const STOP = new Set('a an and are as at be been but by can for from has have if in into is it its of on or our that the their them they this to us we will with you your who what when where which while about all also any more most new not other such than then these those work working job role team years year experience skills strong good great well including etc would should must may across per within und der die das den dem des ein eine einer eines einem einen mit für von zu im ist sind wir sie ihre ihr uns unser unsere du dein deine auf als auch bei oder an am aus nach über wie werden wird haben hast sowie zum zur dich dir es sich nicht'.split(' '));
   const words = t => t.toLowerCase().match(/[\p{L}][\p{L}\p{M}\d+#.-]*[\p{L}\p{M}\d+#]|[\p{L}]/gu) || [];
@@ -162,7 +168,8 @@
     if (b.closest('summary')) e.preventDefault();
     if (a === 'grip') return;
     if (a === 'photo') return $('fphoto').click();
-    if (a === 'start') { const n = R.blank(); store.example = false; store.docs[store.docs.indexOf(doc)] = n; switchTo(n); $('f-p-name')?.focus(); return; }
+    if (a === 'start') return begin();
+    if (a === 'improve') return improve(S[s].items[i]);
     if (a === 'jdel') { store.jobs = store.jobs.filter(j => j.id !== k); persist(); form(); return; }
     if (a === 'nophoto') doc.p.photo = '';
     if (a === 'sup') swap(S, s, s - 1);
@@ -172,7 +179,15 @@
     if (a === 'iadd') { const n = R.item(); S[s].items.push(n); open.add(n.id); }
     if (a === 'idel') S[s].items.splice(i, 1);
     if (a === 'iup') swap(S[s].items, i, i - 1);
-    if (a === 'starter') { const it = S[s].items[i]; it.text = (it.text.trim() ? it.text.trimEnd() + '\n' : '') + STARTERS[k]; }
+    if (a === 'starter') { const it = S[s].items[i]; it.text = (it.text.trim() ? it.text.trimEnd() + '\n' : '') + suggest(it)[k]; }
+    if (a === 'skill') S[s].text = [...R.tags(S[s].text), k].join(', ');
+    if (a === 'profile') doc.summary = myRole().profile;
+    if (a === 'fit') {
+      const was = [doc.size, doc.lh]; let ok = false;
+      for (let n = 0; n <= 12 && !ok; n++) { if (n) { doc.size = Math.max(.85, +(doc.size - .0125).toFixed(4)); doc.lh = Math.max(1.22, +(doc.lh - .017).toFixed(3)); } ok = R.pages(doc).length === 1; }
+      if (!ok) [doc.size, doc.lh] = was;
+      setTimeout(() => { $('fitmsg').textContent = ok ? 'It fits on one page.' : 'Too much text for one readable page. Shorten it, or try the Compact template.'; }, 0);
+    }
     if (a === 'tpl') doc.tpl = k;
     if (a === 'color') doc.color = k;
     commit(); form(); preview(); $('form').scrollTop = keep;
@@ -190,6 +205,37 @@
   const drop = ok => { if (from < 0) return; const f = from; from = -1; if (ok && over !== f && over !== f + 1) { const [m] = doc.sections.splice(f, 1); doc.sections.splice(over > f ? over - 1 : over, 0, m); commit(); preview(); } const y = $('form').scrollTop; form(); $('form').scrollTop = y; };
   addEventListener('pointerup', () => drop(true)); addEventListener('pointercancel', () => drop(false));
 
+  // ---------- wording help: one point at a time, nothing changes without a tap ----------
+  let job = null;
+  const improve = it => {
+    commit(); const l = R.lines(it.text);
+    if (!l.length) return say('Nothing to improve yet', 'Write what you did first, one point per line, in your own words. Or tap one of the ideas below.');
+    job = { it, l, n: 0, done: 0, now: !it.to.trim() || /present|now|today|current|heute/i.test(it.to) }; ask();
+  };
+  const ask = () => {
+    const { l, n, it, now } = job;
+    if (n >= l.length) { const left = l.join(' ').match(/\[[^\]]+\]/g)?.length || 0; return show(`<h2>${job.done ? job.done + ' point' + (job.done > 1 ? 's' : '') + ' improved' : 'All points kept as they were'}</h2><p>${left ? `Now replace the ${left} [bracket${left > 1 ? 's' : ''}] with your real facts. If you don't know a number, delete that part.` : 'Read them once more and check that every word is true.'}</p><button class="btn" data-d="close">Done</button>`); }
+    const p = Improve.point(l[n], { now, role: it.role });
+    show(`<h2>Point ${n + 1} of ${l.length}</h2><p class="mine">${esc(p.src)}</p>${p.german ? '<p>The wording help only works in English so far.</p>' : p.notes.length ? `<p class="hint">${p.notes.map(esc).join('. ')}.</p>` : ''}<div class="opts">${p.options.map((o, i) => `<button data-w="${i}"><small>${esc(o.why)}</small>${esc(o.text).replace(/\[[^\]]+\]/g, '<mark>$&</mark>')}</button>`).join('')}<button data-w="keep"><small>No change</small>Keep mine</button></div>`);
+    job.p = p;
+  };
+  $('dlg').addEventListener('click', e => {
+    const b = e.target.closest('[data-w]'); if (!b || !job) return; const o = job.p.options[b.dataset.w];
+    if (o) { job.l[job.n] = o.text; job.done++; job.it.text = job.l.join('\n'); commit(); const y = $('form').scrollTop; form(); $('form').scrollTop = y; preview(); }
+    job.n++; ask(); $('dlg').scrollTop = 0;
+  });
+
+  // ---------- starting a resume ----------
+  const begin = () => show(`<h2>Start a resume</h2><div class="st"><button class="btn" data-d="blank">Start empty</button><button class="btn alt" data-d="upload">Upload my old resume</button><button class="btn alt" data-d="roles">Start from a job example</button><button class="btn alt" data-d="close">Cancel</button></div><p class="hint" style="margin:14px 0 0">Upload reads PDF, Word (.docx) and text files. The file is read on this device.</p>`);
+  const use = d => { const i = store.docs.indexOf(doc), ex = store.example && doc.title === 'Example resume'; if (ex) { store.example = false; store.docs[i] = d; } else store.docs.push(d); tab = 'content'; view = 'resume'; switchTo(d); $('form').scrollTop = 0; };
+  const fromRole = r => { const d = R.blank(); d.title = r.name; d.p.role = r.name; d.summary = r.profile; d.sections = [R.section('work', { items: [R.item({ role: r.name, org: '[Employer]', from: '[Month Year]', to: 'Present', text: r.points.join('\n') })] }), R.section('edu'), R.section('skills', { text: r.skills }), R.section('langs')]; return d; };
+  $('fcv').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    show('<h2>Reading your resume…</h2><p>This can take a few seconds.</p>');
+    try { const d = await Importer.read(f); use(d); say('Check what was filled in', 'Your text has been sorted into the form automatically. Layouts differ, so some parts may be in the wrong place or missing. Compare it with your old resume.'); }
+    catch (x) { say('That file could not be read', { empty: 'It has no readable text. It may be a scan or a picture.', big: 'It is larger than 12 MB.', type: 'Use a PDF, a Word .docx or a .txt file. Older .doc files need to be saved as .docx first.' }[x.message] || 'It may be damaged or protected with a password. Try saving it again as a PDF or .docx file.'); }
+  };
+
   $('fphoto').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try {
@@ -203,7 +249,7 @@
   const D = $('dlg'), show = h => { $('dbody').innerHTML = h; if (!D.open) D.showModal(); };
   const say = (t, p) => show(`<h2>${esc(t)}</h2><p>${esc(p)}</p><button class="btn" data-d="close">OK</button>`);
   D.addEventListener('click', e => { if (e.target === D) D.close(); });
-  $('files').onclick = () => { commit(); show(`<h2>Your resumes</h2><div class="docs">${store.docs.map(d => `<button data-d="open" data-k="${d.id}" aria-current="${d === doc}">${esc(d.title)}</button>`).join('')}</div><label>Name of this one<input id="f-title" value="${esc(doc.title)}" maxlength="120"></label><div class="st" style="margin-top:14px"><button class="btn" data-d="new">New resume</button><button class="btn alt" data-d="copy">Copy this one</button><button class="btn alt" data-d="backup">Save a backup file</button><button class="btn alt" data-d="restore">Open a backup file</button><button class="btn alt" data-d="del">Delete this one</button><button class="btn alt" data-d="close">Done</button></div>`); };
+  $('files').onclick = () => { commit(); show(`<h2>Your resumes</h2><div class="docs">${store.docs.map(d => `<button data-d="open" data-k="${d.id}" aria-current="${d === doc}"><span class="slot"></span><span>${esc(d.title)}</span></button>`).join('')}</div><label>Name of this one<input id="f-title" value="${esc(doc.title)}" maxlength="120"></label><div class="st" style="margin-top:14px"><button class="btn" data-d="new">New resume</button><button class="btn alt" data-d="copy">Copy this one</button><button class="btn alt" data-d="backup">Save a backup file</button><button class="btn alt" data-d="restore">Open a backup file</button><button class="btn alt" data-d="del">Delete this one</button><button class="btn alt" data-d="close">Done</button></div>`); $('dbody').querySelectorAll('.docs .slot').forEach((s, i) => { if (i < 24) { s.replaceChildren(wrap(R.pages(store.docs[i])[0], s.clientWidth, store.docs[i].paper)); s.inert = true; } }); };
   $('dl').onclick = () => { commit(); show(`<h2>Download your ${view === 'letter' ? 'cover letter' : 'resume'}</h2><div class="st"><button class="btn" data-d="pdf">PDF</button><button class="btn alt" data-d="docx">Word (.docx), simple layout</button><button class="btn alt" data-d="txt">Plain text (.txt)</button>${view === 'resume' ? '<button class="btn alt" data-c="share">Share a link</button>' : ''}</div><p class="hint" style="margin:14px 0 0">For PDF, your browser's print window opens. Choose "Save as PDF" and keep margins on default.</p>`); };
   const name = () => (doc.p.name.trim() || doc.title).replace(/[^\p{L}\p{M}\p{N} ._-]/gu, '').trim().replace(/\s+/g, '_') + (view === 'letter' ? '_Letter' : '_Resume');
   const save = (blob, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
@@ -212,9 +258,13 @@
   D.addEventListener('click', async e => {
     const b = e.target.closest('[data-d]'); if (!b) return; const a = b.dataset.d;
     if (a === 'del') return show(`<h2>Delete "${esc(doc.title)}"?</h2><p>This can't be undone.</p><div class="st"><button class="btn" data-d="yes">Delete</button><button class="btn alt" data-d="close">Keep it</button></div>`);
+    if (a === 'new') return begin();
+    if (a === 'roles') return show(`<h2>Choose a job</h2><p>You get typical text with [brackets] to replace. Delete what doesn't apply to you.</p><div class="chips">${R_.LIST.map((r, i) => `<button data-d="role" data-k="${i}">${esc(r.name)}</button>`).join('')}</div>`);
     D.close();
+    if (a === 'blank') { use(R.blank()); $('f-p-name')?.focus(); }
+    if (a === 'upload') $('fcv').click();
+    if (a === 'role') use(fromRole(R_.LIST[b.dataset.k]));
     if (a === 'open') switchTo(store.docs.find(d => d.id === b.dataset.k));
-    if (a === 'new') { const d = R.blank(); store.docs.push(d); go('content'); switchTo(d); }
     if (a === 'copy') { const d = { ...R.clean(JSON.parse(JSON.stringify(doc))), id: R.uid(), title: doc.title + ' copy' }; store.docs.push(d); switchTo(d); }
     if (a === 'yes') { store.docs = store.docs.filter(d => d !== doc); if (!store.docs.length) store.docs = [R.blank()]; const d = store.docs[0]; clearTimeout(tCommit); doc = d; base = JSON.stringify(d); switchTo(d); }
     if (a === 'backup') save(new Blob([JSON.stringify({ opekhar: 1, docs: store.docs, jobs: store.jobs }, null, 1)], { type: 'application/json' }), 'opekhar-backup.json');

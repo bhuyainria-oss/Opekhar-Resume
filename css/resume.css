@@ -32,7 +32,9 @@
 /* Clear: quiet single column */
 .t-clear header{border:0}.t-clear h2{border-bottom:.35mm solid #cfcad6;padding-bottom:.25em}.t-clear .ro{color:var(--c);font-weight:600}
 /* Awning: colour field across the top with a scalloped edge */
-.t-awning header{background:var(--c);color:#fff;padding:12mm var(--pad) 11mm;-webkit-mask:radial-gradient(5.25mm at 50% calc(100% - 5.25mm),#000 98%,#0000) 0 100%/10.5mm 10.5mm repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 5.2mm) no-repeat;mask:radial-gradient(5.25mm at 50% calc(100% - 5.25mm),#000 98%,#0000) 0 100%/10.5mm 10.5mm repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 5.2mm) no-repeat}
+.t-awning header{position:relative;background:var(--c);color:#fff;padding:12mm var(--pad) 7mm}
+.t-awning header::after{content:"";position:absolute;left:0;right:0;top:calc(100% - .2mm);height:5.25mm;background:radial-gradient(5.25mm at 50% 0,var(--c) 97%,#0000) 0 0/10.5mm 5.25mm repeat-x}
+.sheet.t-awning header+.cols .col{padding-top:12mm}
 .t-awning .ph{border-radius:4mm}
 /* Ledger: dates hang in a left margin */
 .t-ledger .main>.b{padding-left:36mm}.t-ledger h2{margin-left:-36mm;padding-top:.35em;border-top:.7mm solid var(--c);color:#26242b}
@@ -53,3 +55,18 @@
 .t-column header{display:block;text-align:center}.t-column .ct{justify-content:center}.t-column .ph{margin:0 auto 4mm}
 .t-column h2{text-align:center;display:flex;align-items:center;gap:1em;font-weight:600}.t-column h2::before,.t-column h2::after{content:"";flex:1;height:.25mm;background:var(--c)}
 .t-column h1{font-weight:500}.t-column .tg{justify-content:center}
+/* Kite: folded corner */
+.t-kite header{padding-right:46mm;position:static}.t-kite header::before{content:"";position:absolute;right:0;top:0;width:52mm;height:44mm;background:var(--c);clip-path:polygon(0 0,100% 0,100% 100%)}.t-kite header::after{content:"";position:absolute;right:0;top:0;width:30mm;height:60mm;background:var(--c);opacity:.28;clip-path:polygon(0 0,100% 0,100% 100%)}
+.t-kite h1{color:var(--c)}.t-kite .ph{border-radius:4mm 14mm 4mm 4mm}
+/* Poster: very large name */
+.t-poster h1{font-size:4.6em;line-height:.95;color:var(--c);font-weight:800}.t-poster .ro{font-size:1.5em;font-weight:600}.t-poster h2{font-size:1.45em}.t-poster header{align-items:flex-end}.t-poster .ph{border-radius:3mm}
+/* Tabs: headings on tabs */
+.t-tabs h2{display:inline-block;background:var(--c);color:#fff;padding:.22em 1em .26em;border-radius:0 4mm 4mm 0;margin-left:calc(var(--pad)*-1);padding-left:var(--pad)}.t-tabs h1{color:var(--c)}
+/* Fold: two columns and a line */
+.t-fold .cols{grid-template-columns:minmax(0,1fr) 62mm}.t-fold .side{order:2;padding:17mm 13mm 13mm 8mm;position:relative}.t-fold .side::before{content:"";position:absolute;left:0;top:17mm;bottom:15mm;width:.3mm;background:var(--c)}.t-fold .main{padding:15mm 8mm 13mm 15mm}
+.t-fold h1{font-weight:500}.t-fold .ph{width:36mm;height:36mm;border-radius:2mm;margin-bottom:6mm}.t-fold .ro{color:var(--c)}
+/* Spine: band down the edge */
+.t-spine::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8mm;background:var(--c)}.t-spine header{padding-left:22mm}.t-spine .col{padding-left:22mm}.t-spine .ph{border-radius:50% 50% 4mm 4mm}.t-spine h1{letter-spacing:-.01em}
+/* Compact: small margins, tight gaps */
+.t-compact{--pad:11mm;font-size:calc(9.2pt*var(--fs,1))}.t-compact h1{font-size:2.1em}.t-compact .ct{margin-top:.35em}.t-compact .b{margin-top:.55em}.t-compact .b.s{margin-top:.95em}.t-compact .b.c{margin-top:.08em}.t-compact h2{border-bottom:.5mm solid var(--c);margin-bottom:.35em}.t-compact .ph{width:20mm;height:20mm}
+.sheet.t-compact header+.cols .col{padding-top:5mm}
