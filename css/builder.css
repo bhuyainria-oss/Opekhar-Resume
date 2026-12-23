@@ -34,3 +34,4 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(480px,calc(100vw - 24p
 .sec.off{opacity:.6}.bold{font-weight:600!important;font-size:14px}.plain{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--desk);border-radius:12px;padding:16px;font:14px/1.55 ui-monospace,Menlo,monospace;max-height:420px;overflow:auto}
 .words button{padding:5px 13px;min-height:44px;border-radius:8px;background:var(--bg);cursor:pointer;font-size:15px}.cut{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card .add{min-height:40px}
 @media screen{#paper [data-f]{cursor:pointer;border-radius:2px}#paper [data-f]:hover{outline:.5mm solid #ffc42e;outline-offset:.7mm}}
+.near{font-weight:400;color:var(--soft);font-size:13.5px}

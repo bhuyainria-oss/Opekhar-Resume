@@ -43,7 +43,7 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `js/docx.js` | Word export |
 | `js/import.js` | Reads uploaded resumes |
 | `js/roles.js` | Phrases and skills by job |
-| `js/improve.js` | Rewrites work points by fixed rules, without AI |
+| `js/improve.js` | Rewrites points and writes a profile by fixed rules, without AI |
 | `js/cloud.js`, `js/config.js` | Accounts, syncing and share links |
 | `view.html`, `js/view.js` | Page behind a share link |
 | `supabase/migrations/` | Database tables and access rules |
@@ -72,4 +72,4 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=6`. Raise the number in all three HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=7`. Raise the number in all three HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
