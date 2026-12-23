@@ -5,10 +5,10 @@ A free resume and cover letter builder. It works without an account. Signing in 
 ## What it does
 
 - Guided form with a live preview split into real pages
-- Twelve original templates, any colour, four fonts, A4 or US Letter
+- Sixteen original templates, any colour, four fonts, margins, spacing, heading and date styles, A4 or US Letter
 - Drag to reorder sections, custom sections, undo and redo
 - Upload an old resume (PDF, .docx, .txt), read in the browser
-- Phrases, skills and example resumes for 15 kinds of job
+- Phrases, skills and finished example resumes for 53 jobs
 - Progress score and one-tap fit to one page
 - Tap the preview to edit that spot
 - Matching cover letter, with a first draft from the resume
@@ -19,7 +19,8 @@ A free resume and cover letter builder. It works without an account. Signing in 
 - Resume check, job ad word match and an application tracker
 - Download as PDF (through the browser's print window), Word or plain text
 - Section headings in English or German
-- Optional accounts, by invitation only: sync between devices, share links that can be turned off, account deletion
+- Optional accounts, by invitation only: sync between devices, earlier versions, share links that can be turned off, password links, account deletion
+- Feedback form, read by the owner in the builder
 
 ## Run it
 
@@ -42,16 +43,24 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and home screen install |
 | `js/docx.js` | Word export |
 | `js/import.js` | Reads uploaded resumes |
-| `js/roles.js` | Phrases and skills by job |
+| `js/roles.js` | 53 jobs: phrases, skills and a finished example each |
+| `examples.html`, `js/examples.js` | Example gallery |
+| `impressum.html`, `privacy.html`, `js/legal.js` | Legal pages |
 | `js/improve.js` | Rewrites points and writes a profile by fixed rules, without AI |
 | `js/cloud.js`, `js/config.js` | Accounts, syncing and share links |
 | `view.html`, `js/view.js` | Page behind a share link |
 | `supabase/migrations/` | Database tables and access rules |
-| `supabase/functions/join/` | Server function that creates an invited account |
+| `supabase/functions/join/` | Server function that creates an invited account or sets a new password |
 | `vendor/` | Supabase browser library (MIT) and pdf.js (Apache 2.0) |
 | `fonts/` | Self-hosted fonts under the SIL Open Font License |
 
 To add a template, add an entry to `TEMPLATES` in `js/resume.js` and its rules, starting with `.t-yourid`, in `css/resume.css`.
+
+## Before you invite people
+
+1. Fill in `OWNER` in `js/config.js`. It appears on the Impressum and privacy pages. This file is public.
+2. Have both legal pages checked. They describe how this code works, but they are not legal advice.
+3. The free Supabase plan makes no automatic backups and can pause quiet projects. The Pro plan does daily backups and doesn't pause.
 
 ## Accounts (Supabase)
 
@@ -60,7 +69,7 @@ To add a template, add an entry to `TEMPLATES` in `js/resume.js` and its rules, 
 Two settings have to be made in the Supabase dashboard:
 
 1. Authentication > URL Configuration: set the Site URL to the address of `builder.html` and add the same address under Redirect URLs.
-2. Authentication > SMTP: connect an email service. It is needed for "Forgot password" to reach people outside the project's team.
+2. Authentication > SMTP: connect an email service. Without it, "Forgot password" only reaches the project's team. Owners can send a password link instead: person icon > Invite people > Reset password.
 
 ### Invitations
 
@@ -72,4 +81,4 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=7`. Raise the number in all three HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=8`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.

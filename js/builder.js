@@ -78,7 +78,7 @@
     const K = R.KINDS[s.kind], at = `sections.${i}`; let body = '';
     if (K.form === 'entries') body = s.items.map((it, n) => {
       const q = `${at}.items.${n}`, x = `data-s="${i}" data-i="${n}"`;
-      return `<details class="it" data-id="${it.id}" ${open.has(it.id) ? 'open' : ''}><summary><b>${esc([it.role, it.org].filter(Boolean).join(', ') || 'New entry')}</b>${n ? act('iup', 'Move entry up', '↑', x) : ''}${act('idel', 'Delete entry', '×', x)}</summary><div class="f n">${inp(K.f[0], q + '.role')}${inp(K.f[1], q + '.org')}${inp('From', q + '.from', { ph: 'Mar 2022' })}${inp('To', q + '.to', { ph: doc.lang === 'de' ? 'heute' : 'Present' })}${inp('City', q + '.place', { w: 1 })}${area('What you did, one point per line', q + '.text')}${['work', 'projects', 'volunteer'].includes(s.kind) ? `<div class="w"><button type="button" class="btn alt" data-a="improve" ${x}>Improve my wording</button></div>` : ''}${s.kind === 'work' ? `<div class="w"><p class="hint">${R_.match(it.role) ? 'Ideas for ' + R_.match(it.role).name.toLowerCase() : 'Ideas (type a job title for better ones)'}. Tap one to add it, then replace the brackets. Keep only what is true.</p><div class="chips">${suggest(it).map((t, k) => `<button type="button" data-a="starter" ${x} data-k="${k}">${esc(t)}</button>`).join('')}</div></div>` : ''}</div></details>`;
+      return `<details class="it" data-id="${it.id}" ${open.has(it.id) ? 'open' : ''}><summary><b>${esc([it.role, it.org].filter(Boolean).join(', ') || 'New entry')}</b></summary><div class="f n">${inp(K.f[0], q + '.role')}${inp(K.f[1], q + '.org')}${inp('From', q + '.from', { ph: 'Mar 2022' })}${inp('To', q + '.to', { ph: doc.lang === 'de' ? 'heute' : 'Present' })}${inp('City', q + '.place', { w: 1 })}${area('What you did, one point per line', q + '.text')}${['work', 'projects', 'volunteer'].includes(s.kind) ? `<div class="w"><button type="button" class="btn alt" data-a="improve" ${x}>Improve my wording</button></div>` : ''}<div class="w ends">${n ? `<button type="button" class="add" data-a="iup" ${x}>Move up</button>` : ''}<button type="button" class="add" data-a="idel" ${x}>Delete entry</button></div>${s.kind === 'work' ? `<div class="w"><p class="hint">${R_.match(it.role) ? 'Ideas for ' + R_.match(it.role).name.toLowerCase() : 'Ideas (type a job title for better ones)'}. Tap one to add it, then replace the brackets. Keep only what is true.</p><div class="chips">${suggest(it).map((t, k) => `<button type="button" data-a="starter" ${x} data-k="${k}">${esc(t)}</button>`).join('')}</div></div>` : ''}</div></details>`;
     }).join('') + `<button type="button" class="add" data-a="iadd" data-s="${i}">+ Add entry</button>`;
     else if (K.form === 'levels') body = s.items.map((it, n) => `<div class="lvl"><input id="f-l-${i}-${n}" aria-label="Language" placeholder="Language" data-p="${at}.items.${n}.name" value="${esc(it.name)}"><input id="f-v-${i}-${n}" aria-label="Level" placeholder="Level, such as B2" data-p="${at}.items.${n}.level" value="${esc(it.level)}">${act('idel', 'Remove', '×', `data-s="${i}" data-i="${n}"`)}</div>`).join('') + `<button type="button" class="add" data-a="iadd" data-s="${i}">+ Add language</button>`;
     else body = area(K.form === 'tags' ? 'Separate with commas' : 'Text', at + '.text', '', 3) + (s.kind === 'skills' && myRole() ? (l => l.length ? `<p class="hint" style="margin-top:10px">Common for ${esc(myRole().name.toLowerCase())}:</p><div class="chips">${l.map(x => `<button type="button" data-a="skill" data-s="${i}" data-k="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>` : '')(R.tags(myRole().skills).filter(x => !R.tags(s.text).some(y => y.toLowerCase() === x.toLowerCase()))) : '');
@@ -101,13 +101,16 @@
       <div class="f n"><label>Font<select id="f-font" data-p="font">${R.FONTS.map(f => `<option ${f === doc.font ? 'selected' : ''}>${f}</option>`).join('')}</select></label>
       <label>Paper<select id="f-paper" data-p="paper"><option value="a4" ${doc.paper === 'a4' ? 'selected' : ''}>A4</option><option value="letter" ${doc.paper === 'letter' ? 'selected' : ''}>US Letter</option></select></label>
       <label>Text size<input type="range" id="f-size" data-p="size" data-num min=".85" max="1.2" step=".025" value="${doc.size}"></label><label>Line spacing<input type="range" id="f-lh" data-p="lh" data-num min="1.2" max="1.7" step=".02" value="${doc.lh}"></label>
+      <label>Margins<input type="range" id="f-margin" data-p="margin" data-num min=".7" max="1.3" step=".05" value="${doc.margin}"></label><label>Space between sections<input type="range" id="f-gap" data-p="gap" data-num min=".6" max="1.5" step=".05" value="${doc.gap}"></label>
+      <label>Heading style<select id="f-heads" data-p="heads">${[['auto', 'As in the template'], ['plain', 'Plain'], ['line', 'Line below'], ['bar', 'Bar on the left'], ['caps', 'Capitals']].map(([v, n]) => `<option value="${v}" ${v === doc.heads ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label>Dates<select id="f-dates" data-p="dates">${[['typed', 'As I typed them'], ['short', 'Mar 2022'], ['long', 'March 2022'], ['number', '03/2022']].map(([v, n]) => `<option value="${v}" ${v === doc.dates ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label>Section headings<select id="f-lang" data-p="lang"><option value="en" ${doc.lang === 'en' ? 'selected' : ''}>English</option><option value="de" ${doc.lang === 'de' ? 'selected' : ''}>German</option></select></label>
       <label class="ck" style="display:flex"><input type="checkbox" id="f-ph" data-p="showPhoto" ${doc.showPhoto ? 'checked' : ''}>Show photo</label></div>`,
     letter: () => `${note()}<h2>Cover letter</h2><p class="hint">It uses your name, contact details and design.</p><div style="margin-bottom:16px"><button type="button" class="btn alt" data-a="draft">Draft from my resume</button></div><div class="f">${area('To', 'letter.to', 'Name\nCompany\nCity', 3)}${inp('Date', 'letter.date', { ph: new Date().toLocaleDateString(doc.lang === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) })}${inp('Subject', 'letter.subject')}${area('Letter', 'letter.body', 'Dear…', 15)}${inp('Closing', 'letter.close', { ph: 'Kind regards', w: 1 })}</div>`,
     check: () => `<h2>Resume check</h2><p class="hint">Simple rules, checked in your browser. It doesn't predict how an employer will judge you.</p><ul class="list" id="checks"></ul><h3>What screening software reads</h3><p class="hint">The text of your PDF in its real order. If something looks out of place here, try a one-column template.</p><pre id="plain" class="plain" tabindex="0">${esc(R.readOrder(doc))}</pre>`,
     match: () => `<h2>Job match</h2><p class="hint">Paste a job ad to see which skills and frequent words your resume leaves out.</p><div class="f n">${inp('Job title', 'job.role')}${inp('Company', 'job.org')}${area('Job ad', 'ad', '', 8)}</div><div style="margin-top:14px"><button type="button" class="btn" data-a="tailor">Make a version for this job</button></div><div id="match" style="margin-top:18px"></div>`,
     tracker: () => `<h2>Applications</h2><form id="jobform" class="f n" style="max-width:760px;align-items:end"><label>Job title<input id="j-role" required maxlength="150"></label><label>Company<input id="j-org" maxlength="150"></label><button class="btn w" style="justify-self:start">Add job</button></form>
-      <div class="board">${STAGES.map(s => { const l = store.jobs.filter(j => j.stage === s); return `<div><h3>${s} (${l.length})</h3>${l.map(j => `<div class="card"><b>${esc(j.role)}</b>${j.org ? `<span>${esc(j.org)}</span>` : ''}<small>Added ${esc(j.date)}</small>${j.due ? `<small class="${j.due <= today() && s !== 'Closed' ? 'err' : ''}">Next step ${nice(j.due)}</small>` : ''}${j.note ? `<small class="cut">${esc(j.note)}</small>` : ''}${store.docs.some(d => d.id === j.doc) ? `<button type="button" class="add" data-a="jdoc" data-k="${j.doc}">Open resume</button>` : ''}<select id="j-${j.id}" data-job="${j.id}" aria-label="Stage">${STAGES.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="add" data-a="jedit" data-k="${j.id}">Details</button></div>`).join('')}</div>`; }).join('')}</div>`
+      <div class="board" tabindex="0" role="region" aria-label="Applications by stage">${STAGES.map(s => { const l = store.jobs.filter(j => j.stage === s); return `<div><h3>${s} (${l.length})</h3>${l.map(j => `<div class="card"><b>${esc(j.role)}</b>${j.org ? `<span>${esc(j.org)}</span>` : ''}<small>Added ${esc(j.date)}</small>${j.due ? `<small class="${j.due <= today() && s !== 'Closed' ? 'err' : ''}">Next step ${nice(j.due)}</small>` : ''}${j.note ? `<small class="cut">${esc(j.note)}</small>` : ''}${store.docs.some(d => d.id === j.doc) ? `<button type="button" class="add" data-a="jdoc" data-k="${j.doc}">Open resume</button>` : ''}<select id="j-${j.id}" data-job="${j.id}" aria-label="Stage">${STAGES.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="add" data-a="jedit" data-k="${j.id}">Details</button></div>`).join('')}</div>`; }).join('')}</div>`
   };
 
   const checks = () => tests().map(([ok, a, b]) => `<li class="${ok ? 'ok' : ''}"><span>${ok ? a : b}</span></li>`).join('');
@@ -120,6 +123,7 @@
       [n >= 80 && n <= 600, 'Your profile is a good length', n < 80 ? 'Write a profile of two or three sentences' : 'Shorten your profile to about four lines'],
       [w.length && w.every(i => R.lines(i.text).length >= 2), 'Every job has at least two points', 'Give each job at least two points on what you did'],
       [w.length && w.every(i => i.from.trim()), 'Every job has dates', 'Add dates to each job'],
+      [doc.dates !== 'typed' || new Set(w.flatMap(i => [i.from, i.to]).map(x => x.trim()).filter(x => /\d/.test(x)).map(x => /^\p{L}{3,4}\.?\s/u.test(x) ? 'short' : /^\p{L}/u.test(x) ? 'long' : /^\d{4}$/.test(x) ? 'year' : 'number')).size <= 1, 'Your dates are written the same way', 'Your dates are written in different ways. Choose one style under Design'],
       [nums >= 2, 'Your points include numbers', 'Add numbers to at least two points, such as team size, volume or time saved'],
       [!pts.some(Improve.isWeak), 'Your points start with what you did', 'Tap "Improve my wording" in your jobs: some points start with "I" or "Responsible for"'],
       [sk >= 5, 'You list five or more skills', 'List at least five skills'],
@@ -149,8 +153,8 @@
 
   function form() {
     document.body.dataset.tab = tab;
-    $('tabs').innerHTML = TABS.map(([k, n]) => `<button role="tab" id="tab-${k}" data-t="${k}" aria-selected="${k === tab}">${n}</button>`).join('');
-    $('form').innerHTML = FORM[tab]();
+    $('tabs').innerHTML = TABS.map(([k, n]) => `<button role="tab" id="tab-${k}" data-t="${k}" aria-selected="${k === tab}" aria-controls="form" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join('');
+    $('form').innerHTML = FORM[tab]() + '<p class="foot"><button type="button" class="add" data-c="feedback">Send feedback</button><a href="examples.html">Examples</a><a href="privacy.html">Privacy</a><a href="impressum.html">Impressum</a></p>';
     if (tab === 'design') thumbs();
     if (tab === 'check') $('checks').innerHTML = checks();
     if (tab === 'match') $('match').innerHTML = match();
@@ -210,6 +214,10 @@
     if (a === 'color') doc.color = k;
     commit(); form(); preview(); $('form').scrollTop = keep;
     if (a === 'sadd') $('form').querySelector(`[data-n="${S.length - 1}"]`).scrollIntoView({ block: 'center' });
+  });
+  $('tabs').addEventListener('keydown', e => {                 // arrow keys move between tabs, as screen reader users expect
+    const n = { ArrowRight: 1, ArrowLeft: -1, Home: -99, End: 99 }[e.key]; if (!n) return; e.preventDefault();
+    const i = TABS.findIndex(t => t[0] === tab), j = Math.abs(n) > 9 ? (n < 0 ? 0 : TABS.length - 1) : (i + n + TABS.length) % TABS.length; go(TABS[j][0]); $('tab-' + TABS[j][0]).focus();
   });
   // Drag sections by the grip. Pointer events, so it works by touch too.
   let from = -1, over = -1;
@@ -330,10 +338,10 @@
   };
 
   // ---------- dialogs ----------
-  const D = $('dlg'), show = h => { $('dbody').innerHTML = h; if (!D.open) D.showModal(); };
+  const D = $('dlg'), show = h => { $('dbody').innerHTML = h; const t = $('dbody').querySelector('h2'); if (t) t.id = 'dtitle'; if (!D.open) D.showModal(); };
   const say = (t, p) => show(`<h2>${esc(t)}</h2><p>${esc(p)}</p><button class="btn" data-d="close">OK</button>`);
   D.addEventListener('click', e => { if (e.target === D) D.close(); });
-  $('files').onclick = () => { commit(); show(`<h2>Your resumes</h2><div class="docs">${store.docs.map(d => `<button data-d="open" data-k="${d.id}" aria-current="${d === doc}"><span class="slot"></span><span>${esc(d.title)}</span></button>`).join('')}</div><label>Name of this one<input id="f-title" value="${esc(doc.title)}" maxlength="120"></label><div class="st" style="margin-top:14px"><button class="btn" data-d="new">New resume</button><button class="btn alt" data-d="copy">Copy this one</button><button class="btn alt" data-d="backup">Save a backup file</button><button class="btn alt" data-d="restore">Open a backup file</button><button class="btn alt" data-d="del">Delete this one</button><button class="btn alt" data-d="close">Done</button></div>`); $('dbody').querySelectorAll('.docs .slot').forEach((s, i) => { if (i < 24) { s.replaceChildren(wrap(R.pages(store.docs[i])[0], s.clientWidth, store.docs[i].paper)); s.inert = true; } }); };
+  $('files').onclick = () => { commit(); show(`<h2>Your resumes</h2><div class="docs">${store.docs.map(d => `<button data-d="open" data-k="${d.id}" aria-current="${d === doc}"><span class="slot"></span><span>${esc(d.title)}</span></button>`).join('')}</div><label>Name of this one<input id="f-title" value="${esc(doc.title)}" maxlength="120"></label><div class="st" style="margin-top:14px"><button class="btn" data-d="new">New resume</button><button class="btn alt" data-d="copy">Copy this one</button><button class="btn alt" data-c="versions">Earlier versions</button><button class="btn alt" data-d="backup">Save a backup file</button><button class="btn alt" data-d="restore">Open a backup file</button><button class="btn alt" data-d="del">Delete this one</button><button class="btn alt" data-d="close">Done</button></div>`); $('dbody').querySelectorAll('.docs .slot').forEach((s, i) => { if (i < 24) { s.replaceChildren(wrap(R.pages(store.docs[i])[0], s.clientWidth, store.docs[i].paper)); s.inert = true; } }); };
   $('dl').onclick = () => { commit(); show(`<h2>Download your ${view === 'letter' ? 'cover letter' : 'resume'}</h2><div class="st"><button class="btn" data-d="pdf">PDF</button><button class="btn alt" data-d="docx">Word (.docx), simple layout</button><button class="btn alt" data-d="txt">Plain text (.txt)</button>${view === 'resume' ? '<button class="btn alt" data-c="share">Share a link</button>' : ''}</div><p class="hint" style="margin:14px 0 0">For PDF, your browser's print window opens. Choose "Save as PDF" and keep margins on default.</p>`); };
   const name = () => (doc.p.name.trim() || doc.title).replace(/[^\p{L}\p{M}\p{N} ._-]/gu, '').trim().replace(/\s+/g, '_') + (view === 'letter' ? '_Letter' : '_Resume');
   const save = (blob, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
@@ -343,7 +351,7 @@
     const b = e.target.closest('[data-d]'); if (!b) return; const a = b.dataset.d;
     if (a === 'del') return show(`<h2>Delete "${esc(doc.title)}"?</h2><p>This can't be undone.</p><div class="st"><button class="btn" data-d="yes">Delete</button><button class="btn alt" data-d="close">Keep it</button></div>`);
     if (a === 'new') return begin();
-    if (a === 'roles') return show(`<h2>Choose a job</h2><p>You get typical text with [brackets] to replace. Delete what doesn't apply to you.</p><div class="chips">${R_.LIST.map((r, i) => `<button data-d="role" data-k="${i}">${esc(r.name)}</button>`).join('')}</div>`);
+    if (a === 'roles') return show(`<h2>Choose a job</h2><p>You get typical text with [brackets] to replace. Delete what doesn't apply to you. To see finished ones, open the <a href="examples.html">examples</a>.</p>${[...new Set(R_.LIST.map(r => r.group))].map(g => `<h3 style="margin:16px 0 8px">${esc(g)}</h3><div class="chips">${R_.LIST.map((r, i) => r.group === g ? `<button data-d="role" data-k="${i}">${esc(r.name)}</button>` : '').join('')}</div>`).join('')}`);
     D.close();
     if (a === 'blank') { use(R.blank()); $('f-p-name')?.focus(); }
     if (a === 'upload') $('fcv').click();
@@ -372,9 +380,11 @@
   let tw, lw = innerWidth; addEventListener('resize', () => { if (innerWidth === lw) return; lw = innerWidth; clearTimeout(tw); tw = setTimeout(() => { preview(); if (tab === 'design') thumbs(); }, 150); });
   addEventListener('pagehide', commit);
 
-  const h = location.hash.slice(1), T = R.TEMPLATES.find(t => 'use-' + t.id === h);
+  const slug = s => s.toLowerCase().replace(/[^a-z]+/g, '-'), h = location.hash.slice(1), T = R.TEMPLATES.find(t => 'use-' + t.id === h);
   if (T) { doc.tpl = T.id; doc.color = T.color; doc.font = T.font; commit(); history.replaceState(null, '', 'builder.html'); }
   if (TABS.some(t => t[0] === h)) go(h);
+  const ex = R_.LIST.findIndex(r => 'example-' + slug(r.name) === h);
+  if (ex >= 0) { history.replaceState(null, '', location.pathname); const d = R_.example(ex); if (store.example && doc.title === 'Example resume') { store.docs[store.docs.indexOf(doc)] = d; store.example = false; } else store.docs.push(d); doc = d; base = JSON.stringify(d); persist(); }
   // What js/cloud.js needs from the editor.
   window.Editor = {
     show, close: () => D.close(), say, commit, current: () => doc, get store() { return store; },
@@ -392,6 +402,8 @@
       remember();
       if (next.id !== cur || redraw) { doc = next; base = JSON.stringify(doc); past = []; future = []; persist(); all(); } else persist();
     },
+    // Puts an earlier version in place of the current one. Undo brings the newer one back.
+    replace(d) { commit(); const n = { ...R.clean(d), id: doc.id }; store.docs[store.docs.indexOf(doc)] = n; doc = n; commit(); all(); },
     // Empties this device, used when someone signs out.
     reset() { store = fresh(); store.docs = [R.sample()]; doc = store.docs[0]; base = JSON.stringify(doc); past = []; future = []; open.clear(); remember(); persist(); all(); }
   };

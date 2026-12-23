@@ -1,5 +1,5 @@
 /* The resume pages themselves. Always black on white, whatever the site theme. */
-.sheet{--pad:15mm;color-scheme:light;position:relative;width:var(--w,210mm);height:var(--h,297mm);background:#fff;color:#26242b;overflow:hidden;display:flex;flex-direction:column;font:400 calc(10pt*var(--fs,1))/var(--lh,1.42) var(--ff,"Source Sans"),"Noto Sans",sans-serif;overflow-wrap:anywhere;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{--pad:calc(15mm*var(--m,1));color-scheme:light;position:relative;width:var(--w,210mm);height:var(--h,297mm);background:#fff;color:#26242b;overflow:hidden;display:flex;flex-direction:column;font:400 calc(10pt*var(--fs,1))/var(--lh,1.42) var(--ff,"Source Sans"),"Noto Sans",sans-serif;overflow-wrap:anywhere;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet *{box-sizing:border-box}
 .sheet h1,.sheet h2,.sheet p,.sheet ul{margin:0;padding:0;font-family:inherit;text-wrap:wrap}
 .sheet h1{word-spacing:.08em;font-size:2.5em;line-height:1.08;font-weight:700}
@@ -13,7 +13,7 @@
 .sheet .col{padding:var(--pad);min-height:0}
 .sheet header+.cols .col{padding-top:7mm}
 .sheet h2{font-size:1.18em;line-height:1.25;font-weight:700;color:var(--c);margin-bottom:.5em}
-.sheet .b{margin-top:.85em}.sheet .b.s{margin-top:1.5em}.sheet .b.c{margin-top:.2em}.sheet .col>.b:first-child{margin-top:0}
+.sheet .b{margin-top:calc(.85em*var(--g,1))}.sheet .b.s{margin-top:calc(1.5em*var(--g,1))}.sheet .b.c{margin-top:calc(.2em*var(--g,1))}.sheet .col>.b:first-child{margin-top:0}
 .sheet .eh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1em}
 .sheet .r{font-weight:700;font-size:1.05em}.sheet .d{color:#625e6b;font-size:.94em}.sheet .o{grid-column:1/-1;color:#4a4653}
 .sheet ul{list-style:none}
@@ -27,7 +27,7 @@
 .sheet p b,.sheet li b{font-weight:700}.sheet .side .r{font-size:1em}.sheet .sj{font-weight:700;font-size:1.1em}
 .sheet .side .tg,.sheet .side .lv{display:block}.sheet .side .tg li{padding:.12em 0}.sheet .side .tg li::after{content:none!important}
 .sheet .side .lv li{display:block;padding:.12em 0}.sheet .side .lv i{display:block;font-size:.92em}
-.sheet .side .ct{display:block;margin:0}.sheet .side .ct span{display:block;padding:.14em 0}
+.sheet .side .ct{display:block;margin:0}.sheet .side .ct span{display:block;font-size:.97em;padding:.14em 0}
 .sheet .side .eh{display:block}.sheet .side .eh>*{display:block}
 
 /* Clear: quiet single column */
@@ -43,14 +43,14 @@
 .t-ledger h1{font-weight:400}.t-ledger .ph{border-radius:0}
 /* Shoreline: tinted column on the left */
 .t-shoreline .cols{grid-template-columns:62mm minmax(0,1fr)}
-.t-shoreline .side{grid-area:1/1;background:color-mix(in srgb,var(--c) 13%,#fff);border-radius:0 14mm 0 0;padding:15mm 8mm 12mm 11mm}
-.t-shoreline .main{grid-area:1/2;padding:15mm 14mm 13mm 11mm}.t-shoreline .ph{width:34mm;height:34mm;margin-bottom:6mm;border-radius:50% 50% 50% 0}
+.t-shoreline .side{grid-area:1/1;background:color-mix(in srgb,var(--c) 13%,#fff);border-radius:0 14mm 0 0;padding:calc(15mm*var(--m,1)) calc(8mm*var(--m,1)) calc(12mm*var(--m,1)) calc(11mm*var(--m,1))}
+.t-shoreline .main{grid-area:1/2;padding:calc(15mm*var(--m,1)) calc(14mm*var(--m,1)) calc(13mm*var(--m,1)) calc(11mm*var(--m,1))}.t-shoreline .ph{width:34mm;height:34mm;margin-bottom:6mm;border-radius:50% 50% 50% 0}
 .t-shoreline .ro{color:var(--c);font-weight:600}
 /* Lantern: solid dark column on the right */
 .t-lantern .cols{grid-template-columns:minmax(0,1fr) 60mm}
-.t-lantern .side{background:var(--c);color:#fff;padding:15mm 9mm 12mm;grid-area:1/2}.t-lantern .side h2,.t-lantern .side .d,.t-lantern .side .o,.t-lantern .side .lv i{color:#fff}
+.t-lantern .side{background:var(--c);color:#fff;padding:calc(15mm*var(--m,1)) calc(9mm*var(--m,1)) calc(12mm*var(--m,1));grid-area:1/2}.t-lantern .side h2,.t-lantern .side .d,.t-lantern .side .o,.t-lantern .side .lv i{color:#fff}
 .t-lantern .side h2{border-bottom:.3mm solid #fff8;padding-bottom:.25em}.t-lantern .side li{background-image:radial-gradient(closest-side,#fff 92%,#0000)}.t-lantern .side .tg li,.t-lantern .side .lv li{background:none}
-.t-lantern .main{grid-area:1/1;padding:15mm 11mm 13mm 14mm}.t-lantern .ph{width:42mm;height:46mm;border-radius:21mm 21mm 3mm 3mm;margin-bottom:6mm}
+.t-lantern .main{grid-area:1/1;padding:calc(15mm*var(--m,1)) calc(11mm*var(--m,1)) calc(13mm*var(--m,1)) calc(14mm*var(--m,1))}.t-lantern .ph{width:42mm;height:46mm;border-radius:21mm 21mm 3mm 3mm;margin-bottom:6mm}
 .t-lantern h1{font-size:2.8em}
 /* Column: centred, bookish */
 .t-column header{display:block;text-align:center}.t-column .ct{justify-content:center}.t-column .ph{margin:0 auto 4mm}
@@ -64,10 +64,25 @@
 /* Tabs: headings on tabs */
 .t-tabs h2{display:inline-block;background:var(--c);color:#fff;padding:.22em 1em .26em;border-radius:0 4mm 4mm 0;margin-left:calc(var(--pad)*-1);padding-left:var(--pad)}.t-tabs h1{color:var(--c)}
 /* Fold: two columns and a line */
-.t-fold .cols{grid-template-columns:minmax(0,1fr) 62mm}.t-fold .side{grid-area:1/2;padding:17mm 13mm 13mm 8mm;background:linear-gradient(var(--c) 0 0) 0 50%/.3mm calc(100% - 32mm) no-repeat}.t-fold .main{grid-area:1/1;padding:15mm 8mm 13mm 15mm}
+.t-fold .cols{grid-template-columns:minmax(0,1fr) 62mm}.t-fold .side{grid-area:1/2;padding:calc(17mm*var(--m,1)) calc(13mm*var(--m,1)) calc(13mm*var(--m,1)) calc(8mm*var(--m,1));background:linear-gradient(var(--c) 0 0) 0 50%/.3mm calc(100% - 32mm) no-repeat}.t-fold .main{grid-area:1/1;padding:calc(15mm*var(--m,1)) calc(8mm*var(--m,1)) calc(13mm*var(--m,1)) calc(15mm*var(--m,1))}
 .t-fold h1{font-weight:500}.t-fold .ph{width:36mm;height:36mm;border-radius:2mm;margin-bottom:6mm}.t-fold .ro{color:var(--c)}
 /* Spine: band down the edge */
 .t-spine::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8mm;background:var(--c)}.t-spine header{padding-left:22mm}.t-spine .col{padding-left:22mm}.t-spine .ph{border-radius:50% 50% 4mm 4mm}.t-spine h1{letter-spacing:-.01em}
 /* Compact: small margins, tight gaps */
-.t-compact{--pad:11mm;font-size:calc(9.2pt*var(--fs,1))}.t-compact h1{font-size:2.1em}.t-compact .ct{margin-top:.35em}.t-compact .b{margin-top:.55em}.t-compact .b.s{margin-top:.95em}.t-compact .b.c{margin-top:.08em}.t-compact h2{border-bottom:.5mm solid var(--c);margin-bottom:.35em}.t-compact .ph{width:20mm;height:20mm}
+.t-compact{--pad:calc(11mm*var(--m,1));font-size:calc(9.2pt*var(--fs,1))}.t-compact h1{font-size:2.1em}.t-compact .ct{margin-top:.35em}.t-compact .b{margin-top:calc(.55em*var(--g,1))}.t-compact .b.s{margin-top:calc(.95em*var(--g,1))}.t-compact .b.c{margin-top:calc(.08em*var(--g,1))}.t-compact h2{border-bottom:.5mm solid var(--c);margin-bottom:.35em}.t-compact .ph{width:20mm;height:20mm}
 .sheet.t-compact header+.cols .col{padding-top:5mm}
+/* Card: name on a tinted card */
+.t-card header{margin:calc(10mm*var(--m,1)) calc(10mm*var(--m,1)) 0;padding:7mm 8mm;background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:5mm}.t-card h1,.t-card .ro{color:var(--c)}.t-card .ro{font-weight:600}.t-card .ph{border-radius:4mm}.t-card .col{padding-left:calc(18mm*var(--m,1));padding-right:calc(18mm*var(--m,1))}
+/* Signal: thick line under the name */
+.t-signal header{margin:0 var(--pad);padding:var(--pad) 0 5mm;border-bottom:2.2mm solid var(--c)}.t-signal h1{font-size:3em;font-weight:800}.t-signal .ph{border-radius:0}.t-signal h2{color:#26242b;font-size:1.3em}
+/* Gallery: section titles in a narrow column */
+.t-gallery .main .b{padding-left:38mm}.t-gallery .main .b.s{display:grid;grid-template-columns:33mm minmax(0,1fr);gap:0 5mm;padding-left:0;border-top:.25mm solid #cfcad6;padding-top:.8em}.t-gallery .main .b.s>*{grid-column:2}.t-gallery .main .b.s>h2,.t-gallery .main .b.s>[data-f=summary]>h2{grid-column:1;grid-row:1}.t-gallery .main .b.s>[data-f=summary]{grid-column:1/-1;display:grid;grid-template-columns:subgrid}.t-gallery h1{font-weight:800}.t-gallery .ph{border-radius:2mm}
+/* Harbour: solid column on the left */
+.t-harbour .cols{grid-template-columns:63mm minmax(0,1fr)}.t-harbour .side{grid-area:1/1;background:var(--c);color:#fff;padding:calc(15mm*var(--m,1)) calc(8mm*var(--m,1)) calc(12mm*var(--m,1)) calc(10mm*var(--m,1))}.t-harbour .main{grid-area:1/2;padding:calc(15mm*var(--m,1)) calc(14mm*var(--m,1)) calc(13mm*var(--m,1)) calc(11mm*var(--m,1))}.t-harbour .side :is(h2,.d,.o,.lv i){color:#fff}.t-harbour .side li{background-image:radial-gradient(closest-side,#fff 92%,#0000)}.t-harbour .side :is(.tg,.lv) li{background:none}.t-harbour .ph{width:38mm;height:38mm;border-radius:3mm;margin-bottom:6mm}.t-harbour h1{font-weight:500}
+/* Heading styles a person can choose over the template's own */
+.sheet.h-plain .col h2{border:0;background:none;color:var(--c);padding:0;margin-left:0;display:block;text-align:left}.sheet.h-plain .col h2::before,.sheet.h-plain .col h2::after,.sheet.h-line .col h2::before,.sheet.h-line .col h2::after,.sheet.h-bar .col h2::before,.sheet.h-bar .col h2::after{display:none}
+.sheet.h-line .col h2{border:0;border-bottom:.4mm solid var(--c);background:none;color:var(--c);padding:0 0 .2em;margin-left:0;display:block;text-align:left}
+.sheet.h-bar .col h2{border:0;border-left:1.3mm solid var(--c);background:none;color:var(--c);padding:0 0 0 2.6mm;margin-left:0;display:block;text-align:left}
+.sheet.h-caps .col h2{text-transform:uppercase;letter-spacing:.07em;font-size:1em}
+.sheet:is(.t-lantern,.t-harbour):is(.h-plain,.h-line,.h-bar) .side h2{color:#fff;border-color:#fff}
+.t-ledger:is(.h-plain,.h-line,.h-bar) .main h2{margin-left:-36mm}

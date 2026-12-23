@@ -66,7 +66,9 @@ const Importer = (() => {
   const trim = s => s.replace(/^[\s\t|,;·•–-]+|[\s\t|,;·•–-]+$/g, '').replace(/\s*\t\s*/g, ', ');
 
   function sort(raw) {
-    const d = R.blank(), all = raw.map(x => x.replace(/[\u00a0\u2009]/g, ' ').replace(/ {2,}/g, ' ').trim()).filter(Boolean), sec = {}, top = []; let cur = null;
+    const isHead = x => { const k = x.trim().replace(/[:\s]+$/, '').toLowerCase(); return k.length < 45 && Object.values(HEAD).some(h => h.test(k)); };
+    // Some layouts put the heading beside the text: "Experience <gap> Nurse"
+    const d = R.blank(), all = raw.flatMap(x => { const i = x.indexOf('\t'); return i > 0 && isHead(x.slice(0, i)) ? [x.slice(0, i), x.slice(i + 1)] : [x]; }).map(x => x.replace(/[\u00a0\u2009]/g, ' ').replace(/ {2,}/g, ' ').trim()).filter(Boolean), sec = {}, top = []; let cur = null;
     const whole = all.join('\n'), p = d.p; d.title = 'Uploaded resume'; d.sections = [];
     p.email = (whole.match(MAIL) || [''])[0];
     for (const l of all) {

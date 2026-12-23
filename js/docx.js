@@ -41,7 +41,7 @@ const Docx = (() => {
         if (s.hidden) continue;
         const f = R.KINDS[s.kind].form, before = o.length; H(R.heading(s, d.lang));
         if (f === 'entries') for (const i of s.items.filter(R.full)) {
-          o.push(par(run(i.role || i.org, { b: 1 }) + (R.dates(i) ? run(R.dates(i), { tab: 1 }) : ''), `<w:keepNext/><w:tabs><w:tab w:val="right" w:pos="${right}"/></w:tabs><w:spacing w:before="120" w:after="0"/>`));
+          o.push(par(run(i.role || i.org, { b: 1 }) + (R.dates(i) ? run(R.dates(i, d.dates, d.lang), { tab: 1 }) : ''), `<w:keepNext/><w:tabs><w:tab w:val="right" w:pos="${right}"/></w:tabs><w:spacing w:before="120" w:after="0"/>`));
           if (i.role && R.where(i)) P(R.where(i));
           const l = R.lines(i.text);
           l.forEach(t => l.length > 1 ? o.push(par(runs(t), '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr><w:spacing w:after="20"/>')) : P(t));

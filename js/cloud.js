@@ -46,10 +46,10 @@ if (window.supabase && window.Editor) {
 
   // ---------- sign-in windows ----------
   const WHY = { invalid_credentials: 'That email and password do not match.', email_not_confirmed: 'Confirm your email first. Look for our message in your inbox.', weak_password: 'Choose a longer or less common password.', user_already_exists: 'There is already an account with this email. Sign in instead.', email_address_not_authorized: 'This site cannot send email yet. Ask the person who invited you for help.', over_email_send_rate_limit: 'Too many emails were sent just now. Try again in an hour.', same_password: 'That is already your password.', signup_disabled: 'New accounts are closed at the moment.' };
-  const SAID = { has_account: 'There is already an account with this email.', bad_email: 'Check the email address.', last_owner: 'You are the only owner of this site, so your account cannot be deleted here.', bad_invite: 'This invite has been used, has expired or was replaced. Ask for a new link.', bad_password: 'Choose a different password, 8 to 72 characters long.' };
+  const SAID = { has_account: 'There is already an account with this email.', bad_email: 'Check the email address.', last_owner: 'You are the only owner of this site, so your account cannot be deleted here.', bad_invite: 'This invite has been used, has expired or was replaced. Ask for a new link.', bad_reset: 'This link has been used or has expired. Ask for a new one.', reset_weak: 'That password is too common, and the link is now used up. Ask for a new link.', no_account: 'There is no account with this email.', is_owner: 'Owners reset their own password by email.', feedback_full: 'Too much feedback came in today. Please try again tomorrow.', bad_password: 'Choose a different password, 8 to 72 characters long.' };
   const why = e => SAID[e?.message] || WHY[e?.code] || (e?.name === 'AuthRetryableFetchError' ? 'Could not reach the server. Check your connection.' : 'That did not work. Try again.');
   const signIn = (note = 'Keep your resumes on every device. What is on this device now is added to your account. New accounts are by invitation.') => E.show(`<h2>Your account</h2><p>${esc(note)}</p><form id="auth" class="st"><label>Email<input id="a-mail" type="email" autocomplete="email" required></label><label>Password<input id="a-pass" type="password" autocomplete="current-password" minlength="8" required></label><p class="err" id="a-err" role="alert"></p><button class="btn" style="justify-content:center">Sign in</button><button type="button" class="add" data-c="forgot">Forgot password?</button></form>`);
-  const account = () => E.show(`<h2>Your account</h2><p>${esc(user.email)}</p><p class="${lastError ? 'err' : 'ok-text'}">${esc(lastError || 'Everything is saved to your account.')}</p><div class="st"><button class="btn" data-c="sync">Sync now</button>${owner ? '<button class="btn alt" data-c="invites">Invite people</button>' : ''}<button class="btn alt" data-c="out">Sign out</button><button class="btn alt" data-c="erase">Delete account</button><button class="btn alt" data-d="close">Close</button></div>`);
+  const account = () => E.show(`<h2>Your account</h2><p>${esc(user.email)}</p><p class="${lastError ? 'err' : 'ok-text'}">${esc(lastError || 'Everything is saved to your account.')}</p><div class="st"><button class="btn" data-c="sync">Sync now</button>${owner ? '<button class="btn alt" data-c="invites">Invite people</button><button class="btn alt" data-c="inbox">Read feedback</button>' : ''}<button class="btn alt" data-c="out">Sign out</button><button class="btn alt" data-c="erase">Delete account</button><button class="btn alt" data-d="close">Close</button></div>`);
   $('acct').onclick = () => user ? account() : signIn();
   const paint = () => { $('acct').classList.toggle('on', !!user); $('acct').setAttribute('aria-label', user ? 'Account, signed in' : 'Sign in'); };
   const fail = t => { const e = $('a-err'); if (e) e.textContent = t; else E.say('That did not work', t); };
@@ -59,6 +59,7 @@ if (window.supabase && window.Editor) {
     e.preventDefault();
     if (e.target.id === 'auth') busy(async () => { must(await db.auth.signInWithPassword({ email: $('a-mail').value.trim(), password: $('a-pass').value })); E.close(); });
     if (e.target.id === 'join') busy(join);
+    if (e.target.id === 'fb') busy(async () => { must(await db.rpc('send_feedback', { message: $('fb-text').value, reply_to: $('fb-mail').value.trim() || null, page: document.body.dataset.tab })); E.say('Thank you', 'Your message has been sent.'); });
     if (e.target.id === 'invite') busy(async () => { const to = $('i-mail').value.trim(); const c = must(await db.rpc('create_invite', { address: to })); await invitePage(new URL('builder.html#invite-' + c, home).href, to); });
     if (e.target.id === 'newpass') busy(async () => { must(await db.auth.updateUser({ password: $('a-new').value })); E.say('Password changed', 'You are signed in.'); });
   });
@@ -68,37 +69,54 @@ if (window.supabase && window.Editor) {
     const list = must(await db.from('invites').select('id,email,expires_at,used_at').order('created_at', { ascending: false }));
     E.show(`<h2>Invite people</h2>${link ? `<label>Send this link to ${esc(to)}<input id="s-link" readonly value="${esc(link)}"></label><p id="s-ok" class="ok-text" role="status" style="margin:8px 0">Copy it now. It is shown only once, works once and lasts 14 days.</p><button class="btn" data-c="copy" style="margin-bottom:20px">Copy link</button>` : '<p>Only people you invite can create an account. You send the link yourself, for example by email or chat.</p>'}
       <form id="invite" class="st"><label>${link ? 'Invite someone else' : 'Their email'}<input id="i-mail" type="email" autocomplete="off" required></label><p class="err" id="a-err" role="alert"></p><button class="btn ${link ? 'alt' : ''}">Create invite link</button></form>
-      ${list.length ? `<ul class="inv">${list.map(i => `<li><span><b>${esc(i.email)}</b><small>${i.used_at ? 'Joined ' + day(i.used_at) : new Date(i.expires_at) < new Date() ? 'Expired' : 'Waiting, until ' + day(i.expires_at)}</small></span><button type="button" class="add" data-c="revoke" data-k="${esc(i.id)}">${i.used_at ? 'Clear' : 'Cancel'}</button></li>`).join('')}</ul>` : ''}<button class="btn alt" data-d="close">Done</button>`);
+      ${list.length ? `<ul class="inv">${list.map(i => `<li><span><b>${esc(i.email)}</b><small>${i.used_at ? 'Joined ' + day(i.used_at) : new Date(i.expires_at) < new Date() ? 'Expired' : 'Waiting, until ' + day(i.expires_at)}</small></span><button type="button" class="add" data-c="revoke" data-k="${esc(i.id)}">${i.used_at ? 'Clear' : 'Cancel'}</button>${i.used_at ? `<button type="button" class="add" data-c="resetlink" data-k="${esc(i.email)}">Reset password</button>` : ''}</li>`).join('')}</ul>` : ''}<button class="btn alt" data-d="close">Done</button>`);
   }
-  let code = (location.hash.match(/^#invite-([0-9a-f]{32})$/) || [])[1] || '';
-  const invited = /^#invite-/.test(location.hash);
+  let code = (location.hash.match(/^#(?:invite|reset)-([0-9a-f]{32})$/) || [])[1] || '';
+  const kind = (location.hash.match(/^#(invite|reset)-/) || [])[1], invited = !!kind;
   if (invited) history.replaceState(null, '', location.pathname);     // keep the code out of the address bar and history
   async function openInvite() {
     const { data } = await db.auth.getSession();
     if (data.session) return E.say('You are already signed in', 'Sign out first if you want to use this invite for another account.');
     let mail = null;
-    try { if (code) mail = must(await db.rpc('peek_invite', { code })); } catch { return E.say('Could not check your invite', 'Check your connection, then open the link again.'); }
-    if (!mail) return E.say('This invite does not work', SAID.bad_invite);
-    E.show(`<h2>You're invited</h2><p>Choose a password to create your account. What is on this device now is added to it.</p><form id="join" class="st"><label>Email<input id="a-mail" type="email" autocomplete="username" readonly value="${esc(mail)}"></label><label>New password<input id="a-pass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label><p class="err" id="a-err" role="alert"></p><button class="btn" style="justify-content:center">Create account</button><button type="button" class="btn alt" style="justify-content:center" data-d="close">Not now</button></form>`);
+    try { if (code) mail = must(await db.rpc('peek_' + kind, { code })); } catch { return E.say('Could not check your link', 'Check your connection, then open the link again.'); }
+    if (!mail) return E.say(kind === 'reset' ? 'This link does not work' : 'This invite does not work', SAID['bad_' + kind]);
+    E.show(`<h2>${kind === 'reset' ? 'Set a new password' : 'You\'re invited'}</h2><p>${kind === 'reset' ? 'You will be signed out on all other devices.' : 'Choose a password to create your account. What is on this device now is added to it. See how we handle your data in the <a href="privacy.html">privacy policy</a>.'}</p><form id="join" class="st"><label>Email<input id="a-mail" type="email" autocomplete="username" readonly value="${esc(mail)}"></label><label>New password<input id="a-pass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label><p class="err" id="a-err" role="alert"></p><button class="btn" style="justify-content:center">Create account</button><button type="button" class="btn alt" style="justify-content:center" data-d="close">Not now</button></form>`);
   }
   async function join() {
     const password = $('a-pass').value, email = $('a-mail').value;
-    const r = await fetch(CLOUD.url + '/functions/v1/join', { method: 'POST', headers: { apikey: CLOUD.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ code, password }) });
+    const r = await fetch(CLOUD.url + '/functions/v1/join', { method: 'POST', headers: { apikey: CLOUD.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ code, password, kind }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || 'server');
     code = ''; must(await db.auth.signInWithPassword({ email, password })); E.close();
   }
   if (invited) R.ready().then(openInvite);
-  addEventListener('hashchange', () => { if (/^#invite-/.test(location.hash)) location.reload(); });
+  addEventListener('hashchange', () => { if (/^#(invite|reset)-/.test(location.hash)) location.reload(); });
 
+  async function inbox() {
+    const l = must(await db.from('feedback').select('id,message,reply_to,page,created_at').order('id', { ascending: false }).limit(100));
+    E.show(`<h2>Feedback</h2>${l.length ? `<ul class="inv">${l.map(f => `<li><span style="white-space:pre-wrap">${esc(f.message)}<small style="display:block">${esc([day(f.created_at), f.page, f.reply_to].filter(Boolean).join(', '))}</small></span><button type="button" class="add" data-c="fbdel" data-k="${+f.id}">Delete</button></li>`).join('')}</ul>` : '<p>Nothing yet.</p>'}<button class="btn" data-d="close">Done</button>`);
+  }
   const leave = async () => { user = null; clearTimeout(timer); await db.auth.signOut({ scope: 'local' }); E.reset(); E.status('Signed out'); E.close(); };
   const ACT = {
-    invites: () => busy(invitePage),
+    invites: () => busy(() => invitePage()),
+    resetlink: b => busy(async () => { const to = b.dataset.k, c = must(await db.rpc('create_reset', { address: to })); E.show(`<h2>Password link</h2><p>Send this only to ${esc(to)}. Whoever opens it can set that account's password. It works once and lasts 24 hours.</p><label>Link<input id="s-link" readonly value="${esc(new URL('builder.html#reset-' + c, home).href)}"></label><p id="s-ok" class="ok-text" role="status" style="margin:8px 0"></p><div class="st"><button class="btn" data-c="copy">Copy link</button><button class="btn alt" data-c="invites">Back</button></div>`); }),
+    versions: async () => {
+      if (!user) return signIn('Sign in to keep earlier versions. The newest seven days with changes are kept for each resume.');
+      const id = E.current().id; E.commit(); E.show('<h2>Earlier versions</h2><p>Loading…</p>'); await sync();
+      try {
+        const l = must(await db.from('versions').select('id,saved_at').eq('resume_id', id).order('day', { ascending: false }));
+        E.show(`<h2>Earlier versions</h2><p>${l.length ? 'Each one is how this resume looked before that day\'s first change. You can undo going back.' : 'None yet. The first is kept when you change this resume after it was saved.'}</p><div class="st">${l.map(v => `<button class="btn alt" data-c="goback" data-k="${+v.id}">Before ${esc(new Date(v.saved_at).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</button>`).join('')}<button class="btn" data-d="close">Close</button></div>`);
+      } catch (e) { E.say('Could not load earlier versions', why(e)); }
+    },
+    goback: b => busy(async () => { const v = must(await db.from('versions').select('data').eq('id', b.dataset.k).single()); E.replace(v.data); E.say('Earlier version restored', 'Changed your mind? Tap Undo at the top.'); }),
+    feedback: () => E.show(`<h2>Send feedback</h2><p>What went wrong, or what would help you?</p><form id="fb" class="st"><label>Your message<textarea id="fb-text" rows="5" minlength="3" maxlength="2000" required></textarea></label><label>Email, if you want a reply<input id="fb-mail" type="email" autocomplete="email" maxlength="250"></label><p class="hint">Your resume is not sent along. Please don't include private details.</p><p class="err" id="a-err" role="alert"></p><button class="btn">Send</button><button type="button" class="btn alt" data-d="close">Cancel</button></form>`),
+    inbox: () => busy(inbox),
+    fbdel: b => busy(async () => { must(await db.from('feedback').delete().eq('id', b.dataset.k)); await inbox(); }),
     revoke: async b => busy(async () => { must(await db.from('invites').delete().eq('id', b.dataset.k)); await invitePage(); }),
     forgot: () => busy(async () => {
       if (!$('a-mail').reportValidity()) return;
       must(await db.auth.resetPasswordForEmail($('a-mail').value.trim(), { redirectTo: home }));
-      E.say('Check your email', 'If there is an account with that address, a link to set a new password is on its way.');
+      E.say('Check your email', 'If there is an account with that address, a link to set a new password is on its way. Nothing after a few minutes? The person who invited you can send you a password link.');
     }),
     sync: async () => { await sync(); account(); },
     out: async () => {
@@ -127,7 +145,7 @@ if (window.supabase && window.Editor) {
     unshare: () => busy(async () => { must(await db.from('shares').delete().eq('resume_id', E.current().id)); E.say('Link turned off', 'It no longer opens your resume.'); })
   };
   const linkBox = t => E.show(`<h2>Your link</h2><label>Anyone with it can see this resume<input id="s-link" readonly value="${esc(new URL('view.html#' + t, home).href)}"></label><p id="s-ok" class="ok-text" role="status" style="margin:8px 0"></p><div class="st"><button class="btn" data-c="copy">Copy link</button><button class="btn alt" data-c="unshare">Turn off link</button><button class="btn alt" data-d="close">Done</button></div>`);
-  $('dlg').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) ACT[b.dataset.c](b); });
+  for (const id of ['dlg', 'form']) $(id).addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) ACT[b.dataset.c](b); });
 
   // Supabase asks that its own calls are not awaited inside this callback, hence the timeouts.
   db.auth.onAuthStateChange((event, session) => {
