@@ -19,11 +19,13 @@ const Docx = (() => {
   }
   const x = s => Resume.esc(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
   const run = (t, o = {}) => `<w:r><w:rPr>${o.b ? '<w:b/>' : ''}${o.c ? `<w:color w:val="${o.c}"/>` : ''}${o.z ? `<w:sz w:val="${o.z}"/>` : ''}</w:rPr>${o.tab ? '<w:tab/>' : ''}<w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
+  // Turns **bold** into bold runs
+  const runs = t => t.split(/(\*\*\S(?:.*?\S)?\*\*)/).filter(Boolean).map(q => /^\*\*.+\*\*$/.test(q) ? run(q.slice(2, -2), { b: 1 }) : run(q)).join('');
   const par = (runs, pr = '') => `<w:p><w:pPr>${pr}</w:pPr>${runs}</w:p>`;
   function build(d, view) {
     const R = Resume, c = d.color.slice(1), a4 = d.paper === 'a4', w = a4 ? 11906 : 12240, right = w - 2268, o = [];
     const H = t => o.push(par(run(t), '<w:pStyle w:val="Heading1"/>'));
-    const P = t => o.push(par(run(t), '<w:spacing w:after="60"/>'));
+    const P = t => o.push(par(runs(t), '<w:spacing w:after="60"/>'));
     o.push(par(run(d.p.name), '<w:pStyle w:val="Title"/>'));
     if (d.p.role) o.push(par(run(d.p.role, { z: 26, c })));
     o.push(par(run([d.p.email, d.p.phone, d.p.city, d.p.link1, d.p.link2].filter(Boolean).join('  |  '))));
@@ -31,17 +33,18 @@ const Docx = (() => {
       const L = d.letter;
       for (const t of ['', ...L.to.split('\n'), '', L.date, '']) P(t);
       o.push(par(run(L.subject, { b: 1 }), '<w:spacing w:after="160"/>'));
-      L.body.split('\n').filter(t => t.trim()).forEach(t => o.push(par(run(t), '<w:spacing w:after="160"/>')));
+      L.body.split('\n').filter(t => t.trim()).forEach(t => o.push(par(runs(t), '<w:spacing w:after="160"/>')));
       P(L.close); P(d.p.name);
     } else {
       if (d.summary.trim()) { H(d.lang === 'de' ? 'Profil' : 'Profile'); R.lines(d.summary).forEach(P); }
       for (const s of d.sections) {
+        if (s.hidden) continue;
         const f = R.KINDS[s.kind].form, before = o.length; H(R.heading(s, d.lang));
         if (f === 'entries') for (const i of s.items.filter(R.full)) {
           o.push(par(run(i.role || i.org, { b: 1 }) + (R.dates(i) ? run(R.dates(i), { tab: 1 }) : ''), `<w:keepNext/><w:tabs><w:tab w:val="right" w:pos="${right}"/></w:tabs><w:spacing w:before="120" w:after="0"/>`));
           if (i.role && R.where(i)) P(R.where(i));
           const l = R.lines(i.text);
-          l.forEach(t => l.length > 1 ? o.push(par(run(t), '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr><w:spacing w:after="20"/>')) : P(t));
+          l.forEach(t => l.length > 1 ? o.push(par(runs(t), '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr><w:spacing w:after="20"/>')) : P(t));
         }
         else if (f === 'tags') { const t = R.tags(s.text); if (t.length) P(t.join(', ')); }
         else if (f === 'levels') s.items.filter(i => i.name.trim()).forEach(i => P(i.name + (i.level ? ': ' + i.level : '')));

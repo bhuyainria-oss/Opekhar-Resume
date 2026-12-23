@@ -55,5 +55,6 @@ const Improve = (() => {
     return { src, notes, options, weak: !!weak || soft };
   }
   const isWeak = t => WEAK.test(t) || /^(i|we)\s/i.test(t.trim());
-  return { point, isWeak };
+  const startsWithVerb = t => { const w = (t.match(/^[a-z]+/i) || [''])[0].toLowerCase(), v = V.get(w); return !!v && !/ing$/.test(w) && !(w === v && BOTH.test(w) && !AFTER.test(t)); };
+  return { point, isWeak, startsWithVerb };
 })();

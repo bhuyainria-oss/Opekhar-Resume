@@ -2,7 +2,7 @@
 .sheet{--pad:15mm;color-scheme:light;position:relative;width:var(--w,210mm);height:var(--h,297mm);background:#fff;color:#26242b;overflow:hidden;display:flex;flex-direction:column;font:400 calc(10pt*var(--fs,1))/var(--lh,1.42) var(--ff,"Source Sans"),"Noto Sans",sans-serif;overflow-wrap:anywhere;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet *{box-sizing:border-box}
 .sheet h1,.sheet h2,.sheet p,.sheet ul{margin:0;padding:0;font-family:inherit;text-wrap:wrap}
-.sheet h1{font-size:2.5em;line-height:1.08;font-weight:700}
+.sheet h1{word-spacing:.08em;font-size:2.5em;line-height:1.08;font-weight:700}
 .sheet .ro{font-size:1.18em;margin-top:.25em}
 .sheet a{color:inherit;text-decoration:none}
 .sheet .ct{display:flex;flex-wrap:wrap;gap:.15em 1.3em;margin-top:.7em;font-size:.95em}
@@ -14,16 +14,17 @@
 .sheet header+.cols .col{padding-top:7mm}
 .sheet h2{font-size:1.18em;line-height:1.25;font-weight:700;color:var(--c);margin-bottom:.5em}
 .sheet .b{margin-top:.85em}.sheet .b.s{margin-top:1.5em}.sheet .b.c{margin-top:.2em}.sheet .col>.b:first-child{margin-top:0}
-.sheet .eh{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1em}
+.sheet .eh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1em}
 .sheet .r{font-weight:700;font-size:1.05em}.sheet .d{color:#625e6b;font-size:.94em}.sheet .o{grid-column:1/-1;color:#4a4653}
-.sheet ul{list-style:none}.sheet li{position:relative;padding-left:1.05em}
-.sheet li::before{content:"";position:absolute;left:.15em;top:.58em;width:.32em;height:.32em;border-radius:50%;background:var(--c)}
+.sheet ul{list-style:none}
+/* No "position" on text: positioned text is written later in the PDF, which scrambles what screening software reads. */
+.sheet li{padding-left:1.05em;background:radial-gradient(closest-side,var(--c) 92%,#0000) .15em .56em/.34em .34em no-repeat}
 .sheet .tg{display:flex;flex-wrap:wrap;gap:.35em .5em}
-.sheet .tg li{padding:0}.sheet .tg li::before{display:none}
+.sheet .tg li{padding:0;background:none}
 .sheet .tg li:not(:last-child)::after{content:","}
 .sheet .lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.2em 2em}
-.sheet .lv li{padding:0;display:flex;justify-content:space-between;gap:1em}.sheet .lv li::before{display:none}.sheet .lv i{font-style:normal;color:#625e6b}
-.sheet .sj{font-weight:700;font-size:1.1em}
+.sheet .lv li{padding:0;background:none;display:flex;justify-content:space-between;gap:1em}.sheet .lv i{font-style:normal;color:#625e6b}
+.sheet p b,.sheet li b{font-weight:700}.sheet .side .r{font-size:1em}.sheet .sj{font-weight:700;font-size:1.1em}
 .sheet .side .tg,.sheet .side .lv{display:block}.sheet .side .tg li{padding:.12em 0}.sheet .side .tg li::after{content:none!important}
 .sheet .side .lv li{display:block;padding:.12em 0}.sheet .side .lv i{display:block;font-size:.92em}
 .sheet .side .ct{display:block;margin:0}.sheet .side .ct span{display:block;padding:.14em 0}
@@ -32,38 +33,38 @@
 /* Clear: quiet single column */
 .t-clear header{border:0}.t-clear h2{border-bottom:.35mm solid #cfcad6;padding-bottom:.25em}.t-clear .ro{color:var(--c);font-weight:600}
 /* Awning: colour field across the top with a scalloped edge */
-.t-awning header{position:relative;background:var(--c);color:#fff;padding:12mm var(--pad) 7mm}
-.t-awning header::after{content:"";position:absolute;left:0;right:0;top:calc(100% - .2mm);height:5.25mm;background:radial-gradient(5.25mm at 50% 0,var(--c) 97%,#0000) 0 0/10.5mm 5.25mm repeat-x}
+.t-awning header{background:var(--c);color:#fff;padding:12mm var(--pad) 7mm}
+.sheet.t-awning header+.cols{background:radial-gradient(5.25mm at 50% 0,var(--c) 97%,#0000) 0 -.1mm/10.5mm 5.25mm repeat-x}
 .sheet.t-awning header+.cols .col{padding-top:12mm}
 .t-awning .ph{border-radius:4mm}
 /* Ledger: dates hang in a left margin */
 .t-ledger .main>.b{padding-left:36mm}.t-ledger h2{margin-left:-36mm;padding-top:.35em;border-top:.7mm solid var(--c);color:#26242b}
-.t-ledger .main .eh{display:block}.t-ledger .main .eh>*{display:block}.t-ledger .main .d{position:absolute;left:-36mm;top:.1em;width:32mm}
+.t-ledger .main .eh{grid-template-columns:32mm minmax(0,1fr);gap:0 4mm;margin-left:-36mm}.t-ledger .main .r,.t-ledger .main .o{grid-column:2}.t-ledger .main .d{grid-area:1/1}
 .t-ledger h1{font-weight:400}.t-ledger .ph{border-radius:0}
 /* Shoreline: tinted column on the left */
 .t-shoreline .cols{grid-template-columns:62mm minmax(0,1fr)}
-.t-shoreline .side{background:color-mix(in srgb,var(--c) 13%,#fff);border-radius:0 14mm 0 0;padding:15mm 8mm 12mm 11mm}
-.t-shoreline .main{padding:15mm 14mm 13mm 11mm}.t-shoreline .ph{width:34mm;height:34mm;margin-bottom:6mm;border-radius:50% 50% 50% 0}
+.t-shoreline .side{grid-area:1/1;background:color-mix(in srgb,var(--c) 13%,#fff);border-radius:0 14mm 0 0;padding:15mm 8mm 12mm 11mm}
+.t-shoreline .main{grid-area:1/2;padding:15mm 14mm 13mm 11mm}.t-shoreline .ph{width:34mm;height:34mm;margin-bottom:6mm;border-radius:50% 50% 50% 0}
 .t-shoreline .ro{color:var(--c);font-weight:600}
 /* Lantern: solid dark column on the right */
 .t-lantern .cols{grid-template-columns:minmax(0,1fr) 60mm}
-.t-lantern .side{background:var(--c);color:#fff;padding:15mm 9mm 12mm;order:2}.t-lantern .side h2,.t-lantern .side .d,.t-lantern .side .o,.t-lantern .side .lv i{color:#fff}
-.t-lantern .side h2{border-bottom:.3mm solid #fff8;padding-bottom:.25em}.t-lantern .side li::before{background:#fff}
-.t-lantern .main{padding:15mm 11mm 13mm 14mm}.t-lantern .ph{width:42mm;height:46mm;border-radius:21mm 21mm 3mm 3mm;margin-bottom:6mm}
+.t-lantern .side{background:var(--c);color:#fff;padding:15mm 9mm 12mm;grid-area:1/2}.t-lantern .side h2,.t-lantern .side .d,.t-lantern .side .o,.t-lantern .side .lv i{color:#fff}
+.t-lantern .side h2{border-bottom:.3mm solid #fff8;padding-bottom:.25em}.t-lantern .side li{background-image:radial-gradient(closest-side,#fff 92%,#0000)}.t-lantern .side .tg li,.t-lantern .side .lv li{background:none}
+.t-lantern .main{grid-area:1/1;padding:15mm 11mm 13mm 14mm}.t-lantern .ph{width:42mm;height:46mm;border-radius:21mm 21mm 3mm 3mm;margin-bottom:6mm}
 .t-lantern h1{font-size:2.8em}
 /* Column: centred, bookish */
 .t-column header{display:block;text-align:center}.t-column .ct{justify-content:center}.t-column .ph{margin:0 auto 4mm}
 .t-column h2{text-align:center;display:flex;align-items:center;gap:1em;font-weight:600}.t-column h2::before,.t-column h2::after{content:"";flex:1;height:.25mm;background:var(--c)}
 .t-column h1{font-weight:500}.t-column .tg{justify-content:center}
 /* Kite: folded corner */
-.t-kite header{padding-right:46mm;position:static}.t-kite header::before{content:"";position:absolute;right:0;top:0;width:52mm;height:44mm;background:var(--c);clip-path:polygon(0 0,100% 0,100% 100%)}.t-kite header::after{content:"";position:absolute;right:0;top:0;width:30mm;height:60mm;background:var(--c);opacity:.28;clip-path:polygon(0 0,100% 0,100% 100%)}
+.t-kite header{padding-right:46mm}.t-kite header::before{content:"";position:absolute;right:0;top:0;width:52mm;height:44mm;background:var(--c);clip-path:polygon(0 0,100% 0,100% 100%)}.t-kite header::after{content:"";position:absolute;right:0;top:0;width:30mm;height:60mm;background:var(--c);opacity:.28;clip-path:polygon(0 0,100% 0,100% 100%)}
 .t-kite h1{color:var(--c)}.t-kite .ph{border-radius:4mm 14mm 4mm 4mm}
 /* Poster: very large name */
 .t-poster h1{font-size:4.6em;line-height:.95;color:var(--c);font-weight:800}.t-poster .ro{font-size:1.5em;font-weight:600}.t-poster h2{font-size:1.45em}.t-poster header{align-items:flex-end}.t-poster .ph{border-radius:3mm}
 /* Tabs: headings on tabs */
 .t-tabs h2{display:inline-block;background:var(--c);color:#fff;padding:.22em 1em .26em;border-radius:0 4mm 4mm 0;margin-left:calc(var(--pad)*-1);padding-left:var(--pad)}.t-tabs h1{color:var(--c)}
 /* Fold: two columns and a line */
-.t-fold .cols{grid-template-columns:minmax(0,1fr) 62mm}.t-fold .side{order:2;padding:17mm 13mm 13mm 8mm;position:relative}.t-fold .side::before{content:"";position:absolute;left:0;top:17mm;bottom:15mm;width:.3mm;background:var(--c)}.t-fold .main{padding:15mm 8mm 13mm 15mm}
+.t-fold .cols{grid-template-columns:minmax(0,1fr) 62mm}.t-fold .side{grid-area:1/2;padding:17mm 13mm 13mm 8mm;background:linear-gradient(var(--c) 0 0) 0 50%/.3mm calc(100% - 32mm) no-repeat}.t-fold .main{grid-area:1/1;padding:15mm 8mm 13mm 15mm}
 .t-fold h1{font-weight:500}.t-fold .ph{width:36mm;height:36mm;border-radius:2mm;margin-bottom:6mm}.t-fold .ro{color:var(--c)}
 /* Spine: band down the edge */
 .t-spine::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8mm;background:var(--c)}.t-spine header{padding-left:22mm}.t-spine .col{padding-left:22mm}.t-spine .ph{border-radius:50% 50% 4mm 4mm}.t-spine h1{letter-spacing:-.01em}

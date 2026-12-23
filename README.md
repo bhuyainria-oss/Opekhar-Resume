@@ -10,7 +10,11 @@ A free resume and cover letter builder. It works without an account. Signing in 
 - Upload an old resume (PDF, .docx, .txt), read in the browser
 - Phrases, skills and example resumes for 15 kinds of job
 - Progress score and one-tap fit to one page
-- Matching cover letter
+- Tap the preview to edit that spot
+- Matching cover letter, with a first draft from the resume
+- Tailored version per job, linked to the tracker
+- View of the text screening software reads
+- Works offline and installs to the home screen
 - Several resumes, with copy, backup and restore
 - Resume check, job ad word match and an application tracker
 - Download as PDF (through the browser's print window), Word or plain text
@@ -34,6 +38,8 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `index.html`, `css/home.css`, `js/home.js` | Home page |
 | `builder.html`, `css/builder.css`, `js/builder.js` | Editor |
 | `js/resume.js`, `css/resume.css` | Data model, page splitting and templates |
+| `js/letter.js` | Cover letter draft from the resume, without AI |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and home screen install |
 | `js/docx.js` | Word export |
 | `js/import.js` | Reads uploaded resumes |
 | `js/roles.js` | Phrases and skills by job |
@@ -66,4 +72,4 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=4`. Raise the number in all three HTML files when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=5`. Raise the number in all three HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.

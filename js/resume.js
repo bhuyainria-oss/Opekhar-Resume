@@ -38,12 +38,12 @@ const Resume = (() => {
   const WORDS = { en: { summary: 'Profile', contact: 'Contact' }, de: { summary: 'Profil', contact: 'Kontakt' } };
 
   const item = (o = {}) => ({ id: uid(), role: '', org: '', place: '', from: '', to: '', text: '', name: '', level: '', ...o });
-  const section = (kind, o = {}) => ({ id: uid(), kind, title: '', items: KINDS[kind].form === 'entries' || KINDS[kind].form === 'levels' ? [item()] : [], text: '', ...o });
+  const section = (kind, o = {}) => ({ id: uid(), kind, title: '', hidden: false, col: '', items: KINDS[kind].form === 'entries' || KINDS[kind].form === 'levels' ? [item()] : [], text: '', ...o });
   const blank = () => ({
     id: uid(), title: 'My resume', tpl: 'clear', color: '#1f5f8b', font: 'Source Sans', size: 1, lh: 1.42, paper: 'a4', lang: 'en', showPhoto: true,
     p: { name: '', role: '', email: '', phone: '', city: '', link1: '', link2: '', photo: '' }, summary: '',
     sections: ['work', 'edu', 'skills', 'langs'].map(k => section(k)),
-    letter: { to: '', date: '', subject: '', body: '', close: '' }, ad: ''
+    letter: { to: '', date: '', subject: '', body: '', close: '' }, ad: '', job: { role: '', org: '' }
   });
   const sample = () => ({ ...blank(), title: 'Example resume',
     p: { name: 'Mira Lindqvist', role: 'Operations coordinator', email: 'mira@example.com', phone: '+49 555 0142', city: 'Leipzig, Germany', link1: 'example.com/mira', link2: '', photo: '' },
@@ -68,14 +68,18 @@ const Resume = (() => {
       tpl: TEMPLATES.some(t => t.id === d.tpl) ? d.tpl : 'clear', color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : b.color,
       font: FONTS.includes(d.font) ? d.font : b.font, size: num(d.size, .8, 1.25, 1), lh: num(d.lh, 1.1, 1.8, 1.42),
       paper: PAPER[d.paper] ? d.paper : 'a4', lang: WORDS[d.lang] ? d.lang : 'en', showPhoto: d.showPhoto !== false,
-      p: fix(d.p, b.p), letter: fix(d.letter, b.letter) };
+      p: fix(d.p, b.p), letter: fix(d.letter, b.letter), job: fix(d.job, b.job) };
     if (!/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(o.p.photo)) o.p.photo = '';
     o.sections = (Array.isArray(d.sections) ? d.sections : []).slice(0, 40).filter(s => s && Object.hasOwn(KINDS, s.kind)).map(s => ({
-      id: uid(), kind: s.kind, title: S(s.title, 200), text: S(s.text),
+      id: uid(), kind: s.kind, title: S(s.title, 200), text: S(s.text), hidden: s.hidden === true, col: ['side', 'main'].includes(s.col) ? s.col : '',
       items: (Array.isArray(s.items) ? s.items : []).slice(0, 80).map(i => { const c = item(); return { ...fix(i, c), id: c.id }; }) }));
     return o;
   }
 
+  // **bold** is the only formatting inside text. The rest is always escaped.
+  const rich = t => esc(t).replace(/\*\*(\S(?:.*?\S)?)\*\*/g, '<b>$1</b>'), bare = t => t.replace(/\*\*(\S(?:.*?\S)?)\*\*/g, '$1');
+  const at = (path, html, line) => `<div data-f="${path}"${line === undefined ? '' : ` data-l="${line}"`}>${html}</div>`;   // lets the editor jump from page to field
+  const inSide = (d, s) => { const T = TEMPLATES.find(t => t.id === d.tpl); return !!T.side && (s.col || (KINDS[s.kind].side ? 'side' : 'main')) === 'side'; };
   const lines = t => S(t).split('\n').map(x => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
   const tags = t => S(t).split(/[,\n]/).map(x => x.trim()).filter(Boolean);
   const heading = (s, lang) => s.title.trim() || KINDS[s.kind][lang];
@@ -89,17 +93,17 @@ const Resume = (() => {
   const contact = p => [p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`, esc(p.phone), esc(p.city), p.link1 && link(p.link1), p.link2 && link(p.link2)].filter(Boolean).map(x => `<span>${x}</span>`).join('');
 
   // A section becomes small blocks, so long jobs can run over a page break.
-  function blocks(s, lang, narrow) {
+  function blocks(s, lang, narrow, k) {
     const out = [], form = KINDS[s.kind].form;
     if (form === 'entries') for (const i of s.items.filter(full)) {
-      const l = lines(i.text), li = l.map(x => l.length > 1 ? `<ul><li>${esc(x)}</li></ul>` : `<p>${esc(x)}</p>`);
-      out.push(['', `<div class="eh"><span class="r">${esc(i.role || i.org)}</span>${dates(i) ? `<span class="d">${esc(dates(i))}</span>` : ''}${i.role && where(i) ? `<span class="o">${esc(where(i))}</span>` : ''}</div>${li[0] || ''}`]);
+      const q = `${k}.items.${s.items.indexOf(i)}`, l = lines(i.text), li = l.map((x, n) => at(q + '.text', l.length > 1 ? `<ul><li>${rich(x)}</li></ul>` : `<p>${rich(x)}</p>`, n));
+      out.push(['', `<div class="eh" data-f="${q}.role"><span class="r">${esc(i.role || i.org)}</span>${dates(i) ? `<span class="d">${esc(dates(i))}</span>` : ''}${i.role && where(i) ? `<span class="o">${esc(where(i))}</span>` : ''}</div>${li[0] || ''}`]);
       li.slice(1).forEach(x => out.push(['c', x]));
     }
-    else if (form === 'tags') { const t = tags(s.text); for (let n = 0, step = narrow ? 8 : 400; n < t.length; n += step) out.push([n ? 'c' : '', `<ul class="tg">${t.slice(n, n + step).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`]); }
-    else if (form === 'levels') { const t = s.items.filter(i => i.name.trim()); if (t.length) out.push(['', `<ul class="lv">${t.map(i => `<li><span>${esc(i.name)}</span> <i>${esc(i.level)}</i></li>`).join('')}</ul>`]); }
-    else lines(s.text).forEach((x, n) => out.push([n ? 'c' : '', `<p>${esc(x)}</p>`]));
-    if (out.length) out[0] = ['s', `<h2>${esc(heading(s, lang))}</h2>${out[0][1]}`];
+    else if (form === 'tags') { const t = tags(s.text); for (let n = 0, step = narrow ? 8 : 400; n < t.length; n += step) out.push([n ? 'c' : '', at(k + '.text', `<ul class="tg">${t.slice(n, n + step).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`)]); }
+    else if (form === 'levels') { const t = s.items.filter(i => i.name.trim()); if (t.length) out.push(['', `<ul class="lv">${t.map(i => `<li data-f="${k}.items.${s.items.indexOf(i)}.name"><span>${esc(i.name)}</span> <i>${esc(i.level)}</i></li>`).join('')}</ul>`]); }
+    else lines(s.text).forEach((x, n) => out.push([n ? 'c' : '', at(k + '.text', `<p>${rich(x)}</p>`, n)]));
+    if (out.length) out[0] = ['s', `<h2 data-f="${k}.title">${esc(heading(s, lang))}</h2>${out[0][1]}`];
     return out;
   }
 
@@ -107,23 +111,23 @@ const Resume = (() => {
   function pages(d, view = 'resume') {
     const T = TEMPLATES.find(t => t.id === d.tpl), W = WORDS[d.lang], p = d.p;
     const photo = d.showPhoto && p.photo ? `<img class="ph" alt="" src="${esc(p.photo)}">` : '';
-    const name = `<h1>${esc(p.name || 'Your name')}</h1>${p.role ? `<p class="ro">${esc(p.role)}</p>` : ''}`;
+    const name = `<h1 data-f="p.name">${esc(p.name || 'Your name')}</h1>${p.role ? `<p class="ro" data-f="p.role">${esc(p.role)}</p>` : ''}`;
     let main = [], side = [];
     if (T.side) {
       main.push(['', name]);
       if (photo) side.push(['', photo]);
-      if (contact(p)) side.push(['s', `<h2>${W.contact}</h2><div class="ct">${contact(p)}</div>`]);
+      if (contact(p)) side.push(['s', `<h2>${W.contact}</h2><div class="ct" data-f="p.email">${contact(p)}</div>`]);
     }
     if (view === 'letter') {
       const L = d.letter;
-      if (L.to.trim()) main.push(['s', L.to.trim().split('\n').map(x => `<p>${esc(x)}</p>`).join('')]);
-      if (L.date.trim()) main.push(['', `<p>${esc(L.date)}</p>`]);
-      if (L.subject.trim()) main.push(['s', `<p class="sj">${esc(L.subject)}</p>`]);
-      L.body.split('\n').filter(x => x.trim()).forEach(x => main.push(['', `<p>${esc(x)}</p>`]));
-      if (L.close.trim()) main.push(['s', `<p>${esc(L.close)}</p><p>${esc(p.name)}</p>`]);
+      if (L.to.trim()) main.push(['s', at('letter.to', L.to.trim().split('\n').map(x => `<p>${esc(x)}</p>`).join(''))]);
+      if (L.date.trim()) main.push(['', at('letter.date', `<p>${esc(L.date)}</p>`)]);
+      if (L.subject.trim()) main.push(['s', at('letter.subject', `<p class="sj">${esc(L.subject)}</p>`)]);
+      L.body.split('\n').filter(x => x.trim()).forEach((x, n) => main.push(['', at('letter.body', `<p>${rich(x)}</p>`, n)]));
+      if (L.close.trim()) main.push(['s', at('letter.close', `<p>${esc(L.close)}</p><p>${esc(p.name)}</p>`)]);
     } else {
-      if (d.summary.trim()) lines(d.summary).forEach((x, n) => main.push(n ? ['c', `<p>${esc(x)}</p>`] : ['s', `<h2>${W.summary}</h2><p>${esc(x)}</p>`]));
-      for (const s of d.sections) { const narrow = T.side && KINDS[s.kind].side; (narrow ? side : main).push(...blocks(s, d.lang, narrow)); }
+      if (d.summary.trim()) lines(d.summary).forEach((x, n) => main.push(n ? ['c', at('summary', `<p>${rich(x)}</p>`, n)] : ['s', at('summary', `<h2>${W.summary}</h2><p>${rich(x)}</p>`, 0)]));
+      d.sections.forEach((s, n) => { if (s.hidden) return; const narrow = inSide(d, s); (narrow ? side : main).push(...blocks(s, d.lang, narrow, 'sections.' + n)); });
     }
     const stage = document.createElement('div');
     stage.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';
@@ -134,7 +138,7 @@ const Resume = (() => {
         const e = document.createElement('div'), first = !sheets.length;
         e.className = `sheet t-${d.tpl}`;
         e.style.cssText = `--c:${d.color};--fs:${d.size};--lh:${d.lh};--ff:"${d.font}";--w:${PAPER[d.paper][0]};--h:${PAPER[d.paper][1]}`;
-        e.innerHTML = `${first && !T.side ? `<header><div>${name}<div class="ct">${contact(p)}</div></div>${photo}</header>` : ''}<div class="cols">${T.side ? '<div class="col side"></div>' : ''}<div class="col main"></div></div>`;
+        e.innerHTML = `${first && !T.side ? `<header><div>${name}<div class="ct" data-f="p.email">${contact(p)}</div></div>${photo}</header>` : ''}<div class="cols"><div class="col main"></div>${T.side ? '<div class="col side"></div>' : ''}</div>`;
         stage.append(e); sheets.push(e);
       }
       return sheets[n];
@@ -158,6 +162,7 @@ const Resume = (() => {
     const W = WORDS[d.lang], p = d.p, o = [p.name, p.role, [p.email, p.phone, p.city, p.link1, p.link2].filter(Boolean).join(' | ')];
     if (d.summary.trim()) o.push('', W.summary.toUpperCase(), d.summary.trim());
     for (const s of d.sections) {
+      if (s.hidden) continue;
       const f = KINDS[s.kind].form, r = [];
       if (f === 'entries') s.items.filter(full).forEach(i => r.push([i.role, where(i), dates(i)].filter(Boolean).join(' | '), ...lines(i.text).map(x => '- ' + x), ''));
       else if (f === 'tags') r.push(tags(s.text).join(', '));
@@ -165,11 +170,13 @@ const Resume = (() => {
       else r.push(...lines(s.text));
       if (r.join('').trim()) o.push('', heading(s, d.lang).toUpperCase(), ...r);
     }
-    return o.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+    return bare(o.join('\n')).replace(/\n{3,}/g, '\n\n').trim() + '\n';
   }
-  const letterText = d => [d.p.name, '', d.letter.to, '', d.letter.date, '', d.letter.subject, '', d.letter.body, '', d.letter.close, d.p.name].join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  // The text in the order it sits in the finished PDF, which is roughly what screening software receives.
+  const readOrder = d => pages(d).map(s => [...s.querySelectorAll('h1,.ro,.ct>span,h2,.r,.d,.o,li,.b p')].map(e => (e.tagName === 'H2' ? '\n' : e.matches('li') && !e.closest('.tg,.lv') ? '- ' : '') + e.textContent.trim().replace(/\s+/g, ' ')).join('\n')).join('\n\n').trim();
+  const letterText = d => bare([d.p.name, '', d.letter.to, '', d.letter.date, '', d.letter.subject, '', d.letter.body, '', d.letter.close, d.p.name].join('\n')).replace(/\n{3,}/g, '\n\n').trim() + '\n';
 
   // Loads the web fonts before measuring, otherwise page breaks land in the wrong place.
   const ready = () => Promise.all(FONTS.flatMap(f => [400, 700].map(w => document.fonts.load(`${w} 16px "${f}"`)))).catch(() => {});
-  return { esc, uid, TEMPLATES, FONTS, COLORS, PAPER, KINDS, item, section, blank, sample, clean, lines, tags, heading, dates, where, full, pages, text, letterText, ready };
+  return { esc, uid, TEMPLATES, FONTS, COLORS, PAPER, KINDS, item, section, blank, sample, clean, lines, tags, heading, dates, where, full, rich, bare, inSide, readOrder, pages, text, letterText, ready };
 })();

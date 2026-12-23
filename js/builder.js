@@ -6,13 +6,14 @@
 
   // ---------- storage ----------
   // at / gone / jobsAt: when each thing was last edited or deleted here. Syncing keeps the newest version.
+  const cleanJob = j => { const t = (k, n = 300) => String(j?.[k] ?? '').slice(0, n); return { id: R.uid(), role: t('role'), org: t('org'), stage: STAGES.includes(j?.stage) ? j.stage : 'Saved', date: t('date', 40), url: /^https?:\/\//i.test(t('url', 1000)) ? t('url', 1000) : '', due: /^\d{4}-\d\d-\d\d$/.test(t('due')) ? t('due') : '', note: t('note', 3000), doc: /^\w{3,20}$/.test(t('doc')) ? t('doc') : '' }; };
   const times = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => /^\w{3,20}$/.test(k) && Number.isFinite(v)));
   const fresh = () => ({ cur: '', docs: [], jobs: [], example: true, owner: '', at: {}, gone: {}, jobsAt: 0 });
   let store = fresh();
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && Array.isArray(s.docs) && s.docs.length) store = { cur: s.cur, docs: s.docs.map(R.clean), example: s.example === true, owner: String(s.owner || ''), at: times(s.at), gone: times(s.gone), jobsAt: Number(s.jobsAt) || 0,
-      jobs: (Array.isArray(s.jobs) ? s.jobs : []).map(j => ({ id: R.uid(), role: String(j.role || ''), org: String(j.org || ''), stage: STAGES.includes(j.stage) ? j.stage : 'Saved', date: String(j.date || '') })) };
+      jobs: (Array.isArray(s.jobs) ? s.jobs : []).map(cleanJob) };
   } catch { /* storage blocked or damaged: start fresh */ }
   if (!store.docs.length) store.docs = [R.sample()];
   let doc = store.docs.find(d => d.id === store.cur) || store.docs[0];
@@ -61,7 +62,7 @@
     count = sheets.length;
     $('info').textContent = `${view === 'letter' ? 'Cover letter' : 'Resume'}, ${count} page${count > 1 ? 's' : ''}`;
     $('paper').replaceChildren(...sheets.map(s => wrap(s, Math.max(200, Math.min(room, 760)))));
-    if (tab === 'check') $('checks').innerHTML = checks();
+    if (tab === 'check') { $('checks').innerHTML = checks(); $('plain').textContent = R.readOrder(doc); }
     if ($('meter')) $('meter').innerHTML = meter();
   }
 
@@ -69,7 +70,8 @@
   const get = p => p.split('.').reduce((o, k) => o[k], doc);
   const set = (p, v) => { const k = p.split('.'), l = k.pop(); k.reduce((o, x) => o[x], doc)[l] = v; };
   const inp = (label, path, o = {}) => `<label class="${o.w ? 'w' : ''}">${label}<input id="f-${path.replace(/\./g, '-')}" data-p="${path}" value="${esc(get(path))}" type="${o.type || 'text'}" placeholder="${esc(o.ph || '')}" autocomplete="${o.ac || 'off'}"></label>`;
-  const area = (label, path, ph = '', rows = 5) => `<label class="w">${label}<textarea id="f-${path.replace(/\./g, '-')}" data-p="${path}" rows="${rows}" placeholder="${esc(ph)}">${esc(get(path))}</textarea></label>`;
+  const area = (label, path, ph = '', rows = 5) => `<label class="w">${label}<textarea id="f-${path.replace(/\./g, '-')}" data-p="${path}" rows="${rows}" placeholder="${esc(ph)}">${esc(get(path))}</textarea></label>${texty(path) && !/^Separate/.test(label) ? `<button type="button" class="add w bold" data-a="bold" data-k="f-${path.replace(/\./g, '-')}"><b>B</b> Bold the selected words</button>` : ''}`;
+  const texty = p => /\.text$|^summary$|^letter\.body$/.test(p);
   const act = (a, label, txt, x = '') => `<button type="button" class="ic" data-a="${a}" ${x} aria-label="${esc(label)}">${txt}</button>`;
 
   function secHTML(s, i) {
@@ -80,8 +82,11 @@
     }).join('') + `<button type="button" class="add" data-a="iadd" data-s="${i}">+ Add entry</button>`;
     else if (K.form === 'levels') body = s.items.map((it, n) => `<div class="lvl"><input id="f-l-${i}-${n}" aria-label="Language" placeholder="Language" data-p="${at}.items.${n}.name" value="${esc(it.name)}"><input id="f-v-${i}-${n}" aria-label="Level" placeholder="Level, such as B2" data-p="${at}.items.${n}.level" value="${esc(it.level)}">${act('idel', 'Remove', '×', `data-s="${i}" data-i="${n}"`)}</div>`).join('') + `<button type="button" class="add" data-a="iadd" data-s="${i}">+ Add language</button>`;
     else body = area(K.form === 'tags' ? 'Separate with commas' : 'Text', at + '.text', '', 3) + (s.kind === 'skills' && myRole() ? (l => l.length ? `<p class="hint" style="margin-top:10px">Common for ${esc(myRole().name.toLowerCase())}:</p><div class="chips">${l.map(x => `<button type="button" data-a="skill" data-s="${i}" data-k="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>` : '')(R.tags(myRole().skills).filter(x => !R.tags(s.text).some(y => y.toLowerCase() === x.toLowerCase()))) : '');
-    return `<section class="sec" data-n="${i}"><header>${act('grip', 'Drag to reorder', '⠿').replace('class="ic"', 'class="ic grip"')}<input id="f-t-${s.id}" aria-label="Section heading" data-p="${at}.title" value="${esc(s.title)}" placeholder="${esc(K[doc.lang])}">${i ? act('sup', 'Move section up', '↑', `data-s="${i}"`) : ''}${i < doc.sections.length - 1 ? act('sdown', 'Move section down', '↓', `data-s="${i}"`) : ''}${act('sdel', 'Delete section', '×', `data-s="${i}"`)}</header>${body}</section>`;
+    return `<section class="sec ${s.hidden ? 'off' : ''}" data-n="${i}"><header>${act('grip', 'Drag to reorder', '⠿').replace('class="ic"', 'class="ic grip"')}<input id="f-t-${s.id}" aria-label="Section heading" data-p="${at}.title" value="${esc(s.title)}" placeholder="${esc(K[doc.lang])}">${i ? act('sup', 'Move section up', '↑', `data-s="${i}"`) : ''}${i < doc.sections.length - 1 ? act('sdown', 'Move section down', '↓', `data-s="${i}"`) : ''}${act('smenu', 'Section options', '⋯', `data-s="${i}"`)}</header>${s.hidden ? '<p class="hint">Hidden. It stays here but not on the page.</p>' : ''}${body}</section>`;
   }
+  const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+  const nice = s => new Date(s + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const newJob = (role, org, doc = '') => cleanJob({ role, org, doc, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) });
   const suggest = it => R_.match(it.role)?.points || STARTERS;
   const myRole = () => R_.match(doc.p.role) || doc.sections.filter(s => s.kind === 'work').flatMap(s => s.items).map(i => R_.match(i.role)).find(Boolean);
   const meter = () => { const l = tests(), n = l.filter(t => t[0]).length, next = l.find(t => !t[0]); return `<div class="meter"><b>${Math.round(n / l.length * 100)}% complete</b><div class="bar"><i style="width:${n / l.length * 100}%"></i></div><span>${next ? 'Next: ' + next[2] : 'Everything on the checklist is done.'}</span></div>`; };
@@ -98,11 +103,11 @@
       <label>Text size<input type="range" id="f-size" data-p="size" data-num min=".85" max="1.2" step=".025" value="${doc.size}"></label><label>Line spacing<input type="range" id="f-lh" data-p="lh" data-num min="1.2" max="1.7" step=".02" value="${doc.lh}"></label>
       <label>Section headings<select id="f-lang" data-p="lang"><option value="en" ${doc.lang === 'en' ? 'selected' : ''}>English</option><option value="de" ${doc.lang === 'de' ? 'selected' : ''}>German</option></select></label>
       <label class="ck" style="display:flex"><input type="checkbox" id="f-ph" data-p="showPhoto" ${doc.showPhoto ? 'checked' : ''}>Show photo</label></div>`,
-    letter: () => `${note()}<h2>Cover letter</h2><p class="hint">It uses your name, contact details and design.</p><div class="f">${area('To', 'letter.to', 'Name\nCompany\nCity', 3)}${inp('Date', 'letter.date', { ph: new Date().toLocaleDateString(doc.lang === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) })}${inp('Subject', 'letter.subject')}${area('Letter', 'letter.body', 'Dear…', 15)}${inp('Closing', 'letter.close', { ph: 'Kind regards', w: 1 })}</div>`,
-    check: () => `<h2>Resume check</h2><p class="hint">Simple rules, checked in your browser. It doesn't predict how an employer will judge you.</p><ul class="list" id="checks"></ul>`,
-    match: () => `<h2>Job match</h2><p class="hint">Paste a job ad. You'll see which of its frequent words your resume uses. Only add what is true for you.</p><div class="f">${area('Job ad', 'ad', '', 9)}</div><div id="match" style="margin-top:18px"></div>`,
+    letter: () => `${note()}<h2>Cover letter</h2><p class="hint">It uses your name, contact details and design.</p><div style="margin-bottom:16px"><button type="button" class="btn alt" data-a="draft">Draft from my resume</button></div><div class="f">${area('To', 'letter.to', 'Name\nCompany\nCity', 3)}${inp('Date', 'letter.date', { ph: new Date().toLocaleDateString(doc.lang === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) })}${inp('Subject', 'letter.subject')}${area('Letter', 'letter.body', 'Dear…', 15)}${inp('Closing', 'letter.close', { ph: 'Kind regards', w: 1 })}</div>`,
+    check: () => `<h2>Resume check</h2><p class="hint">Simple rules, checked in your browser. It doesn't predict how an employer will judge you.</p><ul class="list" id="checks"></ul><h3>What screening software reads</h3><p class="hint">The text of your PDF in its real order. If something looks out of place here, try a one-column template.</p><pre id="plain" class="plain" tabindex="0">${esc(R.readOrder(doc))}</pre>`,
+    match: () => `<h2>Job match</h2><p class="hint">Paste a job ad to see which skills and frequent words your resume leaves out.</p><div class="f n">${inp('Job title', 'job.role')}${inp('Company', 'job.org')}${area('Job ad', 'ad', '', 8)}</div><div style="margin-top:14px"><button type="button" class="btn" data-a="tailor">Make a version for this job</button></div><div id="match" style="margin-top:18px"></div>`,
     tracker: () => `<h2>Applications</h2><form id="jobform" class="f n" style="max-width:760px;align-items:end"><label>Job title<input id="j-role" required maxlength="150"></label><label>Company<input id="j-org" maxlength="150"></label><button class="btn w" style="justify-self:start">Add job</button></form>
-      <div class="board">${STAGES.map(s => { const l = store.jobs.filter(j => j.stage === s); return `<div><h3>${s} (${l.length})</h3>${l.map(j => `<div class="card"><b>${esc(j.role)}</b>${j.org ? `<span>${esc(j.org)}</span>` : ''}<small>Added ${esc(j.date)}</small><select id="j-${j.id}" data-job="${j.id}" aria-label="Stage">${STAGES.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="add" data-a="jdel" data-k="${j.id}">Remove</button></div>`).join('')}</div>`; }).join('')}</div>`
+      <div class="board">${STAGES.map(s => { const l = store.jobs.filter(j => j.stage === s); return `<div><h3>${s} (${l.length})</h3>${l.map(j => `<div class="card"><b>${esc(j.role)}</b>${j.org ? `<span>${esc(j.org)}</span>` : ''}<small>Added ${esc(j.date)}</small>${j.due ? `<small class="${j.due <= today() && s !== 'Closed' ? 'err' : ''}">Next step ${nice(j.due)}</small>` : ''}${j.note ? `<small class="cut">${esc(j.note)}</small>` : ''}${store.docs.some(d => d.id === j.doc) ? `<button type="button" class="add" data-a="jdoc" data-k="${j.doc}">Open resume</button>` : ''}<select id="j-${j.id}" data-job="${j.id}" aria-label="Stage">${STAGES.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="add" data-a="jedit" data-k="${j.id}">Details</button></div>`).join('')}</div>`; }).join('')}</div>`
   };
 
   const checks = () => tests().map(([ok, a, b]) => `<li class="${ok ? 'ok' : ''}"><span>${ok ? a : b}</span></li>`).join('');
@@ -125,13 +130,21 @@
   }
   const STOP = new Set('a an and are as at be been but by can for from has have if in into is it its of on or our that the their them they this to us we will with you your who what when where which while about all also any more most new not other such than then these those work working job role team years year experience skills strong good great well including etc would should must may across per within und der die das den dem des ein eine einer eines einem einen mit für von zu im ist sind wir sie ihre ihr uns unser unsere du dein deine auf als auch bei oder an am aus nach über wie werden wird haben hast sowie zum zur dich dir es sich nicht'.split(' '));
   const words = t => t.toLowerCase().match(/[\p{L}][\p{L}\p{M}\d+#.-]*[\p{L}\p{M}\d+#]|[\p{L}]/gu) || [];
+  // Known skills count first, then words the ad repeats.
+  const KNOWN = [...new Set([...R_.LIST.flatMap(r => R.tags(r.skills)).filter(x => !/[\[(]/.test(x)), ...'Excel,Word,PowerPoint,SAP,DATEV,Outlook,Salesforce,Jira,Python,Java,JavaScript,TypeScript,React,SQL,AWS,Azure,Docker,Git,Photoshop,Figma,InDesign,Power BI,Tableau,HACCP,Scrum,Agile,Teamwork,Leadership,Communication,German,English,French,Driving licence,Shift work,Customer service,Project management,Data analysis,Accounting,Negotiation,Problem solving,Time management,Deutsch,Englisch,Führerschein,Teamfähigkeit,Schichtarbeit,Projektmanagement,Buchhaltung,Kundenservice'.split(',')])];
+  const stem = w => w.replace(/(ing|ment|ed|es|s)$/, '');
   function match() {
-    const f = new Map(); words(doc.ad).filter(w => w.length > 2 && !STOP.has(w)).forEach(w => f.set(w, (f.get(w) || 0) + 1));
-    const top = [...f].sort((a, b) => b[1] - a[1]).slice(0, 24).map(x => x[0]);
-    if (top.length < 5) return doc.ad.trim() ? '<p class="hint">Paste a bit more of the ad.</p>' : '';
-    const mine = new Set(words(R.text(doc))), stem = w => w.replace(/(ing|ed|es|s)$/, ''), st = new Set([...mine].map(stem)), has = w => mine.has(w) || st.has(stem(w)), yes = top.filter(has), no = top.filter(w => !has(w));
-    const chips = (l, c) => `<div class="words">${l.map(w => `<span class="${c}">${esc(w)}</span>`).join('') || 'None'}</div>`;
-    return `<h3>${yes.length} of ${top.length} frequent words found</h3><div class="bar"><i style="width:${yes.length / top.length * 100}%"></i></div><p><b>Not in your resume</b></p>${chips(no, 'no')}<p><b>Already there</b></p>${chips(yes, '')}`;
+    const ad = ' ' + words(doc.ad).join(' ') + ' ', mine = words(R.text(doc)), st = new Set(mine.map(stem)), all = ' ' + mine.join(' ') + ' ';
+    if (words(doc.ad).length < 12) return doc.ad.trim() ? '<p class="hint">Paste a bit more of the ad.</p>' : '';
+    const skills = KNOWN.filter(k => ad.includes(' ' + words(k).join(' ') + ' ')), used = new Set(skills.flatMap(words).map(stem)), f = new Map(), skip = new Set(words(doc.job.org + ' ' + doc.job.role));
+    words(doc.ad).filter(w => w.length > 2 && !STOP.has(w) && !used.has(stem(w)) && !skip.has(w)).forEach(w => f.set(w, (f.get(w) || 0) + 1));
+    const freq = [...f].filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 14).map(x => x[0]);
+    const has = w => all.includes(' ' + words(w).join(' ') + ' ') || words(w).every(x => st.has(stem(x)));
+    const top = [...skills, ...freq], yes = top.filter(has), pts = skills.length * 3 + freq.length, got = skills.filter(has).length * 3 + freq.filter(has).length;
+    if (!top.length) return '<p class="hint">No clear skills or repeated words found in this ad.</p>';
+    const pick = l => l.map(w => `<button type="button" class="no" data-a="word" data-k="${esc(w)}">+ ${esc(w)}</button>`).join(''), sk = skills.filter(w => !has(w)), fr = freq.filter(w => !has(w));
+    return `<h3>${Math.round(got / pts * 100)}% match</h3><div class="bar"><i style="width:${got / pts * 100}%"></i></div><p class="hint">Skills count three times as much as repeated words. It's a guide, not an employer's score.</p>
+      ${sk.length ? `<p><b>Skills you don't mention</b></p><p class="hint">Tap one to add it to your skills, only if it's true.</p><div class="words">${pick(sk)}</div>` : ''}${fr.length ? `<p><b>Words the ad repeats</b></p><p class="hint">Work these into your points where they fit.</p><div class="words">${fr.map(w => `<span class="no">${esc(w)}</span>`).join('')}</div>` : ''}${yes.length ? `<p><b>Already there</b></p><div class="words">${yes.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}`;
   }
 
   function form() {
@@ -152,14 +165,14 @@
     const t = e.target, p = t.dataset.p; if (!p) return;
     set(p, t.type === 'checkbox' ? t.checked : 'num' in t.dataset ? Number(t.value) : t.value); changed();
     if (/\.(role|org)$/.test(p)) { const d = t.closest('.it'), i = p.split('.'); if (d) { const it = doc.sections[i[1]].items[i[3]]; d.querySelector('summary b').textContent = [it.role, it.org].filter(Boolean).join(', ') || 'New entry'; } }
-    if (p === 'ad') $('match').innerHTML = match();
+    if (/^(ad|job\.)/.test(p)) $('match').innerHTML = match();
   });
   $('form').addEventListener('change', e => {
     const t = e.target;
     if (t.dataset.job) { store.jobs.find(j => j.id === t.dataset.job).stage = t.value; persist(); form(); }
     else if (tab === 'design' && t.dataset.p) { commit(); thumbs(); if (t.dataset.p === 'color') $('form').querySelectorAll('.sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === doc.color)); }
   });
-  $('form').addEventListener('submit', e => { e.preventDefault(); const role = $('j-role').value.trim(); if (!role) return; store.jobs.push({ id: R.uid(), role, org: $('j-org').value.trim(), stage: 'Saved', date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }); persist(); form(); $('j-role').focus(); });
+  $('form').addEventListener('submit', e => { e.preventDefault(); const role = $('j-role').value.trim(); if (!role) return; store.jobs.push(newJob(role, $('j-org').value.trim())); persist(); form(); $('j-role').focus(); });
   $('form').addEventListener('toggle', e => { const d = e.target; if (d.dataset.id) open[d.open ? 'add' : 'delete'](d.dataset.id); }, true);
   const swap = (l, a, b) => { [l[a], l[b]] = [l[b], l[a]]; };
   $('form').addEventListener('click', e => {
@@ -169,12 +182,17 @@
     if (a === 'grip') return;
     if (a === 'photo') return $('fphoto').click();
     if (a === 'start') return begin();
+    if (a === 'smenu') { const x = S[s], T = R.TEMPLATES.find(t => t.id === doc.tpl); return show(`<h2>${esc(R.heading(x, doc.lang))}</h2><div class="st"><button class="btn alt" data-m="hide" data-s="${s}">${x.hidden ? 'Show on the page' : 'Hide from the page'}</button>${T.side ? `<button class="btn alt" data-m="col" data-s="${s}">Move to the ${R.inSide(doc, x) ? 'main' : 'side'} column</button>` : ''}<button class="btn alt" data-m="del" data-s="${s}">Delete section</button><button class="btn alt" data-d="close">Cancel</button></div>`); }
+    if (a === 'jedit') return jobCard(store.jobs.find(j => j.id === k));
+    if (a === 'jdoc') { const d = store.docs.find(x => x.id === k); if (d) { tab = 'content'; view = 'resume'; switchTo(d); } return; }
+    if (a === 'bold') return bold($(b.dataset.k));
+    if (a === 'tailor') return tailor();
+    if (a === 'draft') { if (doc.letter.body.trim() && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Replace my letter? Tap again'; return; } doc.letter = { ...doc.letter, ...Letter.draft(doc) }; commit(); form(); preview(); return; }
+    if (a === 'word') { let q = S.find(x => x.kind === 'skills'); if (!q) S.push(q = R.section('skills')); const l = R.tags(q.text); if (!l.some(x => x.toLowerCase() === k.toLowerCase())) q.text = [...l, k].join(', '); commit(); $('match').innerHTML = match(); preview(); return; }
     if (a === 'improve') return improve(S[s].items[i]);
-    if (a === 'jdel') { store.jobs = store.jobs.filter(j => j.id !== k); persist(); form(); return; }
     if (a === 'nophoto') doc.p.photo = '';
     if (a === 'sup') swap(S, s, s - 1);
     if (a === 'sdown') swap(S, s, s + 1);
-    if (a === 'sdel') S.splice(s, 1);
     if (a === 'sadd') { const n = R.section(k); S.push(n); n.items.forEach(x => open.add(x.id)); }
     if (a === 'iadd') { const n = R.item(); S[s].items.push(n); open.add(n.id); }
     if (a === 'idel') S[s].items.splice(i, 1);
@@ -204,6 +222,52 @@
   });
   const drop = ok => { if (from < 0) return; const f = from; from = -1; if (ok && over !== f && over !== f + 1) { const [m] = doc.sections.splice(f, 1); doc.sections.splice(over > f ? over - 1 : over, 0, m); commit(); preview(); } const y = $('form').scrollTop; form(); $('form').scrollTop = y; };
   addEventListener('pointerup', () => drop(true)); addEventListener('pointercancel', () => drop(false));
+
+  // ---------- jump from the page to the field ----------
+  $('paper').addEventListener('click', e => {
+    const b = e.target.closest('[data-f]'); if (e.target.closest('a')) e.preventDefault(); if (!b || getSelection().toString()) return;
+    const p = b.dataset.f, want = p.startsWith('letter') ? 'letter' : 'content', m = p.match(/^sections\.(\d+)\.items\.(\d+)/);
+    if (m) open.add(doc.sections[m[1]].items[m[2]].id);
+    if (document.body.dataset.pane === 'view') $('flip').click();
+    tab = want; form();
+    const t = $('form').querySelector(`[data-p="${p}"]`); if (!t) return;
+    t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'center' });
+    if (b.dataset.l && t.setSelectionRange) { let n = +b.dataset.l, at = 0; for (const l of t.value.split('\n')) { if (l.trim() && !n--) break; at += l.length + 1; } const end = t.value.indexOf('\n', at); t.setSelectionRange(at, end < 0 ? t.value.length : end); }
+  });
+  function bold(t) {
+    let [a, b] = [t.selectionStart, t.selectionEnd]; const v = t.value;
+    while (a < b && /\s/.test(v[a])) a++; while (b > a && /\s/.test(v[b - 1])) b--;
+    t.focus(); if (a === b || v.slice(a, b).includes('\n')) return;
+    const on = v.slice(a - 2, a) === '**' && v.slice(b, b + 2) === '**';
+    on ? t.setRangeText(v.slice(a, b), a - 2, b + 2, 'select') : t.setRangeText('**' + v.slice(a, b) + '**', a, b, 'select');
+    if (!on) t.setSelectionRange(a + 2, b + 2);
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  $('form').addEventListener('pointerdown', e => { if (e.target.closest('.bold')) e.preventDefault(); });   // keeps the selection
+  $('form').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b' && e.target.matches('textarea') && texty(e.target.dataset.p)) { e.preventDefault(); bold(e.target); } });
+  $('dlg').addEventListener('click', e => {
+    const b = e.target.closest('[data-m]'); if (!b) return; const S = doc.sections, i = +b.dataset.s, y = $('form').scrollTop;
+    if (b.dataset.m === 'hide') S[i].hidden = !S[i].hidden;
+    if (b.dataset.m === 'col') S[i].col = R.inSide(doc, S[i]) ? 'main' : 'side';
+    if (b.dataset.m === 'del') S.splice(i, 1);
+    D.close(); commit(); form(); preview(); $('form').scrollTop = y;
+  });
+
+  // ---------- one version per job ----------
+  function tailor() {
+    const role = doc.job.role.trim(), org = doc.job.org.trim();
+    if (!role) { $('f-job-role').focus(); return say('Which job is it?', 'Fill in the job title first. The new version is named after it.'); }
+    if (store.example && doc.title === 'Example resume') return say('This is the example', 'Start your own resume first, then make versions of it.');
+    commit(); const d = { ...R.clean(JSON.parse(JSON.stringify(doc))), id: R.uid(), title: [role, org].filter(Boolean).join(', ') };
+    d.letter.body = ''; d.letter.subject = ''; d.letter.to = org;
+    store.docs.push(d); store.jobs.push(newJob(role, org, d.id)); switchTo(d);
+    say('Your version is ready', 'It has its own copy of your resume, so changes here leave the original alone. The job is in your tracker too. Next, add missing skills that are true, then draft the cover letter.');
+  }
+  function jobCard(j) {
+    show(`<h2>${esc(j.role)}</h2><form id="jobedit" class="st"><label>Job title<input id="k-role" value="${esc(j.role)}" maxlength="300" required></label><label>Company<input id="k-org" value="${esc(j.org)}" maxlength="300"></label><label>Link to the ad<input id="k-url" type="url" value="${esc(j.url)}" placeholder="https://"></label><label>Next step on<input id="k-due" type="date" value="${esc(j.due)}"></label><label>Notes<textarea id="k-note" rows="4" maxlength="3000">${esc(j.note)}</textarea></label><button class="btn">Save</button>${j.url ? `<a class="btn alt" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">Open the ad</a>` : ''}<button type="button" class="btn alt" id="k-del">Remove from tracker</button></form>`);
+    $('jobedit').onsubmit = e => { e.preventDefault(); Object.assign(j, { ...cleanJob({ ...j, role: $('k-role').value.trim(), org: $('k-org').value.trim(), url: $('k-url').value.trim(), due: $('k-due').value, note: $('k-note').value }), id: j.id }); D.close(); persist(); form(); };
+    $('k-del').onclick = () => { store.jobs = store.jobs.filter(x => x !== j); D.close(); persist(); form(); };
+  }
 
   // ---------- wording help: one point at a time, nothing changes without a tap ----------
   let job = null;
@@ -278,7 +342,7 @@
     try {
       const o = JSON.parse(await f.text()); if (!Array.isArray(o.docs) || !o.docs.length) throw 0;
       const l = o.docs.map(d => ({ ...R.clean(d), id: R.uid() })); store.docs.push(...l);
-      (Array.isArray(o.jobs) ? o.jobs : []).forEach(j => store.jobs.push({ id: R.uid(), role: String(j.role || ''), org: String(j.org || ''), stage: STAGES.includes(j.stage) ? j.stage : 'Saved', date: String(j.date || '') }));
+      (Array.isArray(o.jobs) ? o.jobs : []).forEach(j => store.jobs.push(cleanJob(j)));
       store.example = false; switchTo(l[0]);
     } catch { say('That file could not be opened', 'Choose a backup file saved from this site.'); }
   };
@@ -303,7 +367,7 @@
       for (const [d, at] of docs) { const i = store.docs.findIndex(x => x.id === d.id); if (i < 0) store.docs.push(d); else store.docs[i] = d; store.at[d.id] = at; delete store.gone[d.id]; if (d.id === cur) redraw = true; }
       if (remove.length) { store.docs = store.docs.filter(d => !remove.includes(d.id)); remove.forEach(id => { delete store.at[id]; delete store.gone[id]; }); }
       if (!store.docs.length) store.docs = [R.blank()];
-      if (jobs) { store.jobs = jobs.map(j => ({ id: R.uid(), role: String(j?.role || ''), org: String(j?.org || ''), stage: STAGES.includes(j?.stage) ? j.stage : 'Saved', date: String(j?.date || '') })); store.jobsAt = jobsAt; redraw ||= tab === 'tracker'; }
+      if (jobs) { store.jobs = jobs.map(cleanJob); store.jobsAt = jobsAt; redraw ||= tab === 'tracker'; }
       const next = store.docs.find(d => d.id === cur) || store.docs[0];
       remember();
       if (next.id !== cur || redraw) { doc = next; base = JSON.stringify(doc); past = []; future = []; persist(); all(); } else persist();
