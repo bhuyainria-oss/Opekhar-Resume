@@ -12,7 +12,7 @@ A free resume and cover letter builder. It works without an account. Signing in 
 - Resume check, job ad word match and an application tracker
 - Download as PDF (through the browser's print window), Word or plain text
 - Section headings in English or German
-- Optional accounts: sync between devices, share links that can be turned off, account deletion
+- Optional accounts, by invitation only: sync between devices, share links that can be turned off, account deletion
 
 ## Run it
 
@@ -35,6 +35,7 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `js/cloud.js`, `js/config.js` | Accounts, syncing and share links |
 | `view.html`, `js/view.js` | Page behind a share link |
 | `supabase/migrations/` | Database tables and access rules |
+| `supabase/functions/join/` | Server function that creates an invited account |
 | `vendor/` | Supabase browser library (MIT) |
 | `fonts/` | Self-hosted fonts under the SIL Open Font License |
 
@@ -47,7 +48,11 @@ To add a template, add an entry to `TEMPLATES` in `js/resume.js` and its rules, 
 Two settings have to be made in the Supabase dashboard:
 
 1. Authentication > URL Configuration: set the Site URL to the address of `builder.html` and add the same address under Redirect URLs.
-2. Authentication > SMTP: connect an email service. Until then Supabase only sends confirmation emails to members of the project's team.
+2. Authentication > SMTP: connect an email service. It is needed for "Forgot password" to reach people outside the project's team.
+
+### Invitations
+
+Nobody can create an account without an invite. A database trigger enforces this, so it also applies to the API and to "Add user" in the dashboard. Owners are listed in `private.owners`; the first account became the owner. Owners create links under the person icon > Invite people. A link is tied to one email address, works once and lasts 14 days.
 
 ## Data
 
