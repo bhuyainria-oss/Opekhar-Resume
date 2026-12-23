@@ -57,3 +57,7 @@ Nobody can create an account without an invite. A database trigger enforces this
 ## Data
 
 Without an account, everything stays in the visitor's browser storage. Clearing browser data deletes it, so use "Save a backup file". With an account, resumes, letters and tracked jobs are also stored in the database, where each person can reach only their own. The newest edit of a resume wins.
+
+## Updating
+
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=3`. Raise the number in all three HTML files when you change a script or style, so visitors get the new file straight away.
