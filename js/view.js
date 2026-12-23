@@ -18,7 +18,12 @@
     document.title = (doc.p.name || 'Shared') + ' - resume'; $('info').textContent = ''; $('dl').hidden = false;
     await R.ready(); draw();
     document.head.appendChild(document.createElement('style')).textContent = `@page{size:${R.PAPER[doc.paper].join(' ')};margin:0}`;
-    $('dl').onclick = () => print();
+    $('dl').onclick = async () => {
+      const b = $('dl'); b.disabled = true;
+      try { const url = URL.createObjectURL(await Pdf.make(doc)), a = document.createElement('a'); a.href = url; a.download = (doc.p.name || 'Resume').replace(/[^\p{L}\p{M}\p{N} ._-]/gu, '').trim().replace(/\s+/g, '_') + '_Resume.pdf'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+      catch { print(); }
+      b.disabled = false;
+    };
     let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; draw(); } });
   })();
   addEventListener('hashchange', () => location.reload());

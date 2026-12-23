@@ -338,11 +338,11 @@
   };
 
   // ---------- dialogs ----------
-  const D = $('dlg'), show = h => { $('dbody').innerHTML = h; const t = $('dbody').querySelector('h2'); if (t) t.id = 'dtitle'; if (!D.open) D.showModal(); };
+  const D = $('dlg'), show = h => { $('dbody').innerHTML = h; const t = $('dbody').querySelector('h2'); if (t) { t.id ||= 'dtitle'; D.setAttribute('aria-labelledby', t.id); } if (!D.open) D.showModal(); };
   const say = (t, p) => show(`<h2>${esc(t)}</h2><p>${esc(p)}</p><button class="btn" data-d="close">OK</button>`);
   D.addEventListener('click', e => { if (e.target === D) D.close(); });
   $('files').onclick = () => { commit(); show(`<h2>Your resumes</h2><div class="docs">${store.docs.map(d => `<button data-d="open" data-k="${d.id}" aria-current="${d === doc}"><span class="slot"></span><span>${esc(d.title)}</span></button>`).join('')}</div><label>Name of this one<input id="f-title" value="${esc(doc.title)}" maxlength="120"></label><div class="st" style="margin-top:14px"><button class="btn" data-d="new">New resume</button><button class="btn alt" data-d="copy">Copy this one</button><button class="btn alt" data-c="versions">Earlier versions</button><button class="btn alt" data-d="backup">Save a backup file</button><button class="btn alt" data-d="restore">Open a backup file</button><button class="btn alt" data-d="del">Delete this one</button><button class="btn alt" data-d="close">Done</button></div>`); $('dbody').querySelectorAll('.docs .slot').forEach((s, i) => { if (i < 24) { s.replaceChildren(wrap(R.pages(store.docs[i])[0], s.clientWidth, store.docs[i].paper)); s.inert = true; } }); };
-  $('dl').onclick = () => { commit(); show(`<h2>Download your ${view === 'letter' ? 'cover letter' : 'resume'}</h2><div class="st"><button class="btn" data-d="pdf">PDF</button><button class="btn alt" data-d="docx">Word (.docx), simple layout</button><button class="btn alt" data-d="txt">Plain text (.txt)</button>${view === 'resume' ? '<button class="btn alt" data-c="share">Share a link</button>' : ''}</div><p class="hint" style="margin:14px 0 0">For PDF, your browser's print window opens. Choose "Save as PDF" and keep margins on default.</p>`); };
+  $('dl').onclick = () => { commit(); show(`<h2>Download your ${view === 'letter' ? 'cover letter' : 'resume'}</h2><div class="st"><button class="btn" data-d="pdf">PDF</button><button class="btn alt" data-d="docx">Word (.docx), simple layout</button><button class="btn alt" data-d="txt">Plain text (.txt)</button>${view === 'resume' ? '<button class="btn alt" data-c="share">Share a link</button>' : ''}<button class="btn alt" data-d="print">Print</button></div>`); };
   const name = () => (doc.p.name.trim() || doc.title).replace(/[^\p{L}\p{M}\p{N} ._-]/gu, '').trim().replace(/\s+/g, '_') + (view === 'letter' ? '_Letter' : '_Resume');
   const save = (blob, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   const pageCSS = document.head.appendChild(document.createElement('style'));
@@ -363,7 +363,17 @@
     if (a === 'restore') $('fjson').click();
     if (a === 'txt') save(new Blob([view === 'letter' ? R.letterText(doc) : R.text(doc)], { type: 'text/plain;charset=utf-8' }), name() + '.txt');
     if (a === 'docx') save(Docx.build(doc, view), name() + '.docx');
-    if (a === 'pdf') { preview(); pageCSS.textContent = `@page{size:${R.PAPER[doc.paper].join(' ')};margin:0}`; const t = document.title; document.title = name(); addEventListener('afterprint', () => { document.title = t; }, { once: true }); setTimeout(() => print(), 60); }
+    if (a === 'pdf') {
+      show('<h2 id="making">Making your PDF…</h2>'); let blob;
+      try { blob = await Pdf.make(doc, view); }
+      catch (x) { console.warn(x); return show(`<h2>One more step for this PDF</h2><p>${x.message === 'letters' ? `Your text uses letters our fonts don't have, such as "${esc(x.ch)}".` : 'The PDF could not be made directly.'} Use the print window instead and choose "Save as PDF".</p><div class="st"><button class="btn" data-d="print">Open print window</button><button class="btn alt" data-d="close">Cancel</button></div>`); }
+      if (!D.open || !$('making')) return;
+      const url = URL.createObjectURL(blob), file = name() + '.pdf';
+      show(`<h2>Your PDF is ready</h2><p>${esc(file)}</p><div class="st"><a class="btn" href="${url}" download="${esc(file)}">Download again</a><a class="btn alt" href="${url}" target="_blank" rel="noopener">Open it</a><button class="btn alt" data-d="close">Done</button></div><p class="hint" style="margin:14px 0 0">Look in your Downloads. If nothing arrived, tap "Open it" and save it from there.</p>`);
+      D.addEventListener('close', () => setTimeout(() => URL.revokeObjectURL(url), 60000), { once: true });
+      const l = document.createElement('a'); l.href = url; l.download = file; document.body.append(l); l.click(); l.remove();
+    }
+    if (a === 'print') { preview(); pageCSS.textContent = `@page{size:${R.PAPER[doc.paper].join(' ')};margin:0}`; const t = document.title; document.title = name(); addEventListener('afterprint', () => { document.title = t; }, { once: true }); setTimeout(() => print(), 60); }
   });
   $('fjson').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;

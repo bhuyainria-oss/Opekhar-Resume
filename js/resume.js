@@ -113,7 +113,7 @@ const Resume = (() => {
       out.push(['', `<div class="eh" data-f="${q}.role"><span class="r">${esc(i.role || i.org)}</span>${dates(i) ? `<span class="d">${esc(dates(i, style, lang))}</span>` : ''}${i.role && where(i) ? `<span class="o">${esc(where(i))}</span>` : ''}</div>${li[0] || ''}`]);
       li.slice(1).forEach(x => out.push(['c', x]));
     }
-    else if (form === 'tags') { const t = tags(s.text); for (let n = 0, step = narrow ? 8 : 400; n < t.length; n += step) out.push([n ? 'c' : '', at(k + '.text', `<ul class="tg">${t.slice(n, n + step).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`)]); }
+    else if (form === 'tags') { const t = tags(s.text); for (let n = 0, step = narrow ? 8 : 400; n < t.length; n += step) out.push([n ? 'c' : '', at(k + '.text', `<ul class="tg">${t.slice(n, n + step).map(x => `<li>${esc(x)}${narrow || t.at(-1) === x ? '' : ','}</li>`).join('')}</ul>`)]); }
     else if (form === 'levels') { const t = s.items.filter(i => i.name.trim()); if (t.length) out.push(['', `<ul class="lv">${t.map(i => `<li data-f="${k}.items.${s.items.indexOf(i)}.name"><span>${esc(i.name)}</span> <i>${esc(i.level)}</i></li>`).join('')}</ul>`]); }
     else lines(s.text).forEach((x, n) => out.push([n ? 'c' : '', at(k + '.text', `<p>${rich(x)}</p>`, n)]));
     if (out.length) out[0] = ['s', `<h2 data-f="${k}.title">${esc(heading(s, lang))}</h2>${out[0][1]}`];

@@ -1,6 +1,6 @@
 /* The resume pages themselves. Always black on white, whatever the site theme. */
 .sheet{--pad:calc(15mm*var(--m,1));color-scheme:light;position:relative;width:var(--w,210mm);height:var(--h,297mm);background:#fff;color:#26242b;overflow:hidden;display:flex;flex-direction:column;font:400 calc(10pt*var(--fs,1))/var(--lh,1.42) var(--ff,"Source Sans"),"Noto Sans",sans-serif;overflow-wrap:anywhere;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sheet *{box-sizing:border-box}
+.sheet *{box-sizing:border-box}.sheet{font-variant-ligatures:none;text-rendering:geometricPrecision}
 .sheet h1,.sheet h2,.sheet p,.sheet ul{margin:0;padding:0;font-family:inherit;text-wrap:wrap}
 .sheet h1{word-spacing:.08em;font-size:2.5em;line-height:1.08;font-weight:700}
 .sheet .ro{font-size:1.18em;margin-top:.25em}
@@ -21,11 +21,10 @@
 .sheet li{padding-left:1.05em;background:radial-gradient(closest-side,var(--c) 92%,#0000) .15em .56em/.34em .34em no-repeat}
 .sheet .tg{display:flex;flex-wrap:wrap;gap:.35em .5em}
 .sheet .tg li{padding:0;background:none}
-.sheet .tg li:not(:last-child)::after{content:","}
 .sheet .lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.2em 2em}
 .sheet .lv li{padding:0;background:none;display:flex;justify-content:space-between;gap:1em}.sheet .lv i{font-style:normal;color:#625e6b}
 .sheet p b,.sheet li b{font-weight:700}.sheet .side .r{font-size:1em}.sheet .sj{font-weight:700;font-size:1.1em}
-.sheet .side .tg,.sheet .side .lv{display:block}.sheet .side .tg li{padding:.12em 0}.sheet .side .tg li::after{content:none!important}
+.sheet .side .tg,.sheet .side .lv{display:block}.sheet .side .tg li{padding:.12em 0}
 .sheet .side .lv li{display:block;padding:.12em 0}.sheet .side .lv i{display:block;font-size:.92em}
 .sheet .side .ct{display:block;margin:0}.sheet .side .ct span{display:block;font-size:.97em;padding:.14em 0}
 .sheet .side .eh{display:block}.sheet .side .eh>*{display:block}

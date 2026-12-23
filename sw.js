@@ -1,8 +1,8 @@
 // Keeps the site usable offline. Pages come from the network first, so updates show at once; versioned files come from the cache.
-const NAME = 'opekhar-8', V = '?v=8';
+const NAME = 'opekhar-9', V = '?v=9';
 const FILES = ['index.html', 'builder.html', 'examples.html', 'privacy.html', 'impressum.html', 'favicon.svg', 'vendor/supabase-2.121.0.js',
-  ...['fonts', 'base', 'resume', 'home', 'builder'].map(f => `css/${f}.css${V}`), ...['resume', 'home', 'docx', 'roles', 'import', 'improve', 'letter', 'builder', 'config', 'cloud', 'examples', 'legal'].map(f => `js/${f}.js${V}`),
-  ...['figtree', 'gabarito', 'source-sans-3', 'source-serif-4'].flatMap(f => [`fonts/${f}-latin-wght-normal.woff2`, `fonts/${f}-latin-ext-wght-normal.woff2`])];
+  ...['fonts', 'base', 'resume', 'home', 'builder'].map(f => `css/${f}.css${V}`), ...['resume', 'home', 'docx', 'pdf', 'roles', 'import', 'improve', 'letter', 'builder', 'config', 'cloud', 'examples', 'legal'].map(f => `js/${f}.js${V}`),
+  ...['figtree', 'gabarito', 'source-sans-3', 'source-serif-4'].flatMap(f => [`fonts/${f}-latin-wght-normal.woff2`, `fonts/${f}-latin-ext-wght-normal.woff2`, `fonts/pdf/${f}-latin-400.ttf`, `fonts/pdf/${f}-latin-600.ttf`, `fonts/pdf/${f}-latin-700.ttf`])];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(n => n.startsWith('opekhar-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
