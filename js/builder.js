@@ -5,19 +5,32 @@
   const STARTERS = ['Reduced [problem] by [number]% by [what you did]', 'Led a team of [number] to deliver [result]', 'Handled [number] [customers, orders or cases] a [day or week]', 'Trained [number] new colleagues in [topic]', 'Introduced [tool or process], saving [time or cost]', 'Planned and ran [event or project] for [audience]'];
 
   // ---------- storage ----------
-  let store = { cur: '', docs: [], jobs: [], example: true };
+  // at / gone / jobsAt: when each thing was last edited or deleted here. Syncing keeps the newest version.
+  const times = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => /^\w{3,20}$/.test(k) && Number.isFinite(v)));
+  const fresh = () => ({ cur: '', docs: [], jobs: [], example: true, owner: '', at: {}, gone: {}, jobsAt: 0 });
+  let store = fresh();
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.docs) && s.docs.length) store = { cur: s.cur, docs: s.docs.map(R.clean), example: s.example === true,
+    if (s && Array.isArray(s.docs) && s.docs.length) store = { cur: s.cur, docs: s.docs.map(R.clean), example: s.example === true, owner: String(s.owner || ''), at: times(s.at), gone: times(s.gone), jobsAt: Number(s.jobsAt) || 0,
       jobs: (Array.isArray(s.jobs) ? s.jobs : []).map(j => ({ id: R.uid(), role: String(j.role || ''), org: String(j.org || ''), stage: STAGES.includes(j.stage) ? j.stage : 'Saved', date: String(j.date || '') })) };
   } catch { /* storage blocked or damaged: start fresh */ }
   if (!store.docs.length) store.docs = [R.sample()];
   let doc = store.docs.find(d => d.id === store.cur) || store.docs[0];
   let tab = 'content', view = 'resume', past = [], future = [], base = JSON.stringify(doc), open = new Set(), count = 1;
+  let seen = new Map(), seenJobs = '';
+  const remember = () => { seen = new Map(store.docs.map(d => [d.id, JSON.stringify(d)])); seenJobs = JSON.stringify(store.jobs); };
+  remember();
+  let afterSave = () => {};
   const persist = () => {
     store.cur = doc.id;
+    const now = Date.now(), left = new Set(seen.keys()); let edits = false;
+    for (const d of store.docs) { left.delete(d.id); if (seen.get(d.id) !== JSON.stringify(d)) { store.at[d.id] = now; edits = true; } }
+    for (const id of left) { store.gone[id] = now; delete store.at[id]; edits = true; }
+    if (JSON.stringify(store.jobs) !== seenJobs) { store.jobsAt = now; edits = true; }
+    remember();
     try { localStorage.setItem(KEY, JSON.stringify(store)); $('saved').textContent = 'Saved on this device'; }
     catch { $('saved').textContent = 'Not saved. Download a backup.'; }
+    if (edits) afterSave();
   };
 
   // ---------- changes, undo ----------
@@ -191,7 +204,7 @@
   const say = (t, p) => show(`<h2>${esc(t)}</h2><p>${esc(p)}</p><button class="btn" data-d="close">OK</button>`);
   D.addEventListener('click', e => { if (e.target === D) D.close(); });
   $('files').onclick = () => { commit(); show(`<h2>Your resumes</h2><div class="docs">${store.docs.map(d => `<button data-d="open" data-k="${d.id}" aria-current="${d === doc}">${esc(d.title)}</button>`).join('')}</div><label>Name of this one<input id="f-title" value="${esc(doc.title)}" maxlength="120"></label><div class="st" style="margin-top:14px"><button class="btn" data-d="new">New resume</button><button class="btn alt" data-d="copy">Copy this one</button><button class="btn alt" data-d="backup">Save a backup file</button><button class="btn alt" data-d="restore">Open a backup file</button><button class="btn alt" data-d="del">Delete this one</button><button class="btn alt" data-d="close">Done</button></div>`); };
-  $('dl').onclick = () => { commit(); show(`<h2>Download your ${view === 'letter' ? 'cover letter' : 'resume'}</h2><div class="st"><button class="btn" data-d="pdf">PDF</button><button class="btn alt" data-d="docx">Word (.docx), simple layout</button><button class="btn alt" data-d="txt">Plain text (.txt)</button></div><p class="hint" style="margin:14px 0 0">For PDF, your browser's print window opens. Choose "Save as PDF" and keep margins on default.</p>`); };
+  $('dl').onclick = () => { commit(); show(`<h2>Download your ${view === 'letter' ? 'cover letter' : 'resume'}</h2><div class="st"><button class="btn" data-d="pdf">PDF</button><button class="btn alt" data-d="docx">Word (.docx), simple layout</button><button class="btn alt" data-d="txt">Plain text (.txt)</button>${view === 'resume' ? '<button class="btn alt" data-c="share">Share a link</button>' : ''}</div><p class="hint" style="margin:14px 0 0">For PDF, your browser's print window opens. Choose "Save as PDF" and keep margins on default.</p>`); };
   const name = () => (doc.p.name.trim() || doc.title).replace(/[^\p{L}\p{M}\p{N} ._-]/gu, '').trim().replace(/\s+/g, '_') + (view === 'letter' ? '_Letter' : '_Resume');
   const save = (blob, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   const pageCSS = document.head.appendChild(document.createElement('style'));
@@ -228,5 +241,25 @@
   const h = location.hash.slice(1), T = R.TEMPLATES.find(t => 'use-' + t.id === h);
   if (T) { doc.tpl = T.id; doc.color = T.color; doc.font = T.font; commit(); history.replaceState(null, '', 'builder.html'); }
   if (TABS.some(t => t[0] === h)) go(h);
+  // What js/cloud.js needs from the editor.
+  window.Editor = {
+    show, close: () => D.close(), say, commit, current: () => doc, get store() { return store; },
+    status: t => { $('saved').textContent = t; },
+    onSave: f => { afterSave = f; },
+    untouched: d => store.example && d.title === 'Example resume' && !store.at[d.id],
+    // Puts versions from the account on this device without marking them as edited here.
+    receive({ docs = [], remove = [], jobs, jobsAt }) {
+      const cur = doc.id; let redraw = false;
+      for (const [d, at] of docs) { const i = store.docs.findIndex(x => x.id === d.id); if (i < 0) store.docs.push(d); else store.docs[i] = d; store.at[d.id] = at; delete store.gone[d.id]; if (d.id === cur) redraw = true; }
+      if (remove.length) { store.docs = store.docs.filter(d => !remove.includes(d.id)); remove.forEach(id => { delete store.at[id]; delete store.gone[id]; }); }
+      if (!store.docs.length) store.docs = [R.blank()];
+      if (jobs) { store.jobs = jobs.map(j => ({ id: R.uid(), role: String(j?.role || ''), org: String(j?.org || ''), stage: STAGES.includes(j?.stage) ? j.stage : 'Saved', date: String(j?.date || '') })); store.jobsAt = jobsAt; redraw ||= tab === 'tracker'; }
+      const next = store.docs.find(d => d.id === cur) || store.docs[0];
+      remember();
+      if (next.id !== cur || redraw) { doc = next; base = JSON.stringify(doc); past = []; future = []; persist(); all(); } else persist();
+    },
+    // Empties this device, used when someone signs out.
+    reset() { store = fresh(); store.docs = [R.sample()]; doc = store.docs[0]; base = JSON.stringify(doc); past = []; future = []; open.clear(); remember(); persist(); all(); }
+  };
   R.ready().then(all);
 }

@@ -1,6 +1,6 @@
 # Opekhar Resume
 
-A free resume and cover letter builder that runs entirely in the browser. No account, no server, no build step.
+A free resume and cover letter builder. It works without an account. Signing in adds syncing across devices and share links. There is no build step.
 
 ## What it does
 
@@ -12,6 +12,7 @@ A free resume and cover letter builder that runs entirely in the browser. No acc
 - Resume check, job ad word match and an application tracker
 - Download as PDF (through the browser's print window), Word or plain text
 - Section headings in English or German
+- Optional accounts: sync between devices, share links that can be turned off, account deletion
 
 ## Run it
 
@@ -31,10 +32,23 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `builder.html`, `css/builder.css`, `js/builder.js` | Editor |
 | `js/resume.js`, `css/resume.css` | Data model, page splitting and templates |
 | `js/docx.js` | Word export |
+| `js/cloud.js`, `js/config.js` | Accounts, syncing and share links |
+| `view.html`, `js/view.js` | Page behind a share link |
+| `supabase/migrations/` | Database tables and access rules |
+| `vendor/` | Supabase browser library (MIT) |
 | `fonts/` | Self-hosted fonts under the SIL Open Font License |
 
 To add a template, add an entry to `TEMPLATES` in `js/resume.js` and its rules, starting with `.t-yourid`, in `css/resume.css`.
 
+## Accounts (Supabase)
+
+`js/config.js` holds the project address and the publishable key. Both are meant to be public. Never put a secret or service_role key in this repository.
+
+Two settings have to be made in the Supabase dashboard:
+
+1. Authentication > URL Configuration: set the Site URL to the address of `builder.html` and add the same address under Redirect URLs.
+2. Authentication > SMTP: connect an email service. Until then Supabase only sends confirmation emails to members of the project's team.
+
 ## Data
 
-Everything is kept in the visitor's own browser storage. Clearing browser data deletes it, so use "Save a backup file".
+Without an account, everything stays in the visitor's browser storage. Clearing browser data deletes it, so use "Save a backup file". With an account, resumes, letters and tracked jobs are also stored in the database, where each person can reach only their own. The newest edit of a resume wins.

@@ -6,11 +6,12 @@
 <div id="app">
 <header class="top"><a class="brand" href="index.html" aria-label="Opekhar Resume, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 28V13a11 11 0 0 1 22 0v15z" fill="#231a35"/><path d="M11 14h10M11 19h10M11 24h5" stroke="#ffc42e" stroke-width="2.4" stroke-linecap="round"/></svg><span>Opekhar</span></a>
 <button id="files" class="btn alt" aria-haspopup="dialog"><span id="fname"></span> ▾</button><span id="saved" role="status"></span>
-<button id="undo" class="ic" aria-label="Undo">↶</button><button id="redo" class="ic" aria-label="Redo">↷</button><button id="dl" class="btn" aria-haspopup="dialog">Download</button></header>
+<button id="undo" class="ic" aria-label="Undo">↶</button><button id="redo" class="ic" aria-label="Redo">↷</button><button id="acct" class="ic" aria-label="Account" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-7.500 8-7.500s8 2.500 8 7.500"/></svg></button><button id="dl" class="btn" aria-haspopup="dialog">Download</button></header>
 <div class="tabs" role="tablist" id="tabs"></div>
 <main class="work"><section id="form" aria-label="Editor"></section><section id="view" aria-label="Preview"><div id="info"></div><div id="paper"></div></section></main>
 <div class="flip"><button id="flip" class="btn">Preview</button></div>
 </div>
 <dialog id="dlg"><div id="dbody"></div></dialog>
 <input type="file" id="fphoto" accept="image/*" hidden><input type="file" id="fjson" accept=".json,application/json" hidden>
-<script src="js/resume.js"></script><script src="js/docx.js"></script><script src="js/builder.js"></script></body></html>
+<script src="js/resume.js"></script><script src="js/docx.js"></script><script src="js/builder.js"></script>
+<script src="vendor/supabase-2.121.0.js"></script><script src="js/config.js"></script><script src="js/cloud.js"></script></body></html>
