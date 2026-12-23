@@ -1,0 +1,17 @@
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#18131f);--panel:light-dark(#fff,#211a2b);--desk:light-dark(#efe9f3,#120e18);
+--ink:light-dark(#231a35,#f3eefa);--soft:light-dark(#665c78,#b6abc8);--line:light-dark(#d9d1e2,#3c3249);
+--sun:#ffc42e;--on-sun:#231a35;--hot:light-dark(#c9301c,#ff8a73);--btn:light-dark(#231a35,#ffc42e);--on-btn:light-dark(#fff,#231a35)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:Gabarito,Figtree,sans-serif;line-height:1.08;margin:0;font-weight:700;text-wrap:balance}
+p{margin:0}a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 18px;border:2px solid var(--btn);border-radius:12px;background:var(--btn);color:var(--on-btn);font-weight:700;text-decoration:none;cursor:pointer}
+.btn.alt{background:none;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:20px;text-decoration:none;white-space:nowrap}
+.brand svg{width:30px;height:30px;flex:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

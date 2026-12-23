@@ -1,0 +1,169 @@
+// Shared resume engine: data model, templates, page splitting. Used by the home page and the editor.
+const Resume = (() => {
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 9);
+
+  // side: which column short sections go to. head: where the name sits.
+  const TEMPLATES = [
+    { id: 'clear', name: 'Clear', note: 'One quiet column. Safest for screening software.', font: 'Source Sans', color: '#1f5f8b' },
+    { id: 'awning', name: 'Awning', note: 'A bold colour field with a scalloped edge.', font: 'Figtree', color: '#b3321f' },
+    { id: 'ledger', name: 'Ledger', note: 'Dates in the margin, easy to scan.', font: 'Source Serif', color: '#231a35' },
+    { id: 'shoreline', name: 'Shoreline', note: 'Soft tinted column on the left.', font: 'Figtree', color: '#0f6e78', side: true },
+    { id: 'lantern', name: 'Lantern', note: 'Solid column on the right, large photo.', font: 'Source Sans', color: '#4a2545', side: true },
+    { id: 'column', name: 'Column', note: 'Centred and bookish.', font: 'Source Serif', color: '#7a4a12' }
+  ];
+  const FONTS = ['Source Sans', 'Source Serif', 'Figtree', 'Gabarito'];
+  const COLORS = ['#231a35', '#1f5f8b', '#0f6e78', '#4a2545', '#b3321f', '#7a4a12', '#8c1d4f', '#34406e'];
+  const PAPER = { a4: ['210mm', '297mm'], letter: ['215.9mm', '279.4mm'] };
+
+  // form: entries | tags | levels | text
+  const KINDS = {
+    work: { form: 'entries', en: 'Experience', de: 'Berufserfahrung', f: ['Job title', 'Employer'] },
+    edu: { form: 'entries', en: 'Education', de: 'Ausbildung', f: ['Degree or course', 'School'] },
+    skills: { form: 'tags', en: 'Skills', de: 'Kenntnisse', side: true },
+    langs: { form: 'levels', en: 'Languages', de: 'Sprachen', side: true },
+    projects: { form: 'entries', en: 'Projects', de: 'Projekte', f: ['Project', 'Client or team'] },
+    certs: { form: 'entries', en: 'Certificates', de: 'Zertifikate', f: ['Certificate', 'Issued by'] },
+    volunteer: { form: 'entries', en: 'Volunteering', de: 'Ehrenamt', f: ['Role', 'Organisation'] },
+    interests: { form: 'text', en: 'Interests', de: 'Interessen', side: true },
+    refs: { form: 'text', en: 'References', de: 'Referenzen' },
+    custom: { form: 'entries', en: 'More', de: 'Weiteres', f: ['Title', 'Subtitle'] }
+  };
+  const WORDS = { en: { summary: 'Profile', contact: 'Contact' }, de: { summary: 'Profil', contact: 'Kontakt' } };
+
+  const item = (o = {}) => ({ id: uid(), role: '', org: '', place: '', from: '', to: '', text: '', name: '', level: '', ...o });
+  const section = (kind, o = {}) => ({ id: uid(), kind, title: '', items: KINDS[kind].form === 'entries' || KINDS[kind].form === 'levels' ? [item()] : [], text: '', ...o });
+  const blank = () => ({
+    id: uid(), title: 'My resume', tpl: 'clear', color: '#1f5f8b', font: 'Source Sans', size: 1, lh: 1.42, paper: 'a4', lang: 'en', showPhoto: true,
+    p: { name: '', role: '', email: '', phone: '', city: '', link1: '', link2: '', photo: '' }, summary: '',
+    sections: ['work', 'edu', 'skills', 'langs'].map(k => section(k)),
+    letter: { to: '', date: '', subject: '', body: '', close: '' }, ad: ''
+  });
+  const sample = () => ({ ...blank(), title: 'Example resume',
+    p: { name: 'Mira Lindqvist', role: 'Operations coordinator', email: 'mira@example.com', phone: '+49 555 0142', city: 'Leipzig, Germany', link1: 'example.com/mira', link2: '', photo: '' },
+    summary: 'Operations coordinator with six years in food logistics. I plan delivery routes, train warehouse teams and turn messy spreadsheets into schedules people follow.',
+    sections: [
+      section('work', { items: [
+        item({ role: 'Operations coordinator', org: 'Kornblume Foods', place: 'Leipzig', from: 'Mar 2022', to: 'Present', text: 'Plan 40 daily delivery routes for three depots\nCut late deliveries from 9% to 4% by moving loading to the evening shift\nTrain new dispatch staff and wrote the depot handbook' }),
+        item({ role: 'Warehouse team lead', org: 'Nordlicht Lager', place: 'Halle', from: 'Aug 2019', to: 'Feb 2022', text: 'Led a shift team of 12 people\nIntroduced barcode picking, which halved packing mistakes\nHandled stock counts and supplier returns' })] }),
+      section('edu', { items: [item({ role: 'BA Logistics management', org: 'Saale College', place: 'Halle', from: '2016', to: '2019', text: 'Final project on cold-chain planning for small bakeries' })] }),
+      section('skills', { text: 'Route planning, Excel, SAP, Shift scheduling, Forklift licence, Staff training' }),
+      section('langs', { items: [item({ name: 'Swedish', level: 'Native' }), item({ name: 'German', level: 'C1' }), item({ name: 'English', level: 'C1' })] })],
+    letter: { to: 'Hiring team\nBirkenhof Bakery Group\nDresden', date: '', subject: 'Application: Logistics planner', body: 'Dear hiring team,\n\nYour bakeries need bread on the shelf by six. For the past three years I have planned early routes for a food supplier, and I would like to do the same for you.\n\nAt Kornblume Foods I plan 40 routes a day. Moving loading to the evening shift cut our late deliveries by more than half. I also train new dispatch staff, so I know how to explain a plan as well as make one.\n\nI would be glad to talk through how your depots work today and where I could help first.', close: 'Kind regards' } });
+
+  // Anything loaded from a file or storage is rebuilt field by field.
+  const S = (v, n = 20000) => typeof v === 'string' ? v.slice(0, n) : '';
+  const num = (v, a, b, d) => (v = Number(v), v >= a && v <= b ? v : d);
+  const fix = (o, base) => Object.fromEntries(Object.keys(base).map(k => [k, S(o?.[k], k === 'photo' ? 2e6 : 20000)]));
+  function clean(d) {
+    const b = blank();
+    if (!d || typeof d !== 'object') return b;
+    const o = { ...b, id: /^\w{3,20}$/.test(d.id) ? d.id : b.id, title: S(d.title, 200) || b.title, summary: S(d.summary), ad: S(d.ad),
+      tpl: TEMPLATES.some(t => t.id === d.tpl) ? d.tpl : 'clear', color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : b.color,
+      font: FONTS.includes(d.font) ? d.font : b.font, size: num(d.size, .8, 1.25, 1), lh: num(d.lh, 1.1, 1.8, 1.42),
+      paper: PAPER[d.paper] ? d.paper : 'a4', lang: WORDS[d.lang] ? d.lang : 'en', showPhoto: d.showPhoto !== false,
+      p: fix(d.p, b.p), letter: fix(d.letter, b.letter) };
+    if (!/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(o.p.photo)) o.p.photo = '';
+    o.sections = (Array.isArray(d.sections) ? d.sections : []).slice(0, 40).filter(s => s && Object.hasOwn(KINDS, s.kind)).map(s => ({
+      id: uid(), kind: s.kind, title: S(s.title, 200), text: S(s.text),
+      items: (Array.isArray(s.items) ? s.items : []).slice(0, 80).map(i => { const c = item(); return { ...fix(i, c), id: c.id }; }) }));
+    return o;
+  }
+
+  const lines = t => S(t).split('\n').map(x => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
+  const tags = t => S(t).split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+  const heading = (s, lang) => s.title.trim() || KINDS[s.kind][lang];
+  const dates = i => [i.from, i.to].map(x => x.trim()).filter(Boolean).join(' – ');
+  const where = i => [i.org, i.place].map(x => x.trim()).filter(Boolean).join(', ');
+  const full = i => i.role.trim() || i.org.trim() || i.text.trim() || dates(i);
+  function link(t) {
+    const u = /^https?:\/\//i.test(t) ? t : 'https://' + t;
+    return `<a href="${esc(u)}">${esc(t.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>`;
+  }
+  const contact = p => [p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`, esc(p.phone), esc(p.city), p.link1 && link(p.link1), p.link2 && link(p.link2)].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+
+  // A section becomes small blocks, so long jobs can run over a page break.
+  function blocks(s, lang, narrow) {
+    const out = [], form = KINDS[s.kind].form;
+    if (form === 'entries') for (const i of s.items.filter(full)) {
+      const l = lines(i.text), li = l.map(x => l.length > 1 ? `<ul><li>${esc(x)}</li></ul>` : `<p>${esc(x)}</p>`);
+      out.push(['', `<div class="eh"><span class="r">${esc(i.role || i.org)}</span>${dates(i) ? `<span class="d">${esc(dates(i))}</span>` : ''}${i.role && where(i) ? `<span class="o">${esc(where(i))}</span>` : ''}</div>${li[0] || ''}`]);
+      li.slice(1).forEach(x => out.push(['c', x]));
+    }
+    else if (form === 'tags') { const t = tags(s.text); for (let n = 0, step = narrow ? 8 : 400; n < t.length; n += step) out.push([n ? 'c' : '', `<ul class="tg">${t.slice(n, n + step).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`]); }
+    else if (form === 'levels') { const t = s.items.filter(i => i.name.trim()); if (t.length) out.push(['', `<ul class="lv">${t.map(i => `<li><span>${esc(i.name)}</span> <i>${esc(i.level)}</i></li>`).join('')}</ul>`]); }
+    else lines(s.text).forEach((x, n) => out.push([n ? 'c' : '', `<p>${esc(x)}</p>`]));
+    if (out.length) out[0] = ['s', `<h2>${esc(heading(s, lang))}</h2>${out[0][1]}`];
+    return out;
+  }
+
+  // Returns an array of finished .sheet elements. What you see is exactly what prints.
+  function pages(d, view = 'resume') {
+    const T = TEMPLATES.find(t => t.id === d.tpl), W = WORDS[d.lang], p = d.p;
+    const photo = d.showPhoto && p.photo ? `<img class="ph" alt="" src="${esc(p.photo)}">` : '';
+    const name = `<h1>${esc(p.name || 'Your name')}</h1>${p.role ? `<p class="ro">${esc(p.role)}</p>` : ''}`;
+    let main = [], side = [];
+    if (T.side) {
+      main.push(['', name]);
+      if (photo) side.push(['', photo]);
+      if (contact(p)) side.push(['s', `<h2>${W.contact}</h2><div class="ct">${contact(p)}</div>`]);
+    }
+    if (view === 'letter') {
+      const L = d.letter;
+      if (L.to.trim()) main.push(['s', L.to.trim().split('\n').map(x => `<p>${esc(x)}</p>`).join('')]);
+      if (L.date.trim()) main.push(['', `<p>${esc(L.date)}</p>`]);
+      if (L.subject.trim()) main.push(['s', `<p class="sj">${esc(L.subject)}</p>`]);
+      L.body.split('\n').filter(x => x.trim()).forEach(x => main.push(['', `<p>${esc(x)}</p>`]));
+      if (L.close.trim()) main.push(['s', `<p>${esc(L.close)}</p><p>${esc(p.name)}</p>`]);
+    } else {
+      if (d.summary.trim()) lines(d.summary).forEach((x, n) => main.push(n ? ['c', `<p>${esc(x)}</p>`] : ['s', `<h2>${W.summary}</h2><p>${esc(x)}</p>`]));
+      for (const s of d.sections) { const narrow = T.side && KINDS[s.kind].side; (narrow ? side : main).push(...blocks(s, d.lang, narrow)); }
+    }
+    const stage = document.createElement('div');
+    stage.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';
+    document.body.append(stage);
+    const sheets = [];
+    const sheet = n => {
+      while (sheets.length <= n) {
+        const e = document.createElement('div'), first = !sheets.length;
+        e.className = `sheet t-${d.tpl}`;
+        e.style.cssText = `--c:${d.color};--fs:${d.size};--lh:${d.lh};--ff:"${d.font}";--w:${PAPER[d.paper][0]};--h:${PAPER[d.paper][1]}`;
+        e.innerHTML = `${first && !T.side ? `<header><div>${name}<div class="ct">${contact(p)}</div></div>${photo}</header>` : ''}<div class="cols">${T.side ? '<div class="col side"></div>' : ''}<div class="col main"></div></div>`;
+        stage.append(e); sheets.push(e);
+      }
+      return sheets[n];
+    };
+    const flow = (list, cls) => {
+      let n = 0;
+      for (const [c, html] of list) {
+        const b = document.createElement('div'); b.className = 'b ' + c; b.innerHTML = html;
+        let col = sheet(n).querySelector('.' + cls); col.append(b);
+        const limit = () => col.getBoundingClientRect().bottom - parseFloat(getComputedStyle(col).paddingBottom) + 1;
+        if (b.getBoundingClientRect().bottom > limit() && col.children.length > 1) { col = sheet(++n).querySelector('.' + cls); col.append(b); }
+      }
+    };
+    sheet(0); flow(main, 'main'); if (T.side) flow(side, 'side');
+    stage.remove();
+    return sheets;
+  }
+
+  // Plain text version, also used for the checks and the keyword match.
+  function text(d) {
+    const W = WORDS[d.lang], p = d.p, o = [p.name, p.role, [p.email, p.phone, p.city, p.link1, p.link2].filter(Boolean).join(' | ')];
+    if (d.summary.trim()) o.push('', W.summary.toUpperCase(), d.summary.trim());
+    for (const s of d.sections) {
+      const f = KINDS[s.kind].form, r = [];
+      if (f === 'entries') s.items.filter(full).forEach(i => r.push([i.role, where(i), dates(i)].filter(Boolean).join(' | '), ...lines(i.text).map(x => '- ' + x), ''));
+      else if (f === 'tags') r.push(tags(s.text).join(', '));
+      else if (f === 'levels') r.push(s.items.filter(i => i.name.trim()).map(i => i.name + (i.level ? ` (${i.level})` : '')).join(', '));
+      else r.push(...lines(s.text));
+      if (r.join('').trim()) o.push('', heading(s, d.lang).toUpperCase(), ...r);
+    }
+    return o.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  }
+  const letterText = d => [d.p.name, '', d.letter.to, '', d.letter.date, '', d.letter.subject, '', d.letter.body, '', d.letter.close, d.p.name].join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+
+  // Loads the web fonts before measuring, otherwise page breaks land in the wrong place.
+  const ready = () => Promise.all(FONTS.flatMap(f => [400, 700].map(w => document.fonts.load(`${w} 16px "${f}"`)))).catch(() => {});
+  return { esc, uid, TEMPLATES, FONTS, COLORS, PAPER, KINDS, item, section, blank, sample, clean, lines, tags, heading, dates, where, full, pages, text, letterText, ready };
+})();
