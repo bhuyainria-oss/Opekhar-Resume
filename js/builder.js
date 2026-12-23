@@ -81,7 +81,7 @@
       return `<details class="it" data-id="${it.id}" ${open.has(it.id) ? 'open' : ''}><summary><b>${esc([it.role, it.org].filter(Boolean).join(', ') || 'New entry')}</b></summary><div class="f n">${inp(K.f[0], q + '.role')}${inp(K.f[1], q + '.org')}${inp('From', q + '.from', { ph: 'Mar 2022' })}${inp('To', q + '.to', { ph: doc.lang === 'de' ? 'heute' : 'Present' })}${inp('City', q + '.place', { w: 1 })}${area('What you did, one point per line', q + '.text')}${['work', 'projects', 'volunteer'].includes(s.kind) ? `<div class="w"><button type="button" class="btn alt" data-a="improve" ${x}>Improve my wording</button></div>` : ''}<div class="w ends">${n ? `<button type="button" class="add" data-a="iup" ${x}>Move up</button>` : ''}<button type="button" class="add" data-a="idel" ${x}>Delete entry</button></div>${s.kind === 'work' ? `<div class="w"><p class="hint">${R_.match(it.role) ? 'Ideas for ' + R_.match(it.role).name.toLowerCase() : 'Ideas (type a job title for better ones)'}. Tap one to add it, then replace the brackets. Keep only what is true.</p><div class="chips">${suggest(it).map((t, k) => `<button type="button" data-a="starter" ${x} data-k="${k}">${esc(t)}</button>`).join('')}</div></div>` : ''}</div></details>`;
     }).join('') + `<button type="button" class="add" data-a="iadd" data-s="${i}">+ Add entry</button>`;
     else if (K.form === 'levels') body = s.items.map((it, n) => `<div class="lvl"><input id="f-l-${i}-${n}" aria-label="Language" placeholder="Language" data-p="${at}.items.${n}.name" value="${esc(it.name)}"><input id="f-v-${i}-${n}" aria-label="Level" placeholder="Level, such as B2" data-p="${at}.items.${n}.level" value="${esc(it.level)}">${act('idel', 'Remove', '×', `data-s="${i}" data-i="${n}"`)}</div>`).join('') + `<button type="button" class="add" data-a="iadd" data-s="${i}">+ Add language</button>`;
-    else body = area(K.form === 'tags' ? 'Separate with commas' : 'Text', at + '.text', '', 3) + (s.kind === 'skills' && myRole() ? (l => l.length ? `<p class="hint" style="margin-top:10px">Common for ${esc(myRole().name.toLowerCase())}:</p><div class="chips">${l.map(x => `<button type="button" data-a="skill" data-s="${i}" data-k="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>` : '')(R.tags(myRole().skills).filter(x => !R.tags(s.text).some(y => y.toLowerCase() === x.toLowerCase()))) : '');
+    else body = area(K.form === 'tags' ? 'Separate with commas. Or one group per line, such as "MS Office: Excel, Word"' : 'Text', at + '.text', '', 3) + (s.kind === 'skills' && myRole() ? (l => l.length ? `<p class="hint" style="margin-top:10px">Common for ${esc(myRole().name.toLowerCase())}:</p><div class="chips">${l.map(x => `<button type="button" data-a="skill" data-s="${i}" data-k="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>` : '')(R.tags(myRole().skills).filter(x => !R.tags(s.text).some(y => y.toLowerCase() === x.toLowerCase()))) : '');
     return `<section class="sec ${s.hidden ? 'off' : ''}" data-n="${i}"><header>${act('grip', 'Drag to reorder', '⠿').replace('class="ic"', 'class="ic grip"')}<input id="f-t-${s.id}" aria-label="Section heading" data-p="${at}.title" value="${esc(s.title)}" placeholder="${esc(K[doc.lang])}">${i ? act('sup', 'Move section up', '↑', `data-s="${i}"`) : ''}${i < doc.sections.length - 1 ? act('sdown', 'Move section down', '↓', `data-s="${i}"`) : ''}${act('smenu', 'Section options', '⋯', `data-s="${i}"`)}</header>${s.hidden ? '<p class="hint">Hidden. It stays here but not on the page.</p>' : ''}${body}</section>`;
   }
   const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
@@ -92,7 +92,7 @@
   const meter = () => { const l = tests(), n = l.filter(t => t[0]).length, next = l.find(t => !t[0]); return `<div class="meter"><b>${Math.round(n / l.length * 100)}% complete</b><div class="bar"><i style="width:${n / l.length * 100}%"></i></div><span>${next ? 'Next: ' + next[2] : 'Everything on the checklist is done.'}</span></div>`; };
   const note = () => store.example && doc.title === 'Example resume' ? '<div class="note"><span>This is a made-up example.</span><button type="button" class="btn" data-a="start">Start mine</button></div>' : '';
   const FORM = {
-    content: () => `${note()}<div id="meter">${meter()}</div><h2>Your details</h2><div class="f n">${inp('Full name', 'p.name', { ac: 'name' })}${inp('Job title', 'p.role')}${inp('Email', 'p.email', { type: 'email', ac: 'email' })}${inp('Phone', 'p.phone', { type: 'tel', ac: 'tel' })}${inp('City', 'p.city')}${inp('Link', 'p.link1', { ph: 'linkedin.com/in/you' })}${inp('Second link', 'p.link2', { w: 1 })}</div>
+    content: () => `${note()}<div id="meter">${meter()}</div><div class="row2"><button type="button" class="btn alt" data-a="whole">Improve all wording</button><button type="button" class="add" data-a="old">Upload my old resume</button></div><h2>Your details</h2><div class="f n">${inp('Full name', 'p.name', { ac: 'name' })}${inp('Job title', 'p.role')}${inp('Email', 'p.email', { type: 'email', ac: 'email' })}${inp('Phone', 'p.phone', { type: 'tel', ac: 'tel' })}${inp('City', 'p.city')}${inp('Link', 'p.link1', { ph: 'linkedin.com/in/you' })}${inp('Second link', 'p.link2', { w: 1 })}</div>
       <div class="photo" style="margin:14px 0 20px">${doc.p.photo ? `<img alt="Your photo" src="${esc(doc.p.photo)}">` : ''}<button type="button" class="btn alt" data-a="photo">${doc.p.photo ? 'Change photo' : 'Add photo'}</button>${doc.p.photo ? '<button type="button" class="add" data-a="nophoto">Remove</button>' : '<span class="hint" style="margin:0">Optional</span>'}</div>
       <div class="sec">${area('Profile: two or three sentences on what you do and what you are good at', 'summary')}<button type="button" class="btn alt" data-a="profile">Write my profile</button></div>${doc.sections.map(secHTML).join('')}
       <div class="sec"><h3>Add a section</h3><div class="chips" style="margin-top:12px">${Object.entries(R.KINDS).map(([k, v]) => `<button type="button" data-a="sadd" data-k="${k}">+ ${k === 'custom' ? 'Your own' : v.en}</button>`).join('')}</div></div>`,
@@ -106,9 +106,9 @@
       <label>Dates<select id="f-dates" data-p="dates">${[['typed', 'As I typed them'], ['short', 'Mar 2022'], ['long', 'March 2022'], ['number', '03/2022']].map(([v, n]) => `<option value="${v}" ${v === doc.dates ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label>Section headings<select id="f-lang" data-p="lang"><option value="en" ${doc.lang === 'en' ? 'selected' : ''}>English</option><option value="de" ${doc.lang === 'de' ? 'selected' : ''}>German</option></select></label>
       <label class="ck" style="display:flex"><input type="checkbox" id="f-ph" data-p="showPhoto" ${doc.showPhoto ? 'checked' : ''}>Show photo</label></div>`,
-    letter: () => `${note()}<h2>Cover letter</h2><p class="hint">It uses your name, contact details and design.</p><div style="margin-bottom:16px"><button type="button" class="btn alt" data-a="draft">Draft from my resume</button></div><div class="f">${area('To', 'letter.to', 'Name\nCompany\nCity', 3)}${inp('Date', 'letter.date', { ph: new Date().toLocaleDateString(doc.lang === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) })}${inp('Subject', 'letter.subject')}${area('Letter', 'letter.body', 'Dear…', 15)}${inp('Closing', 'letter.close', { ph: 'Kind regards', w: 1 })}</div>`,
+    letter: () => `${note()}<h2>Cover letter</h2><p class="hint">It uses your name, contact details and design.</p><div style="margin-bottom:16px"><button type="button" class="btn alt" data-a="draft">${doc.letter.body.trim() ? 'Write it differently' : 'Draft from my resume'}</button></div><div class="f">${area('To', 'letter.to', 'Name\nCompany\nCity', 3)}${inp('Date', 'letter.date', { ph: new Date().toLocaleDateString(doc.lang === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) })}${inp('Subject', 'letter.subject')}${area('Letter', 'letter.body', 'Dear…', 15)}${inp('Closing', 'letter.close', { ph: 'Kind regards', w: 1 })}</div>`,
     check: () => `<h2>Resume check</h2><p class="hint">Simple rules, checked in your browser. It doesn't predict how an employer will judge you.</p><ul class="list" id="checks"></ul><h3>What screening software reads</h3><p class="hint">The text of your PDF in its real order. If something looks out of place here, try a one-column template.</p><pre id="plain" class="plain" tabindex="0">${esc(R.readOrder(doc))}</pre>`,
-    match: () => `<h2>Job match</h2><p class="hint">Paste a job ad. You see what your resume leaves out, and the builder can fit your resume to it.</p><div class="f n">${inp('Job title', 'job.role')}${inp('Company', 'job.org')}${area('Job ad', 'ad', '', 8)}</div><div class="st" style="margin-top:14px"><button type="button" class="btn" data-a="adapt">Adapt my resume to this ad</button><button type="button" class="add" data-a="tailor">Only make a copy for this job</button></div><div id="match" style="margin-top:18px"></div>`,
+    match: () => `<h2>Job match</h2><p class="hint">Paste a job ad. You see what your resume leaves out, and the builder can fit your resume to it.</p><div class="f n">${inp('Job title', 'job.role')}${inp('Company', 'job.org')}${area('Job ad', 'ad', '', 8)}</div><div class="st" style="margin-top:14px"><button type="button" class="btn" data-a="adapt">Adapt my resume to this ad</button><button type="button" class="add" data-a="tailor">Only make a copy for this job</button></div><div id="match" style="margin-top:18px"></div><h3 style="margin-top:26px">Invited?</h3><p class="hint">Questions you can expect, from the ad and your own resume. Practise your answers here.</p><div class="row2"><button type="button" class="btn alt" data-a="talk">Practise the interview</button><button type="button" class="add" data-a="mail">Write a short message</button></div>`,
     tracker: () => `<h2>Applications</h2><form id="jobform" class="f n" style="max-width:760px;align-items:end"><label>Job title<input id="j-role" required maxlength="150"></label><label>Company<input id="j-org" maxlength="150"></label><button class="btn w" style="justify-self:start">Add job</button></form>
       <div class="board" tabindex="0" role="region" aria-label="Applications by stage">${STAGES.map(s => { const l = store.jobs.filter(j => j.stage === s); return `<div><h3>${s} (${l.length})</h3>${l.map(j => `<div class="card"><b>${esc(j.role)}</b>${j.org ? `<span>${esc(j.org)}</span>` : ''}<small>Added ${esc(j.date)}</small>${j.due ? `<small class="${j.due <= today() && s !== 'Closed' ? 'err' : ''}">Next step ${nice(j.due)}</small>` : ''}${j.note ? `<small class="cut">${esc(j.note)}</small>` : ''}${store.docs.some(d => d.id === j.doc) ? `<button type="button" class="add" data-a="jdoc" data-k="${j.doc}">Open resume</button>` : ''}<select id="j-${j.id}" data-job="${j.id}" aria-label="Stage">${STAGES.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="add" data-a="jedit" data-k="${j.id}">Details</button></div>`).join('')}</div>`; }).join('')}</div>`
   };
@@ -116,6 +116,7 @@
   const checks = () => tests().map(([ok, a, b]) => `<li class="${ok ? 'ok' : ''}"><span>${ok ? a : b}</span></li>`).join('');
   function tests() {
     const w = doc.sections.filter(s => s.kind === 'work').flatMap(s => s.items.filter(R.full)), pts = w.flatMap(i => R.lines(i.text)), n = doc.summary.trim().length, nums = pts.filter(t => /\d/.test(t)).length, sk = doc.sections.filter(s => s.kind === 'skills').flatMap(s => R.tags(s.text)).length;
+    const twin = w.map(i => R.lines(i.text).map(t => Meaning.split(t).lead).filter((t, x, a) => t && a.findIndex(y => y?.toLowerCase() === t.toLowerCase()) < x)[0]).find(Boolean), { clash, hole } = Improve.timeline(doc);
     const pages = view === 'resume' ? count : R.pages(doc).length, side = R.TEMPLATES.find(t => t.id === doc.tpl).side;
     return [
       [doc.p.name.trim() && doc.p.role.trim(), 'Name and job title are filled in', 'Add your name and job title'],
@@ -126,18 +127,26 @@
       [doc.dates !== 'typed' || new Set(w.flatMap(i => [i.from, i.to]).map(x => x.trim()).filter(x => /\d/.test(x)).map(x => /^\p{L}{3,4}\.?\s/u.test(x) ? 'short' : /^\p{L}/u.test(x) ? 'long' : /^\d{4}$/.test(x) ? 'year' : 'number')).size <= 1, 'Your dates are written the same way', 'Your dates are written in different ways. Choose one style under Design'],
       [nums >= 2, 'Your points include numbers', 'Add numbers to at least two points, such as team size, volume or time saved'],
       [!pts.some(Improve.isWeak), 'Your points start with what you did', 'Tap "Improve my wording" in your jobs: some points start with "I" or "Responsible for"'],
+      [!twin, 'Every bold heading is different', `You use the heading "${esc(twin || '')}" more than once in one job. Give each point its own`],
+      [!clash, 'No jobs or studies clash', `${esc(clash || '')} overlap. If both are true, add "part-time" or "remote" so nobody has to guess`],
+      [!hole, 'No long gaps between dates', `There is a gap of ${hole?.n || 0} months before "${esc(hole?.t || '')}". One plain line explains it, such as a language course or parental leave`],
       [sk >= 5, 'You list five or more skills', 'List at least five skills'],
       [!/\[[^\]]+\]/.test(R.text(doc)), 'No unfinished placeholders', 'Replace the text still in [brackets]'],
       [pages <= 2, `It fits on ${pages} page${pages > 1 ? 's' : ''}`, `It runs to ${pages} pages. Two is a sensible limit for most jobs`],
       [!side, 'One-column template, safest for online systems', 'Applying through an online form? Consider a one-column template such as Clear']
     ];
   }
+  // Line by line: what they ask for, and which point of the resume shows it
+  function proof(A) {
+    const l = Adapt.map(doc, A); if (l.length < 2) return ''; const n = { yes: 'Shown', part: 'Close', no: 'Not shown', soft: 'Tell it in the letter' }, hard = l.filter(x => x.state === 'no' && x.must);
+    return `<details class="proof" open><summary><b>What they ask for, line by line</b></summary>${hard.length ? `<p class="hint">${hard.length === 1 ? 'One requirement is' : hard.length + ' requirements are'} not shown yet. If you have it, add it. If not, say honestly in your letter how you would learn it.</p>` : ''}<ul>${l.map(x => `<li class="${x.state}"><span class="tag">${n[x.state]}${x.extra && x.state === 'no' ? ', only a plus' : ''}</span><span>${esc(x.need)}</span>${x.by ? `<small>${esc(x.by.length > 130 ? x.by.slice(0, 127).replace(/\s\S*$/, '') + '…' : x.by)}</small>` : ''}</li>`).join('')}</ul></details>`;
+  }
   function match() {
     if (!doc.ad.trim()) return ''; const A = Adapt.read(doc.ad, doc.job); if (!A.enough) return '<p class="hint">Paste a bit more of the ad.</p>';
     const { pct, skills, freq, has, any } = Adapt.score(doc, A); if (!any) return '<p class="hint">No clear skills or repeated words found in this ad.</p>';
     const yes = [...skills, ...freq].filter(has), sk = skills.filter(w => !has(w)), fr = freq.filter(w => !has(w));
     return `<h3>${pct}% match</h3><div class="bar"><i style="width:${pct}%"></i></div><p class="hint">Skills count three times as much as repeated words. It's a guide, not an employer's score.</p>
-      ${sk.length ? `<p><b>Skills you don't mention</b></p><p class="hint">Tap one to add it to your skills, only if it's true.</p><div class="words">${sk.map(w => `<button type="button" class="no" data-a="word" data-k="${esc(w)}">+ ${esc(w)}</button>`).join('')}</div>` : ''}${fr.length ? `<p><b>Words the ad repeats</b></p><p class="hint">Work these into your points where they fit.</p><div class="words">${fr.map(w => `<span class="no">${esc(w)}</span>`).join('')}</div>` : ''}${yes.length ? `<p><b>Already there</b></p><div class="words">${yes.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}`;
+      ${proof(A)}${sk.length ? `<p><b>Skills you don't mention</b></p><p class="hint">Tap one to add it to your skills, only if it's true.</p><div class="words">${sk.map(w => `<button type="button" class="no" data-a="word" data-k="${esc(w)}">+ ${esc(w)}</button>`).join('')}</div>` : ''}${fr.length ? `<p><b>Words the ad repeats</b></p><p class="hint">Work these into your points where they fit.</p><div class="words">${fr.map(w => `<span class="no">${esc(w)}</span>`).join('')}</div>` : ''}${yes.length ? `<p><b>Already there</b></p><div class="words">${yes.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}`;
   }
 
   function form() {
@@ -183,10 +192,14 @@
     if (a === 'bold') return bold($(b.dataset.k));
     if (a === 'tailor') return tailor();
     if (a === 'adapt') return adapt();
-    if (a === 'draft') { if (doc.letter.body.trim() && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Replace my letter? Tap again'; return; } doc.letter = { ...doc.letter, ...Letter.draft(doc) }; commit(); form(); preview(); return; }
+    if (a === 'talk') return talk();
+    if (a === 'mail') return messages();
+    if (a === 'draft') { const mine = doc.letter.body.trim(); if (mine && mine !== drafted && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Replace my letter? Tap again'; return; } doc.letter = { ...doc.letter, ...Letter.draft(doc, ++voice) }; drafted = doc.letter.body.trim(); commit(); form(); preview(); return; }
     if (a === 'word') { addSkill(k); commit(); $('match').innerHTML = match(); preview(); return; }
     if (a === 'profile') return profile();
     if (a === 'improve') return improve(S[s].items[i]);
+    if (a === 'whole') return whole();
+    if (a === 'old') return begin();
     if (a === 'nophoto') doc.p.photo = '';
     if (a === 'sup') swap(S, s, s - 1);
     if (a === 'sdown') swap(S, s, s + 1);
@@ -195,7 +208,7 @@
     if (a === 'idel') S[s].items.splice(i, 1);
     if (a === 'iup') swap(S[s].items, i, i - 1);
     if (a === 'starter') { const it = S[s].items[i]; it.text = (it.text.trim() ? it.text.trimEnd() + '\n' : '') + suggest(it)[k]; }
-    if (a === 'skill') S[s].text = [...R.tags(S[s].text), k].join(', ');
+    if (a === 'skill') addSkill(k);
     if (a === 'fit') {
       const was = [doc.size, doc.lh]; let ok = false;
       for (let n = 0; n <= 12 && !ok; n++) { if (n) { doc.size = Math.max(.85, +(doc.size - .0125).toFixed(4)); doc.lh = Math.max(1.22, +(doc.lh - .017).toFixed(3)); } ok = R.pages(doc).length === 1; }
@@ -265,7 +278,7 @@
   }
   const tailor = () => { if (copyFor()) say('Your version is ready', 'It has its own copy of your resume, so changes here leave the original alone. The job is in your tracker too. Next, add missing skills that are true, then draft the cover letter.'); };
   // Fits the version to the ad: a list of changes to tick, then short questions about what is missing
-  let quiz = null;
+  let quiz = null, voice = -1, drafted = '';
   function adapt() {
     if (!Adapt.read(doc.ad, doc.job).enough) { $('f-ad').focus(); return say('Paste the job ad first', 'The whole text is best. Job title and company go in the two boxes above it.'); }
     if (!copyFor()) return; job = null; const p = Adapt.plan(doc), row = i => `<label class="chg"><input type="checkbox" value="${i.id}" ${i.on ? 'checked' : ''}><span><b>${esc(i.title)}</b><small>${esc(i.why)}</small>${i.lines ? `<ol>${i.lines.map(t => `<li>${esc(R.bare(t))}</li>`).join('')}</ol>` : `${i.before ? `<del>${esc(R.bare(i.before))}</del>` : ''}<ins>${esc(R.bare(i.after))}</ins>`}</span></label>`;
@@ -286,11 +299,41 @@
       show(`<h2>In which job?</h2><div class="opts">${J.map((i, x) => `<button data-j="${x}">${esc([i.role, i.org].filter(Boolean).join(', '))}</button>`).join('')}</div>`); $('dbody').querySelectorAll('[data-j]').forEach(b => { b.onclick = () => put(J[b.dataset.j]); });
     };
   }
+  // ---------- interview practice: questions from the ad and the resume, answers saved with this version ----------
+  let tick = 0;
+  function talk() {
+    clearInterval(tick); const l = Interview.list(doc), done = l.filter(x => doc.prep[x.q]?.trim()).length, G = [...new Set(l.map(x => x.group))];
+    show(`<h2>Interview practice</h2><p>${l.length} questions you can expect${doc.ad.trim() ? '' : '. Paste the job ad under Job match to get questions about that job'}.${done ? ` You have prepared ${done}.` : ''}</p>${G.map(g => `<h3>${g}</h3><div class="opts qs">${l.map((x, i) => x.group === g ? `<button type="button" data-q="${i}">${esc(x.q)}${doc.prep[x.q]?.trim() ? '<small>Prepared</small>' : ''}</button>` : '').join('')}</div>`).join('')}<div class="st" style="margin-top:18px">${done ? '<button type="button" class="btn alt" id="t-copy">Copy my answers</button>' : ''}<button type="button" class="btn alt" data-d="close">Done</button></div>`);
+    $('dbody').querySelectorAll('[data-q]').forEach(b => { b.onclick = () => answer(l, +b.dataset.q); });
+    if (done) $('t-copy').onclick = e => copyText(l.filter(x => doc.prep[x.q]?.trim()).map(x => x.q + '\n' + doc.prep[x.q].trim()).join('\n\n'), e.target);
+  }
+  function answer(l, n) {
+    clearInterval(tick); const x = l[n]; let sec = 0;
+    show(`<h2>${esc(x.q)}</h2><p class="hint">Question ${n + 1} of ${l.length}</p><p>${esc(x.why)}</p>${x.own ? `<p class="mine">${esc(x.own)}</p>` : ''}<p><b>How to answer.</b> ${esc(x.tip)}</p><label>Your answer, in key words or full sentences<textarea id="t-a" rows="7" maxlength="4000">${esc(doc.prep[x.q] || '')}</textarea></label><div id="t-fb" role="status"></div><div class="row2"><button type="button" class="btn" id="t-check">Check my answer</button><button type="button" class="btn alt" id="t-time">Say it out loud: start the clock</button></div><div class="row2" style="margin-top:14px"><button type="button" class="add" id="t-next">${n + 1 < l.length ? 'Next question' : 'Back to the start'}</button><button type="button" class="add" id="t-all">All questions</button></div>`); D.scrollTop = 0;
+    const a = $('t-a'), keep = () => { const v = a.value; if (v.trim()) doc.prep[x.q] = v; else delete doc.prep[x.q]; commit(); };
+    a.oninput = keep;
+    $('t-check').onclick = () => { const f = Interview.check(a.value, x.q); $('t-fb').innerHTML = `<ul class="list">${f.length ? f.map(y => `<li class="${y.ok ? 'ok' : ''}"><span>${esc(y.t)}</span></li>`).join('') : '<li><span>Write your answer first. A few key words are enough to start</span></li>'}</ul>`; $('t-fb').scrollIntoView({ block: 'nearest' }); };
+    $('t-time').onclick = e => { const b = e.currentTarget; if (tick && b.dataset.on) { clearInterval(tick); tick = 0; delete b.dataset.on; b.textContent = `${sec} seconds. ${sec < 30 ? 'A bit short' : sec > 130 ? 'Too long, stay under two minutes' : 'Good length'}. Try again`; return; } sec = 0; b.dataset.on = 1; b.textContent = 'Stop: 0:00'; clearInterval(tick); tick = setInterval(() => { if (!b.isConnected || !D.open) return clearInterval(tick); sec++; b.textContent = `Stop: ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }, 1000); };
+    $('t-next').onclick = () => answer(l, (n + 1) % l.length); $('t-all').onclick = talk;
+  }
+  const copyText = async (t, b) => { let ok = true; try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; D.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); } const was = b.textContent; b.textContent = ok ? 'Copied' : 'Copying was blocked'; setTimeout(() => { if (b.isConnected) b.textContent = was; }, 2000); };
+  function messages(k = -1) {
+    const l = Interview.messages(doc); if (k < 0) { show(`<h2>Write a short message</h2><p>Ready to send once you have filled in the [brackets].</p><div class="opts">${l.map((x, i) => `<button type="button" data-q="${i}">${x[0]}</button>`).join('')}</div><button type="button" class="btn alt" data-d="close">Cancel</button>`); $('dbody').querySelectorAll('[data-q]').forEach(b => { b.onclick = () => messages(+b.dataset.q); }); return; }
+    const [t, subject, body] = l[k]; show(`<h2>${t}</h2><div class="st"><label>Subject<input id="g-s" value="${esc(subject)}"></label><label>Message<textarea id="g-b" rows="13">${esc(body)}</textarea></label></div><div class="row2" style="margin-top:14px"><button type="button" class="btn" id="g-copy">Copy</button><button type="button" class="btn alt" id="g-mail">Open in my mail app</button><button type="button" class="add" id="g-back">Other messages</button></div>`); D.scrollTop = 0;
+    $('g-copy').onclick = e => copyText($('g-b').value, e.target); $('g-mail').onclick = () => { location.href = `mailto:?subject=${encodeURIComponent($('g-s').value)}&body=${encodeURIComponent($('g-b').value)}`; }; $('g-back').onclick = () => messages();
+  }
+  // The next step as a calendar file, with a reminder the evening before
+  function calendar(j) {
+    const x = s => String(s).replace(/([\\,;])/g, '\\$1').replace(/\r?\n/g, '\\n'), day = j.due.replace(/-/g, ''), n = new Date(j.due + 'T12:00'); n.setDate(n.getDate() + 1); const next = `${n.getFullYear()}${String(n.getMonth() + 1).padStart(2, '0')}${String(n.getDate()).padStart(2, '0')}`, fold = l => l.replace(/(.{60})(?=.)/gu, '$1\r\n ');
+    save(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Opekhar Resume//EN', 'BEGIN:VEVENT', `UID:${j.id}-${day}@opekhar-resume`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`, `SUMMARY:${x([j.stage === 'Interview' ? 'Interview' : 'Next step', j.role, j.org].filter(Boolean).join(', '))}`, ...(j.note ? [`DESCRIPTION:${x(j.note)}`] : []), ...(j.url ? [`URL:${j.url}`] : []), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'TRIGGER:-PT6H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].map(fold).join('\r\n')], { type: 'text/calendar' }), 'next-step.ics');
+  }
   const isNow = it => !it.to.trim() || /present|now|today|current|heute/i.test(it.to);
-  const addSkill = k => { let q = doc.sections.find(x => x.kind === 'skills'); if (!q) doc.sections.push(q = R.section('skills')); const l = R.tags(q.text); if (!l.some(x => x.toLowerCase() === k.toLowerCase())) q.text = [...l, k].join(', '); };
+  const addSkill = k => { let q = doc.sections.find(x => x.kind === 'skills'); if (!q) doc.sections.push(q = R.section('skills')); const l = R.tags(q.text); if (!l.some(x => x.toLowerCase() === k.toLowerCase())) q.text = R.grouped(q.text) ? q.text.trimEnd() + ', ' + k : [...l, k].join(', '); };
   function jobCard(j) {
-    show(`<h2>${esc(j.role)}</h2><form id="jobedit" class="st"><label>Job title<input id="k-role" value="${esc(j.role)}" maxlength="300" required></label><label>Company<input id="k-org" value="${esc(j.org)}" maxlength="300"></label><label>Link to the ad<input id="k-url" type="url" value="${esc(j.url)}" placeholder="https://"></label><label>Next step on<input id="k-due" type="date" value="${esc(j.due)}"></label><label>Notes<textarea id="k-note" rows="4" maxlength="3000">${esc(j.note)}</textarea></label><button class="btn">Save</button>${j.url ? `<a class="btn alt" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">Open the ad</a>` : ''}<button type="button" class="btn alt" id="k-del">Remove from tracker</button></form>`);
+    show(`<h2>${esc(j.role)}</h2><form id="jobedit" class="st"><label>Job title<input id="k-role" value="${esc(j.role)}" maxlength="300" required></label><label>Company<input id="k-org" value="${esc(j.org)}" maxlength="300"></label><label>Link to the ad<input id="k-url" type="url" value="${esc(j.url)}" placeholder="https://"></label><label>Next step on<input id="k-due" type="date" value="${esc(j.due)}"></label><label>Notes<textarea id="k-note" rows="4" maxlength="3000">${esc(j.note)}</textarea></label><button class="btn">Save</button>${j.url ? `<a class="btn alt" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">Open the ad</a>` : ''}${j.due ? '<button type="button" class="btn alt" id="k-cal">Add to my calendar</button>' : ''}${store.docs.some(d => d.id === j.doc) ? '<button type="button" class="btn alt" id="k-talk">Practise the interview</button>' : ''}<button type="button" class="btn alt" id="k-del">Remove from tracker</button></form>`);
     $('jobedit').onsubmit = e => { e.preventDefault(); Object.assign(j, { ...cleanJob({ ...j, role: $('k-role').value.trim(), org: $('k-org').value.trim(), url: $('k-url').value.trim(), due: $('k-due').value, note: $('k-note').value }), id: j.id }); D.close(); persist(); form(); };
+    if ($('k-cal')) $('k-cal').onclick = () => calendar(j);
+    if ($('k-talk')) $('k-talk').onclick = () => { const d = store.docs.find(x => x.id === j.doc); D.close(); if (d !== doc) switchTo(d); if (!doc.job.role.trim()) Object.assign(doc.job, { role: j.role, org: j.org }); talk(); };
     $('k-del').onclick = () => { store.jobs = store.jobs.filter(x => x !== j); D.close(); persist(); form(); };
   }
 
@@ -304,8 +347,8 @@
   const ask = () => {
     const { l, n, it, now } = job;
     if (n >= l.length) { const left = l.join(' ').match(/\[[^\]]+\]/g)?.length || 0; return show(`<h2>${job.done ? job.done + ' point' + (job.done > 1 ? 's' : '') + ' improved' : 'All points kept as they were'}</h2><p>${left ? `Now replace the ${left} [bracket${left > 1 ? 's' : ''}] with your real facts. If you don't know a number, delete that part.` : 'Read them once more and check that every word is true.'}</p><button class="btn" data-d="close">Done</button>`); }
-    const p = Improve.point(l[n], { now, role: it.role, used: Improve.leads(l), have: l });
-    const g = p.strength; show(`<h2>Point ${n + 1} of ${l.length}</h2><p class="mine">${esc(p.src)}</p>${p.german ? '<p>The wording help only works in English so far.</p>' : p.notes.length ? `<p class="hint">${p.notes.map(esc).join('. ')}.</p>` : ''}${g ? `<p class="pow"><span aria-hidden="true">${'●'.repeat(g.n)}${'○'.repeat(5 - g.n)}</span> Strength ${g.n} of 5${g.miss.length ? `. To get further: ${g.miss.slice(0, 2).join(', ')}` : ''}</p>` : ''}<div class="opts">${p.options.map((o, i) => `<button data-w="${i}"><small>${o.idea ? 'Idea: add this too, only if true' : esc(o.why)}</small>${esc(o.text).replace(/\[[^\]]+\]/g, '<mark>$&</mark>').replace(/\n/g, '<br>')}</button>`).join('')}<button data-w="keep"><small>No change</small>Keep mine</button></div>${n || l.length < 2 ? '' : '<button class="add" data-w="all">Tidy all points at once</button>'}`);
+    const p = Improve.point(l[n], { now, role: it.role, used: Improve.leads(l), have: l, heads: l.filter(t => Meaning.split(t).lead).length > 0 });
+    const g = p.strength, seen = Meaning.read(Improve.body(p.src)); show(`<h2>Point ${n + 1} of ${l.length}</h2><p class="mine">${esc(p.src)}</p>${p.german ? '<p>The wording help only works in English so far.</p>' : p.notes.length ? `<p class="hint">${p.notes.map(esc).join('. ')}.</p>` : ''}${p.theme || p.lead ? `<p class="hint">What I read: ${esc([p.lead || p.theme, ...seen].join(' · '))}</p>` : ''}${g ? `<p class="pow"><span aria-hidden="true">${'●'.repeat(g.n)}${'○'.repeat(5 - g.n)}</span> Strength ${g.n} of 5${g.miss.length ? `. To get further: ${g.miss.slice(0, 2).join(', ')}` : ''}</p>` : ''}<div class="opts">${p.options.map((o, i) => `<button data-w="${i}"><small>${o.idea ? 'Idea: add this too, only if true' : esc(o.why)}</small>${esc(o.text).replace(/\[[^\]]+\]/g, '<mark>$&</mark>').replace(/\n/g, '<br>')}</button>`).join('')}<button data-w="keep"><small>No change</small>Keep mine</button></div>${n || l.length < 2 ? '' : '<button class="add" data-w="all">Tidy all points at once</button>'}`);
     job.p = p;
   };
   const redraw = () => { commit(); const y = $('form').scrollTop; form(); $('form').scrollTop = y; preview(); };
@@ -316,6 +359,19 @@
     if (!o) return next();
     fill(o.text, next, `Point ${job.n + 1}: add your facts`, ask);
   });
+  // The whole resume in one go: a list of before and after, nothing changes without a tick
+  function whole(heads) {
+    commit(); job = null; const styled = doc.sections.flatMap(s => s.items).some(i => /^\*\*[^*]+:\*\*/m.test(i.text)) || doc.tpl === 'rhine'; heads ??= styled;
+    const l = Improve.whole(doc, { heads }), mark = t => esc(R.bare(t)).replace(/\n/g, '<br>');
+    show(`<h2>Improve all wording</h2><label class="chg"><input type="checkbox" id="w-heads" ${heads ? 'checked' : ''}><span><b>Start each point with a bold theme</b><small>Such as "Inventory control:" or "Customer service:"</small></span></label>${l.length ? `<p>${l.length} point${l.length > 1 ? 's' : ''} can be better. The facts and numbers stay yours. Untick what you don't want.</p><form id="plan">${l.map((x, i) => `<label class="chg"><input type="checkbox" value="${i}" checked><span><small>${esc(x.why)}</small><del>${mark(x.before)}</del><ins>${mark(x.after)}</ins></span></label>`).join('')}<div class="st" style="margin-top:14px"><button class="btn">Use the ticked ones</button><button type="button" class="btn alt" data-d="close">Cancel</button></div></form>` : '<p>Your points already read well. To make them stronger, open a job, tap "Improve my wording" and add numbers and results.</p><button class="btn" data-d="close">Done</button>'}`);
+    $('w-heads').onchange = e => whole(e.target.checked);
+    if (l.length) $('plan').onsubmit = e => {
+      e.preventDefault(); const on = [...$('plan').querySelectorAll(':checked')].map(x => l[x.value]), items = doc.sections.flatMap(s => s.items);
+      for (const it of items) { const c = on.filter(x => x.it === it.id); if (c.length) { const t = R.lines(it.text); c.forEach(x => { t[x.n] = x.after; }); it.text = t.join('\n'); } }
+      redraw(); const bare = items.flatMap(i => R.lines(i.text)).filter(t => !/\d|\[/.test(t)).length;
+      say(`${on.length} point${on.length === 1 ? '' : 's'} rewritten`, bare ? `Read them once more and check that every word is true. ${bare} point${bare > 1 ? 's have' : ' has'} no number yet: open the job and tap "Improve my wording" to add one.` : 'Read them once more and check that every word is true.');
+    };
+  }
   // Turns each [bracket] into a question, so nobody has to edit brackets by hand
   function fill(text, done, title = 'Add your facts', back = profile) {
     const holes = text.match(/\[[^\]]+\]/g); if (!holes) return done(text);
@@ -335,15 +391,28 @@
   }
 
   // ---------- starting a resume ----------
-  const begin = () => show(`<h2>Start a resume</h2><div class="st"><button class="btn" data-d="blank">Start empty</button><button class="btn alt" data-d="upload">Upload my old resume</button><button class="btn alt" data-d="roles">Start from a job example</button><button class="btn alt" data-d="close">Cancel</button></div><p class="hint" style="margin:14px 0 0">Upload reads PDF, Word (.docx) and text files. The file is read on this device.</p>`);
+  const begin = () => show(`<h2>Start a resume</h2><div class="st"><button class="btn" data-d="upload">I have a resume: upload it</button><button class="btn alt" data-d="paste">Paste it as text</button><button class="btn alt" data-d="blank">Start empty</button><button class="btn alt" data-d="roles">Start from a job example</button><button class="btn alt" data-d="close">Cancel</button></div><p class="hint" style="margin:14px 0 0">Any design works: PDF, Word (.docx), a scan, a photo or a screenshot. It is read on this device and not sent anywhere.</p>`);
   const use = d => { const i = store.docs.indexOf(doc), ex = store.example && doc.title === 'Example resume'; if (ex) { store.example = false; store.docs[i] = d; } else store.docs.push(d); tab = 'content'; view = 'resume'; switchTo(d); $('form').scrollTop = 0; };
   const fromRole = r => { const d = R.blank(); d.title = r.name; d.p.role = r.name; d.summary = r.profile; d.sections = [R.section('work', { items: [R.item({ role: r.name, org: '[Employer]', from: '[Month Year]', to: 'Present', text: r.points.join('\n') })] }), R.section('edu'), R.section('skills', { text: r.skills }), R.section('langs')]; return d; };
-  $('fcv').onchange = async e => {
-    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    show('<h2>Reading your resume…</h2><p>This can take a few seconds.</p>');
-    try { const d = await Importer.read(f); use(d); say('Check what was filled in', 'Your text has been sorted into the form automatically. Layouts differ, so some parts may be in the wrong place or missing. Compare it with your old resume.'); }
-    catch (x) { say('That file could not be read', { empty: 'It has no readable text. It may be a scan or a picture.', big: 'It is larger than 12 MB.', type: 'Use a PDF, a Word .docx or a .txt file. Older .doc files need to be saved as .docx first.' }[x.message] || 'It may be damaged or protected with a password. Try saving it again as a PDF or .docx file.'); }
-  };
+  const WHAT = { empty: 'No readable text was found in it. A sharper picture, taken straight from above in good light, usually helps.', big: 'It is larger than 25 MB.', type: 'Use a PDF, a Word .docx, a picture (JPG or PNG) or a .txt file. Older .doc files need to be saved as .docx first.', ocr: 'The part that reads pictures could not be loaded. Check your connection and try again.' };
+  // What was found, then the two things people want next: a new design and better wording
+  function filled(d, scan) {
+    const n = k => d.sections.filter(s => s.kind === k).flatMap(s => s.kind === 'skills' ? R.tags(s.text) : s.items.filter(i => i.role.trim() || i.name.trim())).length, one = (x, a, b) => x ? `${x} ${x > 1 ? b : a}` : '', got = [one(n('work'), 'job', 'jobs'), one(n('edu'), 'school or degree', 'schools or degrees'), one(n('projects'), 'project', 'projects'), one(n('skills'), 'skill', 'skills'), one(n('langs'), 'language', 'languages'), d.p.photo && 'your photo'].filter(Boolean), miss = [['your name', d.p.name], ['email', d.p.email], ['phone', d.p.phone], ['job title', d.p.role]].filter(x => !x[1].trim()).map(x => x[0]);
+    show(`<h2>Check what was filled in</h2><p>Found: ${esc(got.join(', ') || 'your text')}.${miss.length ? ` Still missing: ${esc(miss.join(', '))}.` : ''}</p>${scan ? `<p><b>This was read from a picture, so single letters and digits can be wrong.</b> Check these first:<br>${[d.p.name, d.p.phone, d.p.email].filter(x => x.trim()).map(esc).join('<br>')}</p>` : ''}<p>Your text was sorted into the form automatically. Compare it with your old resume, because some parts may be in the wrong place.</p><div class="st"><button class="btn" id="go-look">Choose a new design</button><button class="btn alt" id="go-words">Improve all wording</button><button class="btn alt" data-d="close">Check it myself first</button></div>`);
+    $('go-look').onclick = () => { D.close(); go('design'); }; $('go-words').onclick = () => whole();
+  }
+  async function takeFiles(list) {
+    const l = [...list]; if (!l.length) return; show('<h2>Reading your resume…</h2><p id="step" role="status">This can take a few seconds.</p>');
+    try { const d = await Importer.read(l, t => { if ($('step')) $('step').textContent = t; }); const scan = d.scanned; delete d.scanned; use(d); filled(d, scan); }
+    catch (x) { console.warn(x); say('That file could not be read', WHAT[x.message] || 'It may be damaged or protected with a password. Try saving it again as a PDF or .docx file, or upload a screenshot of it.'); }
+  }
+  $('fcv').onchange = e => { const l = [...e.target.files]; e.target.value = ''; takeFiles(l); };
+  addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+  addEventListener('drop', e => { if (e.dataTransfer?.files.length) { e.preventDefault(); takeFiles(e.dataTransfer.files); } });
+  function pasteText() {
+    show(`<h2>Paste your resume</h2><p>Copy everything from your old resume, an email or your LinkedIn profile and paste it here.</p><form id="pform" class="st"><label>Text<textarea id="p-text" rows="10" required></textarea></label><button class="btn">Fill in the form</button><button type="button" class="btn alt" data-d="close">Cancel</button></form>`); $('p-text').focus();
+    $('pform').onsubmit = e => { e.preventDefault(); const t = $('p-text').value; if (t.replace(/\s/g, '').length < 40) return say('That is very little text', 'Paste the whole resume, with every heading on its own line.'); const d = Importer.paste(t); use(d); filled(d); };
+  }
 
   $('fphoto').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -372,6 +441,7 @@
     D.close();
     if (a === 'blank') { use(R.blank()); $('f-p-name')?.focus(); }
     if (a === 'upload') $('fcv').click();
+    if (a === 'paste') pasteText();
     if (a === 'role') use(fromRole(R_.LIST[b.dataset.k]));
     if (a === 'open') switchTo(store.docs.find(d => d.id === b.dataset.k));
     if (a === 'copy') { const d = { ...R.clean(JSON.parse(JSON.stringify(doc))), id: R.uid(), title: doc.title + ' copy' }; store.docs.push(d); switchTo(d); }
@@ -410,6 +480,7 @@
   const h = location.hash.slice(1), T = R.TEMPLATES.find(t => 'use-' + t.id === h);
   if (T) { doc.tpl = T.id; doc.color = T.color; doc.font = T.font; commit(); history.replaceState(null, '', 'builder.html'); }
   if (TABS.some(t => t[0] === h)) go(h);
+  if (h === 'upload') { history.replaceState(null, '', location.pathname); R.ready().then(() => begin()); }
   const ex = R_.EXAMPLES.findIndex(e => 'example-' + e.id === h);
   if (ex >= 0) { history.replaceState(null, '', location.pathname); const d = R_.example(ex); if (store.example && doc.title === 'Example resume') { store.docs[store.docs.indexOf(doc)] = d; store.example = false; } else store.docs.push(d); doc = d; base = JSON.stringify(d); persist(); }
   // What js/cloud.js needs from the editor.

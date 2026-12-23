@@ -2,13 +2,100 @@
 const Importer = (() => {
   const base = document.currentScript.src, R = Resume;
 
+  // ---------- pictures of a resume: scans, photos, screenshots, or a PDF made only of pictures ----------
+  // Tesseract's classic letter matcher, without its neural part. It runs here in the browser; the picture is not sent anywhere.
+  let reader = null, tell = () => {};
+  async function ocr() {
+    if (reader) return reader; const at = f => new URL('../vendor/ocr/' + f, base).href;
+    if (!window.Tesseract) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = at('tesseract.min.js'); e.onload = ok; e.onerror = () => no(Error('ocr')); document.head.append(e); });
+    return reader = await Tesseract.createWorker('eng+deu', 0, { workerPath: at('worker.min.js'), corePath: at('tesseract-core-simd.wasm.js'), langPath: at('').replace(/\/$/, ''), workerBlobURL: false, cacheMethod: 'none', gzip: true, legacyCore: true, legacyLang: true });
+  }
+  // Dark letters on white, whatever the design: the usual brightness around each spot counts as paper
+  function flatten(c) {
+    const g = c.getContext('2d', { willReadFrequently: true }), I = g.getImageData(0, 0, c.width, c.height), d = I.data, w = c.width, h = c.height, L = new Uint8Array(w * h), T = 24, tw = Math.ceil(w / T), th = Math.ceil(h / T), bg = new Float32Array(tw * th);
+    for (let i = 0, j = 0; j < L.length; i += 4, j++) L[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+    for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { const H = new Uint16Array(32); for (let b = y * T; b < Math.min(h, y * T + T); b++) for (let a = x * T; a < Math.min(w, x * T + T); a++) H[L[b * w + a] >> 3]++; let m = 0; for (let k = 1; k < 32; k++) if (H[k] > H[m]) m = k; bg[y * tw + x] = m; }
+    // A thick letter can fill a whole spot, so each spot follows the majority around it
+    const near = new Float32Array(tw * th * 9);
+    const major = new Float32Array(tw * th); for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { const n = {}; let best = bg[y * tw + x], top = 0; for (let b = Math.max(0, y - 2); b <= Math.min(th - 1, y + 2); b++) for (let a = Math.max(0, x - 2); a <= Math.min(tw - 1, x + 2); a++) { const v = bg[b * tw + a], q = n[v >> 1] = (n[v >> 1] || 0) + 1; if (q > top) { top = q; best = v; } } major[y * tw + x] = best * 8 + 4; }
+    for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) for (let k = 0; k < 9; k++) near[(y * tw + x) * 9 + k] = major[Math.min(th - 1, Math.max(0, y + (k / 3 | 0) - 1)) * tw + Math.min(tw - 1, Math.max(0, x + k % 3 - 1))];
+    for (let y = 0, j = 0; y < h; y++) for (let x = 0; x < w; x++, j++) { let q = 255; const o = ((y / T | 0) * tw + (x / T | 0)) * 9; for (let k = 0; k < 9; k++) { const e = Math.abs(L[j] - near[o + k]); if (e < q) q = e; } const v = 255 - Math.min(255, Math.max(0, q - 12) * 1.5), i = j * 4; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+    g.putImageData(I, 0, 0); return c;
+  }
+  async function look(c, W) {                               // canvas > the same kind of pieces a PDF gives
+    tell('Reading the picture. This takes a few seconds…'); const k = W / c.width, H = c.height * k, out = [], get = async q => (((await (await ocr()).recognize(q, {}, { text: false, blocks: true })).data.blocks || []).flatMap(b => b.paragraphs).flatMap(p => p.lines));
+    // Read twice, once as it is and once with the design flattened to black on white, and keep the clearer reading of each line
+    const one = await get(c), two = await get(flatten(c)), sure = l => { const w = l.words.filter(x => x.text.trim()), n = w.reduce((s, x) => s + x.text.length, 0) || 1; return w.reduce((s, x) => s + x.confidence * x.text.length, 0) / n + (/^[\w.+-]+@[\w-]+\.[a-z]{2,}\b/i.test(l.words.map(x => x.text).join(' ')) ? 15 : 0); };
+    const same = (a, b) => { const y = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0), x = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0); return y > .55 * Math.min(a.y1 - a.y0, b.y1 - b.y0) && x > .7 * Math.min(a.x1 - a.x0, b.x1 - b.x0); }, lines = [];
+    const merge = (base, alt, floor) => { const used = new Set(), r = base.map(l => { const m = alt.filter(q => same(q.bbox, l.bbox)); m.forEach(q => used.add(q)); return m.length === 1 && m[0].bbox.x1 - m[0].bbox.x0 > (l.bbox.x1 - l.bbox.x0) * .85 && sure(m[0]) > sure(l) + 1 ? m[0] : l; }); return [...r, ...alt.filter(q => !used.has(q) && sure(q) > floor)]; };
+    // Very large names are easier to read at half size
+    const top = document.createElement('canvas'); top.width = c.width / 2; top.height = Math.round(c.height * .15); const tg = top.getContext('2d', { willReadFrequently: true }); tg.imageSmoothingQuality = 'high'; tg.drawImage(c, 0, 0, c.width, top.height * 2, 0, 0, top.width, top.height);
+    const big = b => ({ x0: b.x0 * 2, y0: b.y0 * 2, x1: b.x1 * 2, y1: b.y1 * 2 }), three = (await get(top)).map(l => ({ bbox: big(l.bbox), words: l.words.map(w => ({ text: w.text, confidence: w.confidence, bbox: big(w.bbox) })) })).filter(l => l.bbox.y1 - l.bbox.y0 > c.height * .014);
+    lines.push(...merge(merge(two, one, 62), three, 70));
+    for (const l of lines) {
+      const ws = l.words.filter(w => w.text.trim() && !(w.confidence < 25 && w.text.length < 4) && w.bbox.y1 - w.bbox.y0 < c.height * .12); if (!ws.length) continue;
+      const tall = ws.map(w => w.bbox.y1 - w.bbox.y0).sort((a, b) => a - b)[ws.length >> 1] || 20, h = Math.max(5, Math.min(40, tall * k * 1.05)), y = H - ws.reduce((s, w) => s + w.bbox.y1, 0) / ws.length * k;
+      if (ws.length > 1 && /^[-–—.,*¢e0o°•»>'’‘·«+©®]$/.test(ws[0].text) && /^[\p{Lu}\d]/u.test(ws[1].text)) ws[0].text = '•';
+      ws.forEach((w, n) => out.push({ s: w.text.replace(/(?<=[\p{L}\d])[—–](?=[\p{L}])/gu, '-').replace(/^([ABC])[lI|]$/, '$11').replace(/\bIookup\b/, 'lookup'), x: w.bbox.x0 * k, y, w: (w.bbox.x1 - w.bbox.x0) * k, h: ws[0].text === '•' && !n ? h * .8 : h }));
+    }
+    return out;
+  }
+  async function pictures(files) {
+    found = []; const pages = []; for (const f of files.slice(0, 5)) {
+      const m = await createImageBitmap(f, { imageOrientation: 'from-image' }).catch(() => { throw Error('type'); }), z = Math.min(3, Math.max(1700 / m.width, 2400 / m.height, .2), 4200 / Math.max(m.width, m.height)), c = document.createElement('canvas'); c.width = m.width * z; c.height = m.height * z;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, c.width, c.height); pages.push({ W: 595, items: () => look(c, 595) });
+    }
+    return mend(await layout(pages));
+  }
+  // Small slips that pictures bring: a dash read as another mark, or lone specks
+  let vocab = null;
+  const HEADWORD = 'experience employment education languages skills certificates projects references interests volunteering profile summary contact'.split(' ');
+  function fixWord(w, _i, _s, alone) {                                     // "experlence" > "experience": one or two wrong letters against the words of the trade
+    if (w.length < 5) return w; if (!vocab) { vocab = new Map(); const add = t => (t.toLowerCase().match(/[a-z]{5,}/g) || []).forEach(x => { if (!vocab.has(x.length)) vocab.set(x.length, new Set()); vocab.get(x.length).add(x); }); Roles.LIST.forEach(r => add([r.full, r.skills, r.name, ...r.points].join(' '))); [...Improve.V.keys()].forEach(add); add('experience education languages certificates projects references interests volunteering profile summary contact native fluent present english german french spanish responsible management company university school college training including between which their about other through where every after before during customer service january february march april august september october november december'); }
+    const l = w.toLowerCase(), near = (a, b, max) => { let p = Array.from({ length: b.length + 1 }, (x, i) => i); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let k = 1; k <= b.length; k++) q[k] = Math.min(p[k] + 1, q[k - 1] + 1, p[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)); if (Math.min(...q) > max) return 9; p = q; } return p[b.length]; };
+    // Only words with letter groups that normal English doesn't have; a real word must never be "corrected" into another
+    if (!vocab.tri) { vocab.tri = new Set(); for (const s of [...vocab.values()]) if (s instanceof Set) for (const x of s) for (let i = 0; i < x.length - 2; i++) vocab.tri.add(x.slice(i, i + 3)); }
+    let odd = 0; for (let i = 0; i < l.length - 2; i++) if (!vocab.tri.has(l.slice(i, i + 3))) odd++;
+    if (vocab.get(l.length)?.has(l) || odd < (alone ? 1 : 2)) return w; const max = l.length > 7 ? 2 : 1; let best = '', d = max + 1, tie = false; for (let n = l.length - max; n <= l.length + max; n++) for (const x of vocab.get(n) || []) { const e = near(l, x, max); if (e < d) { d = e; best = x; tie = false; } else if (e === d && x !== best) tie = true; }
+    return best && !tie ? (/^[A-Z]/.test(w) ? best[0].toUpperCase() + best.slice(1) : best) : w;
+  }
+  const mail = x => /@/.test(x) ? x.replace(/([\w.+-]+)\s?@\s?([\w-]+)\s?[.,]\s?(c[o0]m|de|net|[o0]rg|eu|at|ch)\b/gi, (m, a, b, c) => `${a}@${b.replace(/0/g, 'o').replace(/(?<=[a-z])1(?=[a-z])/g, 'l')}.${c.replace(/0/g, 'o')}`) : x;
+  // A line that is only one or two words is often a heading: "Expenence" can be nothing else
+  const heading = x => /^\p{L}{6,}(?: \p{L}+)?$/u.test(x) ? x.replace(/\p{L}{6,}/gu, w => { const l = w.toLowerCase(); if (HEADWORD.includes(l)) return w; const hit = HEADWORD.find(h => { if (Math.abs(h.length - l.length) > 1 || h.length < 7 || h === l + 's') return false; let a = 0; while (a < l.length && l[a] === h[a]) a++; let b = 0; while (b < Math.min(l.length, h.length) - a && l.at(-1 - b) === h.at(-1 - b)) b++; return a >= 3 && Math.max(l.length, h.length) - a - b <= 2; }); return hit ? (w === w.toUpperCase() ? hit.toUpperCase() : hit[0].toUpperCase() + hit.slice(1)) : w; }) : x;
+  const mend = l => l.map(mail).map(heading).map(x => x.replace(/((?:19|20)\d\d)\s+[-–—_~.]?\s*pre\p{L}{2,5}$/iu, '$1 – Present').replace(/(?<= \| .*) [Il1] (?=\p{Lu})/gu, ' | ')).map(x => x.split(' ').length < 4 && !/[@\d]/.test(x) ? x.replace(/^\p{L}{5,}$/u, fixWord) : x.replace(/(?<![\p{L}@./-])\p{Ll}{5,}(?![\p{L}@/]|\.\p{L})/gu, fixWord)).map(x => x.replace(/^[.,·'’*]\s+(?=\p{Lu})/u, '• ').replace(/((?:19|20)\d\d)\s*[_.,~=»«>*'’:;—–-]{1,2}\s*(?=(?:\p{L}{3,9}\.?\s|\d{1,2}[./])?(?:19|20)\d\d|present|now|today|current|heute)/giu, '$1 – ').replace(/(^|\s)[|_~=«»<>{}\[\]\\^]+(?=\s|$)/g, m => /\|/.test(m) ? m : ' ').trim()).filter(x => (x.match(/[\p{L}\d]/gu) || []).length > 1 || /^[•\t ]*$/.test(x) === false && /\p{L}{2}/u.test(x));
+  // A portrait inside the file: roughly head-and-shoulders format and not a full-page picture
+  const portrait = (w, h) => w >= 90 && h >= 90 && w / h > .6 && w / h < 1.15;
+  async function face(src, w, h) { const c = document.createElement('canvas'); c.width = c.height = 480; const g = c.getContext('2d'), s = Math.min(w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 480); g.drawImage(src, (w - s) / 2, (h - s) / 3, s, s, 0, 0, 480, 480); const d = g.getImageData(0, 0, 480, 480).data, seen = new Set(); for (let i = 0; i < d.length; i += 400) seen.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return seen.size > 60 ? c.toDataURL('image/jpeg', .88) : ''; }   // logos and icons have few colours
+  async function pdfPhoto(lib, page) {
+    const ops = await page.getOperatorList(); let best = null;
+    for (let i = 0; i < ops.fnArray.length; i++) if (ops.fnArray[i] === lib.OPS.paintImageXObject) { const n = ops.argsArray[i][0], o = await new Promise(ok => { const t = setTimeout(() => ok(null), 1500); (n.startsWith('g_') ? page.commonObjs : page.objs).get(n, x => { clearTimeout(t); ok(x); }); }); if (o && portrait(o.width, o.height) && (!best || o.width > best.width)) best = o; }
+    if (!best) return ''; let src = best.bitmap; if (!src && best.data) { const c = document.createElement('canvas'); c.width = best.width; c.height = best.height; const n = best.width * best.height, a = new Uint8ClampedArray(n * 4), q = best.data.length / n; if (q < 3) return ''; for (let i = 0; i < n; i++) { a[i * 4] = best.data[i * q]; a[i * 4 + 1] = best.data[i * q + 1]; a[i * 4 + 2] = best.data[i * q + 2]; a[i * 4 + 3] = 255; } c.getContext('2d').putImageData(new ImageData(a, best.width, best.height), 0, 0); src = c; }
+    return src ? face(src, best.width, best.height) : '';
+  }
+  let photo = '';
+
   async function pdf(file) {
     const lib = await import(new URL('../vendor/pdfjs/pdf.min.mjs', base).href);
     lib.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.min.mjs', base).href;
-    const task = lib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }), doc = await task.promise, out = [], sides = [];
+    const task = lib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }), doc = await task.promise, pages = []; found = [];
     for (let n = 1; n <= Math.min(doc.numPages, 8); n++) {
-      const page = await doc.getPage(n), W = page.view[2]; let items = (await page.getTextContent()).items.filter(i => i.str?.trim())
+      const page = await doc.getPage(n), W = page.view[2];
+      if (n === 1) { found = (await page.getAnnotations().catch(() => [])).map(a => a.url || '').filter(u => /^https?:/.test(u)); }
+      pages.push({ W, items: async () => {
+      const items = (await page.getTextContent()).items.filter(i => i.str?.trim())
         .map(i => ({ s: /^(\p{Lu} )+\p{Lu}$/u.test(i.str.trim()) ? i.str.replace(/ /g, '') : i.str, x: i.transform[4], y: i.transform[5], w: i.width, h: Math.hypot(i.transform[2], i.transform[3]) || 10 }));
+      if (items.map(i => i.s).join('').length > 60) { if (n === 1) photo = await pdfPhoto(lib, page).catch(() => ''); return items; }
+      if (n > 4) return items; const v = page.getViewport({ scale: 2600 / page.view[3] }), c = document.createElement('canvas'); c.width = v.width; c.height = v.height; await page.render({ canvasContext: c.getContext('2d', { willReadFrequently: true }), viewport: v }).promise; return look(c, W);
+      } });
+    }
+    const l = await layout(pages); await task.destroy(); return reader ? mend(l) : l;
+  }
+  async function layout(pages) {
+    const out = [], sides = [];
+    for (let n = 1; n <= pages.length; n++) {
+      const W = pages[n - 1].W; let items = await pages[n - 1].items(); if (!items.length) continue;
+      // An application file often goes on with the letter and certificates. The resume ends there.
+      if (n > 1 && items.some(i => /^(dear\b|sehr geehrte|to whom it may|bescheinigung|zeugnis|transcript of records|certificate of)/i.test(i.s.trim())) && !items.some(i => isHead(i.s))) break;
       const rows = list => {
         const l = []; list.sort((a, b) => b.y - a.y || a.x - b.x);
         for (const i of list) { const r = l.at(-1); if (r && Math.abs(r.y - i.y) < i.h * .45) r.i.push(i); else l.push({ y: i.y, i: [i] }); }
@@ -35,9 +122,10 @@ const Importer = (() => {
       if (cut) { const L = items.filter(i => i.x < cut), Q = items.filter(i => i.x >= cut), big = l => Math.max(...l.map(i => i.h)); const [a, b] = big(L) >= big(Q) ? [L, Q] : [Q, L]; out.push(...rows(a)); sides.push(...rows(b)); }
       else out.push(...rows(items));
     }
-    await task.destroy(); return [...out, ...sides];
+    return [...out, ...sides];
   }
 
+  let found = [];                                            // links behind words such as "LinkedIn"
   async function docx(file) {
     const buf = new Uint8Array(await file.arrayBuffer()), v = new DataView(buf.buffer); let e = buf.length - 22;
     while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
@@ -65,6 +153,7 @@ const Importer = (() => {
         const xml = v.getUint16(p + 10, true) ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(raw);
         const lines = flow(new DOMParser().parseFromString(xml, 'application/xml').documentElement); if (top) heads.push(...lines.filter(l => !heads.includes(l))); else main = lines;
       }
+      if (!photo && /^word\/media\/.*\.(jpe?g|png)$/i.test(name)) { const size = v.getUint32(p + 20, true), at = v.getUint32(p + 42, true), from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), raw = buf.subarray(from, from + size); try { const m = await createImageBitmap(new Blob([v.getUint16(p + 10, true) ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer() : raw])); if (portrait(m.width, m.height)) photo = await face(m, m.width, m.height); } catch {} }
       p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
     }
     if (main) return [...heads, ...main];
@@ -77,7 +166,7 @@ const Importer = (() => {
     edu: /^(education|education and training|academic background|qualifications|ausbildung|bildung|bildungsweg|schulbildung|studium|akademische ausbildung)$/,
     skills: /^(key |core |top |technical |professional |it[- ]|soft |computer )?(skills|competencies|expertise|technologies|kenntnisse|fähigkeiten|kompetenzen|edv-kenntnisse)( and .+| & .+| und .+)?$/,
     langs: /^(languages|language skills|sprachen|sprachkenntnisse)$/,
-    projects: /^((personal|selected|key) )?(projects|projekte)$/, certs: /^(certificates|certifications|licen[sc]es and certifications|courses|training|zertifikate|weiterbildung(en)?|fortbildung(en)?)$/,
+    projects: /^((personal|selected|key|academic) )?(projects?|projekte|project (experience|work)|projekterfahrung)$/, certs: /^(certificates|certifications|licen[sc]es and certifications|courses|training|zertifikate|weiterbildung(en)?|fortbildung(en)?)$/,
     volunteer: /^(volunteering|volunteer experience|volunteer work|ehrenamt|ehrenamtliches engagement)$/, interests: /^(interests|hobbies|hobbies and interests|interessen|hobbys)$/, refs: /^(references|referees|referenzen)$/,
     contact: /^(contact|contact details|contact information|personal details|details|kontakt|persönliche daten|kontaktdaten)$/
   };
@@ -94,7 +183,7 @@ const Importer = (() => {
   const DEGREE = /\b(bachelor|master|ba|bsc|b\.?\s?sc|b\.?\s?a|beng|ma|msc|m\.?\s?sc|meng|mba|phd|ph\.?\s?d|diplom\w*|degree|training|certificate|abitur|ausbildung|studium|apprenticeship|a[- ]levels?|gcse)\b/i;
   const nice = t => t === t.toUpperCase() && /\p{L}{3}/u.test(t);
   function sort(raw) {
-    const d = R.blank(), sec = {}, extra = [], top = [], p = d.p; let cur = null;
+    const names = {}, seq = [], d = R.blank(), sec = {}, extra = [], top = [], p = d.p; let cur = null;
     let all = raw.flatMap(x => { const i = x.indexOf('\t'); return i > 0 && isHead(x.slice(0, i)) ? [x.slice(0, i), x.slice(i + 1)] : [x]; })   // "Experience <gap> Nurse"
       .map(x => x.replace(/-?\u00ad\u2010?|[\u2010\u2011]/g, '-').replace(/^\s*[\uE000-\uF8FF]\s*/, '• ').replace(/[\uE000-\uF8FF\u0000-\u0008\u000b-\u001f\u007f-\u009f\ufffd]/g, '').replace(/[\u00a0\u2000-\u200b]/g, ' ').replace(/ {2,}/g, m => m.length > 5 ? '\t' : ' ').trim())
       .map(x => /^(?:\S ){3,}\S$/.test(x.replace(/ {2,}/g, ' ')) ? x.replace(/ (?=\S(?: |$))/g, '') : x)
@@ -105,7 +194,7 @@ const Importer = (() => {
     const caps = all.filter(x => isHead(x) && nice(x)).length > 1;                 // this resume writes headings in capitals
     for (const l of all) {
       const k = l.replace(/[:\s]+$/, '').toLowerCase(), h = k.length < 45 && Object.keys(HEAD).find(x => HEAD[x].test(k));
-      if (h) { cur = sec[h] ||= []; if (/[äöüß]|ung$|kenntnisse|sprachen|profil$|kontakt|interessen/.test(k)) d.lang = 'de'; }
+      if (h) { cur = sec[h] ||= []; if (!seq.includes(h)) seq.push(h); if (/ /.test(k)) names[h] ??= k[0].toUpperCase() + k.slice(1); if (/[äöüß]|ung$|kenntnisse|sprachen|profil$|kontakt|interessen/.test(k)) d.lang = 'de'; }
       else if (k.length < 45 && (OTHER.test(k) || (cur && caps && nice(l) && !BULLET.test(l) && !/[\d@\t]/.test(l) && l.length > 4 && l.split(' ').length < 6))) extra.push({ title: k[0].toUpperCase() + k.slice(1), l: cur = [] });
       else (cur || top).push(l);
     }
@@ -135,14 +224,14 @@ const Importer = (() => {
     d.summary = [...(sec.summary || []), ...rest].join(' ').replace(/\s*\t\s*/g, ' ').trim();
 
     // ----- jobs, schools and the like -----
-    const DROP = /\s*[·|]?\s*\((?:\d+ (?:years?|yrs?|months?|mos?|jahre?|monate?)[ ,]*)+\)|\b(expected( graduation)?|graduated|graduation)\b:?/gi, LIST = new RegExp(`(?:^|[\\t|,(\\s])(${D})(?:,\\s*(${D}|(?:19|20)\\d{2}))?\\)?\\s*$`, 'i');
+    const DROP = /\s*[·|]?\s*\((?:\d+ (?:years?|yrs?|months?|mos?|jahre?|monate?)[ ,]*)+\)|\b(expected( graduation)?|graduated|graduation)\b:?(?!\))/gi, LIST = new RegExp(`(?:^|[\\t|,(\\s])(${D})(?:,\\s*(${D}|(?:19|20)\\d{2}))?\\)?\\s*$`, 'i');
     function entries(kind, list, title) {
       const long = Math.max(...list.map(l => l.length)), L = [];
       const dated = x => x !== undefined && !BULLET.test(x) && x.length < 130 && (x = x.replace(DROP, ' ').trim(), RANGE.test(x) || LIST.test(x)), lead = Math.min(2, Math.max(0, list.findIndex(dated)));
       for (const [n, raw] of list.entries()) {                                     // join lines the page had wrapped
         const starts = lead && raw.length < 70 && /^\p{Lu}/u.test(raw) && (dated(list[n + 1]) || lead > 1 && dated(list[n + 2]));   // an employer above the next date
         const bul = BULLET.test(raw), t = raw.replace(BULLET, '').trim(), prev = L.at(-1);
-        const clean = t.replace(DROP, ' ').trim(), m = !bul && t.length < 130 && (clean.match(RANGE) || clean.match(LIST));
+        const clean = t.replace(DROP, ' ').trim(), under = prev?.m && RANGE.test(prev.m[0]) && / \| /.test(t) && !RANGE.test(t), m = !bul && !under && t.length < 130 && (clean.match(RANGE) || clean.match(LIST));
         if (!bul && !m && !starts && prev && !prev.m && (/^[\p{Ll}(]/u.test(t) || prev.bul && long > 54 && prev.len > long * .72 && !/[.!?]$/.test(prev.t))) { prev.t += (/[^\s]-$/.test(prev.t) ? '' : ' ') + t; prev.len = raw.length; continue; }
         L.push({ t, bul, len: raw.length, m, head: m ? trim(clean.replace(m[0], '\t').replace(/(^|[\s,])[^\p{L}\d]?[a-z](?=$|[\s,])/gu, '$1')) : '' });
       }
@@ -155,9 +244,13 @@ const Importer = (() => {
         starts.forEach((s, n) => {
           const x = L[s.at], heads = [...L.slice(s.from, s.at).map(y => trim(y.t)), x.head].filter(Boolean), body = L.slice(s.at + 1, starts[n + 1]?.from ?? L.length);
           const it = R.item({ from: (x.m[1] || '').trim(), to: (x.m[2] || (x.m.length > 2 && RANGE.test(x.m[0]) ? '' : x.m[1]) || '').trim() }); if (!RANGE.test(x.m[0]) && !x.m[2]) { it.to = it.from; it.from = ''; }
-          while (heads.length < 2 && body[0] && !body[0].bul && body[0].t.length < 80 && !/[.!?]$/.test(body[0].t)) heads.push(trim(body.shift().t));
+          while (heads.length < 2 && body[0] && !body[0].bul && body[0].t.length < (/ \| /.test(body[0].t) ? 140 : 80) && !/[.!?]$/.test(body[0].t)) heads.push(trim(body.shift().t));
           let [a = '', ...b] = heads;
           if (!b.length) { const c = a.split(/\s+\|\s+|, (?=\p{Lu})| at (?=\p{Lu})| bei (?=\p{Lu})/u); if (c.length > 1) { a = c.shift(); b = [c.join(', ')]; } }
+          if (b.length === 1 && / \| /.test(b[0])) {                                 // "Company | what it does | City, Country | part-time"
+            const c = b[0].split(/\s+\|\s+/), k = c.findIndex((y, i) => i && spot.test(y) && /,/.test(y)), z = k > 0 ? k : c.length === 2 && spot.test(c[1]) ? 1 : c.length;
+            it.role = a; it.org = c.slice(0, z).join(' | '); it.place = c.slice(z).join(' | '); it.text = body.map(y => y.t.replace(/\t/g, ' ')).join('\n'); items.push(it); return;
+          }
           let org = b.join(', '); const good = kind === 'edu' ? DEGREE : TITLE, bad = PLACE;
           if (org && (good.test(org) && !good.test(a) || bad.test(a) && !bad.test(org) && !good.test(a))) [a, org] = [org, a];
           it.role = a; it.org = org;
@@ -169,9 +262,13 @@ const Importer = (() => {
       }
       if (items.length) d.sections.push(R.section(kind, { items, title: title || '' }));
     }
-    for (const k of ['work', 'edu', 'projects', 'volunteer', 'certs']) if (sec[k]?.length) entries(k, sec[k]);
+    const lead = t => { const l = t.split('\n'), q = /^(\p{Lu}[^:.|\n]{2,42}):\s+(?=\S)/u; return l.filter(x => q.test(x) && !/^key modules|^main subjects/i.test(x)).length > 1 ? l.map(x => x.replace(q, '**$1:** ')).join('\n') : t; };
+    for (const k of ['work', 'edu', 'projects', 'volunteer', 'certs']) if (sec[k]?.length) entries(k, sec[k], names[k]);
     for (const x of extra) if (x.l.length) entries('custom', x.l, x.title);
-    if (sec.skills) d.sections.push(R.section('skills', { text: sec.skills.map(x => x.replace(BULLET, '').replace(/^[\p{L} &\/-]{2,24}:\s*/u, '')).join(',').replace(/[•·▪●\t|;\n]/g, ',').split(',').map(x => x.trim()).filter(Boolean).join(', ') }));
+    for (const s of d.sections) for (const i of s.items) i.text = lead(i.text);
+    const G = (sec.skills || []).map(x => x.replace(BULLET, '')), gl = /^[^,:|]{2,45}:\s+\S/;
+    if (G.filter(x => gl.test(x)).length > 1) d.sections.push(R.section('skills', { text: G.reduce((l, x) => { if (gl.test(x) || !l.length) l.push(x); else l[l.length - 1] += ' ' + x; return l; }, []).join('\n').replace(/\t/g, ' ') }));
+    else if (sec.skills) d.sections.push(R.section('skills', { text: sec.skills.map(x => x.replace(BULLET, '').replace(/^[\p{L} &\/-]{2,24}:\s*/u, '')).join(',').replace(/[•·▪●\t|;\n]/g, ',').split(',').map(x => x.trim()).filter(Boolean).join(', ') }));
     if (sec.langs) {
       const LV = /^(native|fluent|basic|beginner|intermediate|advanced|professional|conversational|mother tongue|muttersprache|fließend|gut|sehr gut|grundkenntnisse|verhandlungssicher|[abc][12])\b.*$/i, out = [];
       for (const x of sec.langs.filter(l => /\p{L}{2}|\b[ABC][12]\b/u.test(l)).flatMap(l => l.replace(BULLET, '').split(/[,;•|\t]/)).map(x => x.trim()).filter(Boolean)) {
@@ -182,16 +279,31 @@ const Importer = (() => {
     }
     for (const k of ['interests', 'refs']) if (sec[k]) d.sections.push(R.section(k, { text: sec[k].join('\n') }));
     for (const k of ['work', 'edu', 'skills']) if (!d.sections.some(s => s.kind === k)) d.sections.push(R.section(k));
+    // Same order as in the uploaded file, for the sections it named itself
+    const at = s => { const i = seq.indexOf(s.kind); return i < 0 ? 99 : i; }, inOrder = d.sections.filter(s => seq.includes(s.kind)).sort((a, b) => at(a) - at(b)); d.sections = d.sections.map(s => seq.includes(s.kind) ? inOrder.shift() : s);
     return { ...R.clean(d), id: d.id };
   }
 
-  async function read(file) {
-    if (file.size > 12e6) throw Error('big');
-    const head = new Uint8Array(await file.slice(0, 4).arrayBuffer()), sig = String.fromCharCode(...head);
-    const l = sig === '%PDF' ? await pdf(file) : sig.startsWith('PK') ? await docx(file) : /\.txt$/i.test(file.name) ? (await file.text()).split('\n') : null;
+  // One file, or several pictures of one resume
+  async function read(files, progress) {
+    files = files instanceof Blob ? [files] : [...files]; const file = files[0]; photo = ''; tell = progress || (() => {});
+    if (files.some(f => f.size > 25e6)) throw Error('big');
+    const sig = String.fromCharCode(...new Uint8Array(await file.slice(0, 4).arrayBuffer())), pic = /^image\//.test(file.type) || /\.(jpe?g|png|webp|heic|bmp)$/i.test(file.name);
+    let l = sig === '%PDF' ? await pdf(file) : sig.startsWith('PK') ? await docx(file) : pic ? await pictures(files) : /\.txt$/i.test(file.name) ? (await file.text()).split('\n') : null;
+    const seen = !!reader; if (reader) { reader.terminate(); reader = null; }
     if (!l) throw Error('type');
     if (l.join('').replace(/\s/g, '').length < 40) throw Error('empty');
-    return sort(l);
+    const out = Object.assign(finish(l), seen ? { scanned: true } : {});
+    if (seen) { // a name the reader could not make out is better left empty than wrong
+      const q = out.doc?.p || out.p; if (q?.name) { const box = q.email.split('@')[0].toLowerCase(), w = q.name.split(' '); for (let i = 0; i < w.length - 1; i++) { const j = (w[i] + w[i + 1]).toLowerCase(); if (j.length > 4 && box.includes(j) && !box.includes(w[i].toLowerCase() + '.')) { w.splice(i, 2, w[i] + w[i + 1]); break; } } q.name = w.join(' '); if (!w.some(x => /^\p{L}[\p{L}'’-]{2,}$/u.test(x)) || /[^\p{L}\p{M}\s.,'’-]/u.test(q.name)) q.name = ''; }
+    }
+    return out;
   }
-  return { read, sort };
+  function finish(l) {
+    const d = sort(l); for (const u of found) { const x = u.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); if (![d.p.link1, d.p.link2].some(y => y && (y.includes(x) || x.includes(y.replace(/^https?:\/\/(www\.)?/i, ''))))) { if (!d.p.link1) d.p.link1 = x; else if (!d.p.link2) d.p.link2 = x; } } found = [];
+    if (photo) d.p.photo = photo; photo = ''; return d;
+  }
+  const paste = t => { found = []; photo = ''; return finish(t.replace(/\r/g, '').split('\n')); };
+  const lines = f => pictures([f]);                         // for tests: the raw lines of a picture
+  return { read, paste, sort, lines };
 })();

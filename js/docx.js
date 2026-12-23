@@ -46,7 +46,7 @@ const Docx = (() => {
           const l = R.lines(i.text);
           l.forEach(t => l.length > 1 ? o.push(par(runs(t), '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr><w:spacing w:after="20"/>')) : P(t));
         }
-        else if (f === 'tags') { const t = R.tags(s.text); if (t.length) P(t.join(', ')); }
+        else if (f === 'tags') { if (R.grouped(s.text)) R.lines(s.text).forEach(x => P(x)); else { const t = R.tags(s.text); if (t.length) P(t.join(', ')); } }
         else if (f === 'levels') s.items.filter(i => i.name.trim()).forEach(i => P(i.name + (i.level ? ': ' + i.level : '')));
         else R.lines(s.text).forEach(P);
         if (o.length === before + 1) o.pop();

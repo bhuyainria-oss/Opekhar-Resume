@@ -19,6 +19,7 @@
 .sheet ul{list-style:none}
 /* No "position" on text: positioned text is written later in the PDF, which scrambles what screening software reads. */
 .sheet li{padding-left:1.05em;background:radial-gradient(closest-side,var(--c) 92%,#0000) .15em .56em/.34em .34em no-repeat}
+.sheet .kl{font-weight:700}
 .sheet .tg{display:flex;flex-wrap:wrap;gap:.35em .5em}
 .sheet .tg li{padding:0;background:none}
 .sheet .lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.2em 2em}
@@ -31,6 +32,11 @@
 
 /* Clear: quiet single column */
 .t-clear header{border:0}.t-clear h2{border-bottom:.35mm solid #cfcad6;padding-bottom:.25em}.t-clear .ro{color:var(--c);font-weight:600}
+/* Rhine: formal single column with bold lead-ins, small caps-free headings on a fine line */
+.t-rhine{font-size:calc(11.5pt*var(--fs,1));line-height:calc(var(--lh,1.42)*.86);color:#111}.t-rhine header{padding:calc(24mm*var(--m,1)) calc(19mm*var(--m,1)) 0}.t-rhine h1{font-size:1.565em;line-height:1.22;word-spacing:0}.t-rhine .ro{font-size:1.043em;margin-top:0}.t-rhine .ct{display:block;margin-top:1mm;font-size:.957em}.t-rhine .ct span{display:block}
+.sheet.t-rhine .col{padding:calc(24mm*var(--m,1)) calc(19mm*var(--m,1)) calc(22mm*var(--m,1))}.sheet.t-rhine header+.cols .col{padding-top:2.8mm}.t-rhine h2{font-size:1.087em;line-height:1.22;text-transform:uppercase;padding-bottom:.5mm;border-bottom:.27mm solid var(--c);margin-bottom:2.4mm}.t-rhine .b{margin-top:calc(2.5mm*var(--g,1))}.t-rhine .b.s{margin-top:calc(4.2mm*var(--g,1))}.t-rhine .b.c{margin-top:calc(.6mm*var(--g,1))}
+.t-rhine .r,.t-rhine .d{font-size:1.043em}.t-rhine .d,.t-rhine .o{color:inherit}.t-rhine .main li{padding-left:5mm;background-position:.08em .42em;background-size:.4em .4em}.t-rhine .eh+*{margin-top:.6mm}.t-rhine .tg li.x,.t-rhine .main .tg li{padding:0}.t-rhine .kl{font-weight:400}.t-rhine .ph{border-radius:0;width:25mm;height:31mm}
+.t-rhine.v-letter header{margin:0 calc(19mm*var(--m,1));padding:calc(18mm*var(--m,1)) 0 1.6mm;border-bottom:.25mm solid var(--c)}.t-rhine [data-f="letter.date"]{text-align:right}.sheet.t-rhine.v-letter header+.cols .col{padding-top:6mm}
 /* Awning: colour field across the top with a scalloped edge */
 .t-awning header{background:var(--c);color:#fff;padding:12mm var(--pad) 7mm}
 .sheet.t-awning header+.cols{margin-top:-.5mm;background:radial-gradient(5.25mm at 50% 0,var(--c) 97%,#0000) 0 -.1mm/10.5mm 5.25mm repeat-x}

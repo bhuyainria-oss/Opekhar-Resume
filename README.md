@@ -5,7 +5,7 @@ A free resume and cover letter builder. It works without an account. Signing in 
 ## What it does
 
 - Guided form with a live preview split into real pages
-- 34 original templates, any colour, four fonts, margins, spacing, heading and date styles, A4 or US Letter
+- 35 original templates, any colour, five fonts, margins, spacing, heading and date styles, A4 or US Letter
 - Drag to reorder sections, custom sections, undo and redo
 - Upload an old resume (PDF, .docx, .txt), read in the browser
 - Phrases, skills and 526 finished example resumes: 176 jobs, 175 of them at three career levels
@@ -54,7 +54,9 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `view.html`, `js/view.js` | Page behind a share link |
 | `supabase/migrations/` | Database tables and access rules |
 | `supabase/functions/join/` | Server function that creates an invited account or sets a new password |
-| `vendor/` | Supabase browser library (MIT) and pdf.js (Apache 2.0) |
+| `js/meaning.js` | Dictionary of everyday work: what a sentence means and how it is said professionally, without AI |
+| `js/interview.js` | Interview questions from the ad and the resume, feedback by rules, short messages |
+| `vendor/` | Supabase browser library (MIT), pdf.js (Apache 2.0) and, in `vendor/ocr/`, Tesseract (Apache 2.0) with its classic, non-neural reader for scans and photos. Loaded only when a picture is uploaded |
 | `fonts/` | Self-hosted fonts under the SIL Open Font License |
 
 To add a template, note that `js/pdf.js` draws backgrounds, borders and bullets by itself, but CSS shapes such as `::before`, gradients and clip paths need a line there too. Then add an entry to `TEMPLATES` in `js/resume.js` and its rules, starting with `.t-yourid`, in `css/resume.css`.
@@ -84,4 +86,4 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=11`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=12`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.

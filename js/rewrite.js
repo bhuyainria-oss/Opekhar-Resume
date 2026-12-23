@@ -71,7 +71,7 @@ const Rewrite = (() => {
 
   // ---------- 3. sentence shapes ----------
   const LEADIN = /^(?:(?:in|at) (?:this|that|my|the)(?: (?:last|previous|current|new|old))? (?:role|job|position|company|place|work|firm)|as (?:a )?part of (?:my|the) (?:job|role|duties|work|team)|during (?:my|this|that) (?:time|job|work|stay)(?: (?:there|here|at [^,]{2,40}))?|there|here|also|additionally|in addition|furthermore|moreover|besides(?: that| this)?|mainly|mostly|usually|normally|basically|generally|then|later|after that)\s*,?\s+(?=(?:i|we|my|our|responsible|was|in charge|had|worked)\b)/i;
-  const EVERY = /^((?:every|each) (?:day|week|month|year|morning|evening|night|shift|weekend)|daily|weekly|monthly|on weekends|at weekends|at the weekend|twice a week|once a week)\s*,?\s+(?:(?:i|we)\s+)?(?=[a-z])/i;
+  const EVERY = /^((?:every|each) (?:day|week|month|year|morning|evening|night|shift|weekend)|daily|weekly|monthly|on weekends|at weekends|at the weekend|twice a week|once a week|sometimes|occasionally)\s*,?\s+(?:(?:i|we)\s+)?(?=[a-z])/i;
   const WHO = /^(?:i|we)\s+(?:(?:have|had|has|did|was|were|am|are)\s+(?=(?:also |always |often |usually )?\w+(?:ed|ing|t|n|k|e|d|g|m)\b(?<!contact|good|a|the|some|one|more|regular)(?! to\b)))?(?:(?:had|have|has|was|were|used|got|needed|am|are|is|be)\s+(?:able |asked |allowed |supposed |required |expected )?to\s+|managed to\s+|would\s+|could\s+|can\s+|will\s+|do\s+(?=\w))?(?:(?:also|always|personally|successfully|mainly|mostly|usually|often|just|then|really)\s+)?/i;
   const HELP = /^(?:(?:was|were|am|is|been|being|also)\s+)*(?:(?:actively |closely |heavily |directly )?(?:involved|engaged) (?:in|with)|participat(?:ed|ing|es?|e) (?:actively )?in|t(?:ook|ake|aking|akes) (?:an? (?:active )?)?part in|assist(?:ed|ing|s)? (?:with|in|on)|help(?:ed|ing|s)? (?:out )?(?:with|in|on)|support(?:ed|ing|s)? (?:with|in)|contribut(?:ed|ing|es?|e) to|work(?:ed|ing|s)? on(?= the \w+(?:ion|ment|sis|ance) of))\s+/i;
   const LIGHT = `(?:carr(?:y|ied|ying|ies) out|conduct(?:ed|ing|s)?|perform(?:ed|ing|s)?|d(?:o|id|oing|oes)|undert(?:ake|ook|aking|akes)|execut(?:e|ed|ing|es)|complet(?:e|ed|ing|es)|m(?:ake|ade|aking|akes)|handl(?:e|ed|ing|es)|manag(?:e|ed|ing|es)|oversaw|oversee|g(?:ive|ave|iving|ives)|provid(?:e|ed|ing|es)|dealt with|deal with|look(?:ed)? after|t(?:ook|ake) care of|t(?:ook|ake) over|ensur(?:e|ed|ing|es)|h(?:ad|ave|as))`;
@@ -97,9 +97,9 @@ const Rewrite = (() => {
   // Returns the point as "verb first" text, or null when the sentence has none of the known shapes
   function shape(src, now) {
     let inf0 = false;
-    let t = src, why = ''; const set = (x, w) => { if (x && x !== t) { t = x; why ||= w; } };
+    src = src.replace(/[.\s]+$/, ''); let t = src, why = ''; const set = (x, w) => { if (x && x !== t) { t = x; why ||= w; } };
     t = t.replace(LEADIN, '').replace(/^to (?=([a-z]+) )/i, (m, w) => V.get(w.toLowerCase()) === w.toLowerCase() ? (inf0 = true, '') : m); let tail = '';
-    const e = t.match(EVERY); if (e && !/^(daily|weekly|monthly)$/i.test(e[1]) || e && /^(daily|weekly|monthly)\s*,?\s+(i|we)\s/i.test(t)) { tail = ' ' + e[1].toLowerCase(); t = t.slice(e[0].length); }
+    const e = t.match(EVERY); if (e && !/^(daily|weekly|monthly)$/i.test(e[1]) || e && /^(daily|weekly|monthly)\s*,?\s+(i|we)\s/i.test(t)) { tail = ' ' + (/some|occas/i.test(e[1]) ? 'when needed' : e[1].toLowerCase()); t = (/\b(?:i|we)\s+$/i.test(e[0]) ? 'I ' : '') + t.slice(e[0].length); if (/when needed/.test(tail) && /\b(?:when|if|while)\b/i.test(t)) tail = ''; }
     const weak = t.match(Improve.WEAK); let duty = false, inf = inf0; if (inf) why = 'Starts with what you did';
     if (weak) { t = t.slice(weak[0].length); duty = true; inf = / to\s*:?\s*$/i.test(weak[0]); why = 'Starts with what you did'; }
     else { const n = t.replace(WHO, ''); if (n !== t && n.length > 4) { const m = t.slice(0, t.length - n.length); inf = /\bto\s+$|would |could |can |will /i.test(m); t = n; why = 'Starts with what you did'; } }
@@ -114,6 +114,7 @@ const Rewrite = (() => {
     // "my tasks included cleaned rooms": the verb is there, only the form is off
     if (duty && !inf && /^[a-z]+(?:ed\b|\b)/i.test(t)) { const w = t.match(/^[a-z]+/i)[0].toLowerCase(), v = V.get(w); if (v && w === past(v) && !NOM.has(w) && (w !== v || /^\w+ (?:the|a|an|our|\d|[a-z]+ (?:from|by))\b/i.test(t)) && !/^\w+ (?:of|for) /i.test(t)) return { t: Improve.tense(t, now) + tail, why }; }
     // helped with ...
+    if (/^(?:made|make|gave|give|held|hold|did|do) (?:a |an |the )?(?:\w+ )?presentations? (?:for|to)\b/i.test(t)) return why || tail ? { t: t + tail, why, part: true } : null; // presenting to somebody is not presenting somebody
     const h = t.match(HELP);
     if (h) {
       const rest = t.slice(h[0].length), p = parts(rest), one = x => gerund(x) || phrase(x) || ((w, v) => v && w !== v && w === past(v) ? v + x.trim().slice(w.length) : null)(...(w => [w, V.get(w)])((x.trim().match(/^[a-z]+/i) || [''])[0].toLowerCase()));
@@ -179,6 +180,7 @@ const Rewrite = (() => {
 
   // ---------- 6. how strong is it ----------
   function strength(t) {
+    t = Meaning.split(t).text;
     const n = t.split(/\s+/).length, miss = [];
     if (!Improve.startsWithVerb(t)) miss.push('start with a verb'); if (!/\d|\bhalv|\bdoubl|\btripl/i.test(t)) miss.push('add a number');
     if (!/\b(by|cutting|raising|saving|reducing|improving|halving|doubling|increasing|shortening|lowering|so that|which|without|from .+ to|with \d+%|on time)\b/i.test(t) && !new RegExp(`^(${goodPast})\\b`, 'i').test(t) && !/^(won|built|launched|introduced|designed|created|set up|started|opened|completed|delivered|saved|published|wrote|moved|found|settled|filled)\b/i.test(t)) miss.push('say what it led to');

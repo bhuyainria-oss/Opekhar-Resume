@@ -2,7 +2,7 @@
 // The browser does the layout; this file only copies every letter's position. No library, no print window.
 const Pdf = (() => {
   const base = document.currentScript.src, PT = 72 / 96, enc = new TextEncoder();
-  const FILES = { 'Source Sans': 'source-sans-3', 'Source Serif': 'source-serif-4', Figtree: 'figtree', Gabarito: 'gabarito' };
+  const FILES = { 'Source Sans': 'source-sans-3', 'Source Serif': 'source-serif-4', Figtree: 'figtree', Gabarito: 'gabarito', Carlito: 'carlito' };
   const n = x => { const s = x.toFixed(3); return s.includes('.') ? s.replace(/\.?0+$/, '') : s; }, hex = (x, l = 4) => x.toString(16).toUpperCase().padStart(l, '0');
   const cache = new Map();
 
@@ -19,7 +19,7 @@ const Pdf = (() => {
     return { buf, em, box: box.map(v => v * 1000 / em), asc: asc * 1000 / em, desc: desc * 1000 / em, width, map, count, used: new Map() };
   }
   function load(family, weight, set) {
-    const key = `${FILES[family]}-${set}-${weight}`;
+    if (family === 'Carlito') weight = weight < 600 ? 400 : 700; const key = `${FILES[family]}-${set}-${weight}`;
     if (!cache.has(key)) cache.set(key, fetch(new URL(`../fonts/pdf/${key}.ttf`, base)).then(r => { if (!r.ok) throw Error('font'); return r.arrayBuffer(); }).then(parse).catch(e => { cache.delete(key); throw e; }));
     return cache.get(key);
   }
@@ -55,7 +55,7 @@ const Pdf = (() => {
       const cs = getComputedStyle(e); if (cs.display === 'none') continue; const b = at(e); if (!b.w || !b.h) continue;
       box(color(cs.backgroundColor), b.x, b.y, b.w, b.h, radii(cs, b.w, b.h));
       for (const [s, x, y, w, h] of [['Top', b.x, b.y, b.w, 0], ['Bottom', b.x, b.y + b.h, b.w, 0], ['Left', b.x, b.y, 0, b.h], ['Right', b.x + b.w, b.y, 0, b.h]]) { const t = parseFloat(cs[`border${s}Width`]); if (t && cs[`border${s}Style`] !== 'none') box(color(cs[`border${s}Color`]), s === 'Right' ? x - t : x, s === 'Bottom' ? y - t : y, w || t, h || t, [0, 0, 0, 0]); }
-      if (e.tagName === 'LI' && cs.backgroundImage.includes('radial')) { const f = parseFloat(cs.fontSize), r = .157 * f; box(color((cs.backgroundImage.match(/(rgba?|color)\([^)]*\)/) || [])[0]) || main, b.x + .32 * f - r, b.y + .73 * f - r, 2 * r, 2 * r, [r, r, r, r]); }
+      if (e.tagName === 'LI' && cs.backgroundImage.includes('radial')) { const f = parseFloat(cs.fontSize), s = parseFloat(cs.backgroundSize) || .34 * f, r = .46 * s; box(color((cs.backgroundImage.match(/(rgba?|color)\([^)]*\)/) || [])[0]) || main, b.x + (parseFloat(cs.backgroundPositionX) || .15 * f) + s / 2 - r, b.y + (parseFloat(cs.backgroundPositionY) || .56 * f) + s / 2 - r, 2 * r, 2 * r, [r, r, r, r]); }
       if (T.includes('t-timeline') && e.matches('.main .eh')) dots.push(() => { const f = parseFloat(cs.fontSize), o = 3 * MM * .475; box(main, b.x + 1.5 * MM - o, b.y + .2 * f + 1.5 * MM - o, 2 * o, 2 * o, [o, o, o, o]); });
       if (e.classList.contains('cols') && T.includes('t-awning') && head) for (let x = 0, r = 5.25 * MM, y = b.y - .1 * MM; x < b.w; x += 2 * r) { const o = r * .985; bg.push(`q 0 0 ${n(W * PT)} ${n((H - y) * PT)} re W n\n${rgb(main)}\n${shape(x + r - o, y - o, 2 * o, 2 * o, [o, o, o, o], H)} f Q`); }
       if (e.classList.contains('side') && T.includes('t-fold')) box(main, b.x, b.y + 16 * MM, .3 * MM, b.h - 32 * MM, [0, 0, 0, 0]);
