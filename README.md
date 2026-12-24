@@ -4,12 +4,13 @@ A free resume and cover letter builder. It works without an account. Signing in 
 
 ## What it does
 
-- Guided form with a live preview split into real pages
-- 35 original templates, any colour, five fonts, margins, spacing, heading and date styles, A4 or US Letter
+- Guided start: choose a template, then one part at a time, with a live preview split into real pages that shows pale example text until something is typed
+- 118 original templates with filters, any colour, 30 fonts, separate sizes for text, name and headings, columns, icons, dates, photo shape, page numbers, A4 or US Letter
 - Drag to reorder sections, custom sections, undo and redo
 - Upload an old resume (PDF, .docx, .txt), read in the browser
 - Phrases, skills and 526 finished example resumes: 176 jobs, 175 of them at three career levels
-- Progress score and one-tap fit to one page
+- Score in three areas with the fix that brings most first, the exact line it is about, and one-tap repairs for spelling, tense and dates
+- One-tap fit to one page
 - Tap the preview to edit that spot
 - Matching cover letter, with a first draft from the resume
 - Tailored version per job, linked to the tracker
@@ -17,7 +18,7 @@ A free resume and cover letter builder. It works without an account. Signing in 
 - Works offline and installs to the home screen
 - Several resumes, with copy, backup and restore
 - Resume check, job ad word match and an application tracker
-- One-tap PDF with real text, links and headings for screen readers, plus Word and plain text
+- One-tap PDF with real text, links and headings for screen readers, plus plain text and a Word file that keeps the template's look
 - Section headings in English or German
 - Optional accounts, by invitation only: sync between devices, earlier versions, share links that can be turned off, password links, account deletion
 - Feedback form, read by the owner in the builder
@@ -42,7 +43,10 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `js/letter.js` | Cover letter draft from the resume, without AI |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and home screen install |
 | `js/pdf.js`, `fonts/pdf/` | PDF export: copies the browser's layout, embeds the fonts, no library |
-| `js/docx.js` | Word export |
+| `js/docx.js` | Word export: header bands, side columns, headings and photo as in the template |
+| `js/score.js`, `data/words.txt` | Score, fixes and spelling. The word list is built from SCOWL (free licence, see `data/LICENSE-words.txt`) |
+| `me/index.html`, `js/me.js`, `css/me.css` | Personal website made from a resume. Switched off until the database part is in place |
+| `supabase/functions/job-ad/` | Server function that reads the job ad behind a link |
 | `js/import.js` | Reads uploaded resumes |
 | `js/roles.js`, `js/roles-more.js` | 176 jobs: phrases, skills and up to three finished examples each. All invented |
 | `js/rewrite.js` | Sentence rules: spelling, nouns to verbs, passive to active, cause and result, splitting, similar points. No AI |
@@ -61,13 +65,17 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `vendor/` | Supabase browser library (MIT), pdf.js (Apache 2.0) and, in `vendor/ocr/`, Tesseract (Apache 2.0) with its classic, non-neural reader for scans and photos. Loaded only when a picture is uploaded |
 | `fonts/` | Self-hosted fonts under the SIL Open Font License |
 
-To add a template, note that `js/pdf.js` draws backgrounds, borders and bullets by itself, but CSS shapes such as `::before`, gradients and clip paths need a line there too. Then add an entry to `TEMPLATES` in `js/resume.js` and its rules, starting with `.t-yourid`, in `css/resume.css`.
+To add a template, note that `js/pdf.js` draws backgrounds, borders and bullets by itself, but CSS shapes such as `::before`, gradients and clip paths need a line there too. Then add an entry to `TEMPLATES` in `js/resume.js` and its rules, starting with `.t-yourid`, in `css/resume.css`. Most templates need no rules of their own: see `N(...)` in `js/resume.js`, which puts them together from parts.
 
 ## Before you invite people
 
 1. Fill in `OWNER` in `js/config.js`. It appears on the Impressum and privacy pages. This file is public.
 2. Have both legal pages checked. They describe how this code works, but they are not legal advice.
 3. The free Supabase plan makes no automatic backups and can pause quiet projects. The Pro plan does daily backups and doesn't pause.
+
+## Job links, view counter and personal website
+
+These three need the tables in `supabase/migrations/20261224070000_visits_sites_job_links.sql`. Apply that file, then set `CLOUD.more` to `true` in `js/config.js`. Until then their buttons stay hidden.
 
 ## Accounts (Supabase)
 
@@ -88,4 +96,4 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=14`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=15`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.

@@ -203,5 +203,5 @@ const Rewrite = (() => {
     const score = pool.map(([p, k, s]) => { let hit = 0, n = 0; for (const x of s) if (b.has(x)) { hit += 1 / Math.sqrt(rare.get(x)); n++; } const all = [...s].reduce((q, x) => q + 1 / Math.sqrt(rare.get(x)), 0); return [p, n >= Math.min(2, b.size) ? k * hit / Math.sqrt(all) * n : 0]; }).filter(x => x[1] > .75 && !seen.has(x[0].toLowerCase())).sort((a, b) => b[1] - a[1]);
     const out = [], done = new Set(); for (const [p, k] of score) { const x = now ? p : Improve.tense(p, false), id = [...bag(x)].sort().join(); if (!done.has(id) && out.length < max) { done.add(id); out.push(x); } } return out;
   }
-  return { owned, correct, shape, direct, flips, split, shorter, strength, ideas, bag, key, change, list };
+  return { TYPO, owned, correct, shape, direct, flips, split, shorter, strength, ideas, bag, key, change, list };
 })();

@@ -137,14 +137,53 @@ if (window.supabase && window.Editor) {
       if (!await sync()) return E.say('Could not share', lastError);
       busy(async () => {
         const have = must(await db.from('shares').select('token').eq('resume_id', id).maybeSingle());
-        have ? linkBox(have.token) : E.show(`<h2>Share this resume?</h2><p>Anyone with the link can see it, including your contact details and photo. Later edits show up there too. Your cover letter is not included.</p><div class="st"><button class="btn" data-c="shareyes">Create link</button><button class="btn alt" data-d="close">Cancel</button></div>`);
+        have ? await linkBox(have.token) : E.show(`<h2>Share this resume?</h2><p>Anyone with the link can see it, including your contact details and photo. Later edits show up there too. Your cover letter is not included.</p><div class="st"><button class="btn" data-c="shareyes">Create link</button><button class="btn alt" data-d="close">Cancel</button></div>`);
       });
     },
-    shareyes: () => busy(async () => linkBox(must(await db.from('shares').insert({ resume_id: E.current().id }).select('token').single()).token)),
+    shareyes: () => busy(async () => await linkBox(must(await db.from('shares').insert({ resume_id: E.current().id }).select('token').single()).token)),
+    site: () => site().catch(e => E.say('That did not work', why(e))),
     copy: async () => { const i = $('s-link'); try { await navigator.clipboard.writeText(i.value); $('s-ok').textContent = 'Copied'; } catch { i.select(); $('s-ok').textContent = 'Press and hold the link to copy it'; } },
     unshare: () => busy(async () => { must(await db.from('shares').delete().eq('resume_id', E.current().id)); E.say('Link turned off', 'It no longer opens your resume.'); })
   };
-  const linkBox = t => E.show(`<h2>Your link</h2><label>Anyone with it can see this resume<input id="s-link" readonly value="${esc(new URL('view.html#' + t, home).href)}"></label><p id="s-ok" class="ok-text" role="status" style="margin:8px 0"></p><div class="st"><button class="btn" data-c="copy">Copy link</button><button class="btn alt" data-c="unshare">Turn off link</button><button class="btn alt" data-d="close">Done</button></div>`);
+  // ---------- how often it was opened ----------
+  const mine = k => { try { const l = JSON.parse(localStorage.getItem('opekhar.mine')) || []; if (!l.includes(k)) localStorage.setItem('opekhar.mine', JSON.stringify([...l, k].slice(-50))); } catch { /* only used to leave out own visits */ } };
+  async function visits(place) {
+    if (!CLOUD.more) return ''; const { data } = await db.from('visits').select('day,views,saves').eq('resume_id', E.current().id).eq('place', place).order('day', { ascending: false }).limit(400); if (!data) return '';
+    const sum = k => data.reduce((n, r) => n + r[k], 0), days = [...Array(14)].map((_, i) => new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10)), on = d => data.find(r => r.day === d)?.views || 0, top = Math.max(1, ...days.map(on)), last = data.find(r => r.views)?.day, v = sum('views'), s = sum('saves');
+    return `<div class="visits"><p><b>${v ? `Opened ${v} time${v > 1 ? 's' : ''}` : 'Not opened yet'}</b>${last ? `, last on ${day(last + 'T12:00')}` : ''}${s ? `. PDF saved ${s} time${s > 1 ? 's' : ''}` : ''}.</p>${v ? `<div class="days" role="img" aria-label="Last 14 days: ${days.map(on).join(', ')}">${days.map(d => `<i style="height:${Math.max(3, on(d) / top * 100)}%" title="${day(d + 'T12:00')}: ${on(d)}"></i>`).join('')}</div><p class="hint" style="margin:4px 0 0">The last 14 days. Your own visits from this browser don't count.</p>` : '<p class="hint" style="margin:4px 0 0">You see here how often somebody opens it. Who it was is not recorded.</p>'}</div>`;
+  }
+  const linkBox = async t => { mine(t); const v = await visits('link'); E.show(`<h2>Your link</h2><label>Anyone with it can see this resume<input id="s-link" readonly value="${esc(new URL('view.html#' + t, home).href)}"></label><p id="s-ok" class="ok-text" role="status" style="margin:8px 0"></p>${v}<div class="st"><button class="btn" data-c="copy">Copy link</button><button class="btn alt" data-c="unshare">Turn off link</button><button class="btn alt" data-d="close">Done</button></div>`); };
+
+  // ---------- personal website ----------
+  const STYLES = [['paper', 'Paper'], ['night', 'Night'], ['bold', 'Bold'], ['cards', 'Cards']], plain = t => t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  const siteURL = s => new URL('me/#' + s, home).href;
+  async function site() {
+    if (E.untouched(E.current())) return E.say('This is the example', 'Start your own resume first, then make a website from it.');
+    E.commit(); const d = E.current(); let have = null; if (user) { await sync(); have = (await db.from('sites').select('slug,look').eq('resume_id', d.id).maybeSingle()).data; if (have) mine(have.slug); }
+    const look = { style: 'paper', intro: '', photo: !!d.p.photo, email: true, phone: false, city: true, pdf: true, skip: ['refs'], ...(have?.look || {}) }, v = have ? await visits('site') : '', kinds = [...new Map(d.sections.filter(s => !s.hidden).map(s => [s.kind, R.heading(s, d.lang)]))];
+    const ck = (k, n) => `<label class="ck"><input type="checkbox" data-l="${k}" ${look[k] ? 'checked' : ''}>${n}</label>`;
+    E.show(`<div class="site"><form id="siteform" class="st"><h2>Your website</h2><p>${have ? `It is online at <a href="${esc(siteURL(have.slug))}" target="_blank" rel="noopener">${esc(siteURL(have.slug).replace(/^https?:\/\//, ''))}</a>. Changes to your resume show up there by themselves.` : 'A page about you, made from this resume. It goes online only when you publish it.'}</p>${v}
+      <label>Address<span class="addr"><span>me/#</span><input id="w-slug" value="${esc(have?.slug || plain(d.p.name) || '')}" minlength="3" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" required></span></label>
+      <div class="pick" role="group" aria-label="Style"><span>Style</span><div>${STYLES.map(([k, n]) => `<button type="button" data-style="${k}" aria-pressed="${k === look.style}">${n}</button>`).join('')}</div></div><p class="hint" style="margin:0">Colour and font come from your resume design.</p>
+      <label>One sentence about you <small class="near">optional</small><input id="w-intro" maxlength="200" value="${esc(look.intro)}" placeholder="I make deliveries arrive on time."></label>
+      <fieldset><legend>Show</legend>${d.p.photo ? ck('photo', 'My photo') : ''}${ck('email', 'My email')}${ck('phone', 'My phone number')}${ck('city', 'My city')}${ck('pdf', 'A button to save my resume as PDF')}${kinds.map(([k, n]) => `<label class="ck"><input type="checkbox" data-kind="${k}" ${look.skip.includes(k) ? '' : 'checked'}>${esc(n)}</label>`).join('')}</fieldset>
+      <p class="hint" style="margin:0">Everyone who knows the address can see the page. Search engines are asked not to list it.</p><p class="err" id="a-err" role="alert"></p>
+      <button class="btn">${have ? 'Save changes' : 'Publish'}</button>${have ? '<button type="button" class="btn alt" id="w-copy">Copy the address</button><button type="button" class="btn alt" id="w-off">Take it offline</button>' : ''}<button type="button" class="btn alt" data-d="close">Close</button></form><iframe title="Preview of your website" src="me/index.html#preview"></iframe></div>`, 'wide');
+    const F = $('siteform'), put = () => localStorage.setItem('opekhar.site', JSON.stringify({ data: d, look })), again = () => { put(); };
+    put(); F.querySelectorAll('[data-style]').forEach(b => { b.onclick = () => { look.style = b.dataset.style; F.querySelectorAll('[data-style]').forEach(x => x.setAttribute('aria-pressed', x === b)); again(); }; });
+    F.onchange = e => { const t = e.target; if (t.dataset.l) look[t.dataset.l] = t.checked; if (t.dataset.kind) look.skip = t.checked ? look.skip.filter(k => k !== t.dataset.kind) : [...look.skip, t.dataset.kind]; again(); };
+    $('w-intro').oninput = e => { look.intro = e.target.value; again(); }; $('w-slug').onblur = e => { e.target.value = plain(e.target.value); };
+    if (have) { $('w-copy').onclick = async e => { try { await navigator.clipboard.writeText(siteURL(have.slug)); e.target.textContent = 'Copied'; } catch { e.target.textContent = siteURL(have.slug); } }; $('w-off').onclick = () => busy(async () => { must(await db.from('sites').delete().eq('resume_id', d.id)); E.say('Your website is offline', 'You can publish it again at any time.'); }); }
+    F.addEventListener('submit', e => {
+      e.preventDefault(); e.stopPropagation(); const slug = plain($('w-slug').value); $('w-slug').value = slug; if (slug.length < 3) return fail('Choose an address with at least three letters.');
+      if (!user) return fail('Sign in first: close this window and tap the person icon at the top. Accounts are by invitation.');
+      busy(async () => {
+        if (!await sync()) return fail(lastError); const r = have ? await db.from('sites').update({ slug, look }).eq('resume_id', d.id) : await db.from('sites').insert({ resume_id: d.id, slug, look });
+        if (r.error) return fail(r.error.code === '23505' ? 'That address is taken. Try another one, such as with your city.' : r.error.code === '23514' ? 'That address can\'t be used. Use letters, numbers and single hyphens.' : why(r.error));
+        await site(); F.isConnected || $('siteform')?.scrollTo?.(0, 0);
+      });
+    });
+  }
   for (const id of ['dlg', 'form']) $(id).addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) ACT[b.dataset.c](b); });
 
   // Supabase asks that its own calls are not awaited inside this callback, hence the timeouts.

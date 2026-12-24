@@ -15,5 +15,5 @@
   const chips = () => { const c = (l, on) => l.map(([v, n]) => `<button type="button" data-g="${v}" aria-pressed="${v === on}">${n}</button>`).join(''); $('levels').innerHTML = c([['', 'Every level'], ...['Starting out', 'Experienced', 'Senior'].map(l => [l, l])], level); $('groups').innerHTML = c([['', 'All kinds of work'], ...[...new Set(E.map(e => e.r.group))].filter(g => g !== 'Starting out').map(g => [g, g])], group); };
   for (const id of ['groups', 'levels']) $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; id === 'groups' ? group = b.dataset.g : level = b.dataset.g; show = 24; chips(); $(id).querySelector('[aria-pressed=true]').focus(); list(); };
   $('more').onclick = () => { const n = show; show += 24; list(); $('list').children[n]?.focus(); };
-  $('q').oninput = () => { show = 24; list(); }; chips(); R.ready().then(list);
+  $('q').oninput = () => { show = 24; list(); }; chips(); R.ready(Roles.example(0)).then(list);
 }

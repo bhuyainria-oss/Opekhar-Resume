@@ -2,7 +2,7 @@
 // The browser does the layout; this file only copies every letter's position. No library, no print window.
 const Pdf = (() => {
   const base = document.currentScript.src, PT = 72 / 96, enc = new TextEncoder();
-  const FILES = { 'Source Sans': 'source-sans-3', 'Source Serif': 'source-serif-4', Figtree: 'figtree', Gabarito: 'gabarito', Carlito: 'carlito' };
+  const FILES = Object.fromEntries(Resume.FONTS.map(f => [f, { 'Source Sans': 'source-sans-3', 'Source Serif': 'source-serif-4' }[f] || f.toLowerCase().replace(/ /g, '-')])), FULL = ['Source Sans', 'Source Serif', 'Figtree', 'Gabarito'];   // these four come in five weights, the others in two
   const n = x => { const s = x.toFixed(3); return s.includes('.') ? s.replace(/\.?0+$/, '') : s; }, hex = (x, l = 4) => x.toString(16).toUpperCase().padStart(l, '0');
   const cache = new Map();
 
@@ -19,7 +19,7 @@ const Pdf = (() => {
     return { buf, em, box: box.map(v => v * 1000 / em), asc: asc * 1000 / em, desc: desc * 1000 / em, width, map, count, used: new Map() };
   }
   function load(family, weight, set) {
-    if (family === 'Carlito') weight = weight < 600 ? 400 : 700; const key = `${FILES[family]}-${set}-${weight}`;
+    if (!FULL.includes(family)) weight = weight < 600 ? 400 : 700; const key = `${FILES[family]}-${set}-${weight}`;
     if (!cache.has(key)) cache.set(key, fetch(new URL(`../fonts/pdf/${key}.ttf`, base)).then(r => { if (!r.ok) throw Error('font'); return r.arrayBuffer(); }).then(parse).catch(e => { cache.delete(key); throw e; }));
     return cache.get(key);
   }
@@ -43,6 +43,13 @@ const Pdf = (() => {
   }
   const radii = (cs, w, h) => ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => { const v = cs[`border${k}Radius`].split(' ')[0]; return v.endsWith('%') ? parseFloat(v) / 100 * Math.min(w, h) : parseFloat(v) || 0; });
 
+  // Icon outlines: only absolute M, L, H, V, C and Z, scaled into their box
+  function outline(d, X, Y) {
+    const o = [], t = d.match(/[MLHVCZ]|-?[\d.]+/g); let i = 0, c = '', x = 0, y = 0; const v = () => +t[i++], pt = () => { x = v(); y = v(); return `${X(x)} ${Y(y)}`; };
+    while (i < t.length) { if (/[A-Z]/.test(t[i])) c = t[i++]; if (c === 'Z') o.push('h'); else if (c === 'M') { o.push(pt() + ' m'); c = 'L'; } else if (c === 'L') o.push(pt() + ' l'); else if (c === 'H') { x = v(); o.push(`${X(x)} ${Y(y)} l`); } else if (c === 'V') { y = v(); o.push(`${X(x)} ${Y(y)} l`); } else if (c === 'C') o.push(`${pt()} ${pt()} ${pt()} c`); }
+    return o.join('\n');
+  }
+
   // ---------- reading one page ----------
   async function read(sheet, doc) {
     const O = sheet.getBoundingClientRect(), H = O.height, W = O.width, MM = 96 / 25.4, bg = [], runs = [], dots = [], links = [], photos = [], at = e => { const r = e.getBoundingClientRect(); return { x: r.left - O.left, y: r.top - O.top, w: r.width, h: r.height }; };
@@ -53,13 +60,17 @@ const Pdf = (() => {
     if (T.includes('t-kite') && head) { tri(mix(main, .28), [[W - 30 * MM, 0], [W, 0], [W, 60 * MM]]); tri(main, [[W - 52 * MM, 0], [W, 0], [W, 44 * MM]]); }
     for (const e of sheet.querySelectorAll('*')) {
       const cs = getComputedStyle(e); if (cs.display === 'none') continue; const b = at(e); if (!b.w || !b.h) continue;
+      if (e.tagName === 'path') continue;
+      if (e.tagName === 'svg') { const c = color(cs.fill === 'currentcolor' ? cs.color : cs.fill) || color(cs.color), k = b.w / 24; bg.push(rgb(c)); for (const q of e.children) bg.push(outline(q.getAttribute('d'), v => n((b.x + v * k) * PT), v => n((H - b.y - v * k) * PT)) + ' f*'); continue; }
+      const clip = cs.clipPath.startsWith('polygon') && [...cs.clipPath.matchAll(/(-?[\d.]+)% (-?[\d.]+)%/g)];
+      if (clip) { tri(color(cs.backgroundColor), clip.map(m => [b.x + m[1] / 100 * b.w, b.y + m[2] / 100 * b.h])); continue; }
       box(color(cs.backgroundColor), b.x, b.y, b.w, b.h, radii(cs, b.w, b.h));
       for (const [s, x, y, w, h] of [['Top', b.x, b.y, b.w, 0], ['Bottom', b.x, b.y + b.h, b.w, 0], ['Left', b.x, b.y, 0, b.h], ['Right', b.x + b.w, b.y, 0, b.h]]) { const t = parseFloat(cs[`border${s}Width`]); if (t && cs[`border${s}Style`] !== 'none') box(color(cs[`border${s}Color`]), s === 'Right' ? x - t : x, s === 'Bottom' ? y - t : y, w || t, h || t, [0, 0, 0, 0]); }
       if (e.tagName === 'LI' && cs.backgroundImage.includes('radial')) { const f = parseFloat(cs.fontSize), s = parseFloat(cs.backgroundSize) || .34 * f, r = .46 * s; box(color((cs.backgroundImage.match(/(rgba?|color)\([^)]*\)/) || [])[0]) || main, b.x + (parseFloat(cs.backgroundPositionX) || .15 * f) + s / 2 - r, b.y + (parseFloat(cs.backgroundPositionY) || .56 * f) + s / 2 - r, 2 * r, 2 * r, [r, r, r, r]); }
       if (T.includes('t-timeline') && e.matches('.main .eh')) dots.push(() => { const f = parseFloat(cs.fontSize), o = 3 * MM * .475; box(main, b.x + 1.5 * MM - o, b.y + .2 * f + 1.5 * MM - o, 2 * o, 2 * o, [o, o, o, o]); });
       if (e.classList.contains('cols') && T.includes('t-awning') && head) for (let x = 0, r = 5.25 * MM, y = b.y - .1 * MM; x < b.w; x += 2 * r) { const o = r * .985; bg.push(`q 0 0 ${n(W * PT)} ${n((H - y) * PT)} re W n\n${rgb(main)}\n${shape(x + r - o, y - o, 2 * o, 2 * o, [o, o, o, o], H)} f Q`); }
-      if (e.classList.contains('side') && T.includes('t-fold')) box(main, b.x, b.y + 16 * MM, .3 * MM, b.h - 32 * MM, [0, 0, 0, 0]);
-      if (e.tagName === 'H2' && T.includes('t-column') && !/h-(plain|line|bar)/.test(T)) { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), g = parseFloat(cs.fontSize), y = b.y + (b.h - parseFloat(cs.paddingBottom)) / 2; box(main, b.x, y, t.left - O.left - g - b.x, .25 * MM, [0, 0, 0, 0]); box(main, t.right - O.left + g, y, b.x + b.w - (t.right - O.left + g), .25 * MM, [0, 0, 0, 0]); }
+      if (e.classList.contains('side') && T.includes('t-fold')) box(main, T.includes('o-left') ? b.x + b.w - .3 * MM : b.x, b.y + 16 * MM, .3 * MM, b.h - 32 * MM, [0, 0, 0, 0]);
+      if (e.tagName === 'H2' && T.includes('t-column') && /h-(auto|caps)( |$)/.test(T) && !/h-(plain|line|bar|above|solid|tint|pill|short)( |$)/.test(T)) { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), g = parseFloat(cs.fontSize), y = b.y + (b.h - parseFloat(cs.paddingBottom)) / 2; box(main, b.x, y, t.left - O.left - g - b.x, .25 * MM, [0, 0, 0, 0]); box(main, t.right - O.left + g, y, b.x + b.w - (t.right - O.left + g), .25 * MM, [0, 0, 0, 0]); }
       if (e.tagName === 'IMG') photos.push({ e, b, r: radii(cs, b.w, b.h) });
       if (e.tagName === 'A') for (const r of e.getClientRects()) links.push({ url: e.href, x: r.left - O.left, y: r.top - O.top, w: r.width, h: r.height });
     }
@@ -72,7 +83,7 @@ const Pdf = (() => {
       for (const ch of t.data) {
         range.setStart(t, off); range.setEnd(t, off += ch.length); const l = range.getClientRects(), r = l[l.length - 1];
         if (!r || (!r.width && /\s/.test(ch))) continue;
-        if (!run || Math.abs(r.top - run.top) > 2) { run = { top: r.top, h: r.height, y: r.top - O.top, size, weight, family: doc.font, color: color(cs.color) || [0, 0, 0], el, c: [] }; runs.push(run); }
+        if (!run || Math.abs(r.top - run.top) > 2) { run = { top: r.top, h: r.height, y: r.top - O.top, size, weight, family: (cs.fontFamily.match(/^"?([^",]+)/) || [])[1] || doc.font, color: color(cs.color) || [0, 0, 0], el, c: [] }; runs.push(run); }
         const s = cs.textTransform === 'uppercase' ? ch.toUpperCase() : ch; run.c.push({ s: /\s/.test(s) ? ' ' : s, x: r.left - O.left, w: r.width });
       }
     }
@@ -85,7 +96,7 @@ const Pdf = (() => {
 
   // ---------- writing the file ----------
   async function make(doc, view = 'resume') {
-    await Resume.ready(); const stage = document.createElement('div'); stage.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;z-index:-1;pointer-events:none'; stage.setAttribute('aria-hidden', 'true');
+    await Resume.ready(doc); const stage = document.createElement('div'); stage.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;z-index:-1;pointer-events:none'; stage.setAttribute('aria-hidden', 'true');
     const sheets = Resume.pages(doc, view); stage.append(...sheets); document.body.append(stage); let P;
     try { P = []; for (const s of sheets) { const q = await read(s, doc); for (const f of q.photos) f.img = await jpeg(f.e); P.push(q); } } finally { stage.remove(); }
 
@@ -146,5 +157,7 @@ const Pdf = (() => {
     const start = size; put(`xref\n0 ${obj.length}\n0000000000 65535 f \n${where.slice(1).map(w => String(w).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${obj.length} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${start}\n%%EOF\n`);
     return new Blob(parts, { type: 'application/pdf' });
   }
-  return { make };
+  // Fetches the embedded fonts early, so a PDF also works later without a connection
+  const warm = doc => { const T = Resume.TEMPLATES.find(t => t.id === doc.tpl); for (const f of new Set([doc.font, doc.font2 || T?.k?.font2 || doc.font])) for (const w of FULL.includes(f) ? [400, 600, 700, 800] : [400, 700]) load(f, w, 'latin').catch(() => {}); };
+  return { make, warm };
 })();
