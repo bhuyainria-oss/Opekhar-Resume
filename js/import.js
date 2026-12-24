@@ -135,7 +135,7 @@ const Importer = (() => {
         const yl = Math.max(...items.filter(i => i.x < cut && isHead(i.s)).map(i => i.y), -1), yr = Math.max(...items.filter(i => i.x >= cut && isHead(i.s)).map(i => i.y), -1), level = yl > 0 && yr > 0 && Math.abs(yl - yr) < 12;      // both columns start on the same line, so what stands above belongs to neither
         if ((across || level) && band.length < items.length * .4) { out.push(...rows([...band])); items = items.filter(i => !band.includes(i)); }
       }
-      if (cut) { const L = items.filter(i => i.x < cut), Q = items.filter(i => i.x >= cut), big = l => Math.max(...l.map(i => i.h)); const [a, b] = big(L) >= big(Q) ? [L, Q] : [Q, L]; const ra = rows(a), rb = rows(b), h = rb.findIndex(isHead), own = n === 1 && !out.length && h > 0 && h < 8 && rb.slice(0, h).some(x => MAIL.test(x) || TEL.test(x)) ? rb.splice(0, h) : []; out.push(ra[0], ...own, ...ra.slice(1)); sides.push(...rb); }
+      if (cut) { const L = items.filter(i => i.x < cut), Q = items.filter(i => i.x >= cut), big = l => Math.max(...l.map(i => i.h)); const [a, b] = big(L) >= big(Q) ? [L, Q] : [Q, L]; const ra = rows(a), rb = rows(b), h = rb.findIndex(isHead), own = n === 1 && !out.length && h > 0 && h < 8 && rb.slice(0, h).some(x => MAIL.test(x) || TEL.test(x)) ? rb.splice(0, h) : []; const k = own.length && ra[1] && ra[1].length < 60 && !isHead(ra[1]) && !/[.!?]$/.test(ra[1]) ? 2 : 1; out.push(...ra.slice(0, k), ...own, ...ra.slice(k)); sides.push(...rb); }
       else out.push(...rows(items));
     }
     return [...out, ...sides];

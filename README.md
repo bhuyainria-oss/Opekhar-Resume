@@ -47,7 +47,7 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `js/craft.js` | Turns spoken sentences into resume wording. Hand-written rules, no AI |
 | `js/fix.js` | Grammar and names before the wording, and a check after it that the meaning stayed the same |
 | `js/words.js` | The word book: which verb belongs to which thing (about 4,400 things, 85 groups, 211,000 spoken word pairs), written by hand |
-| `js/phrases.js` | About 700 rows of fixed phrases with alternatives ("clocked people in" becomes "Recorded working hours") |
+| `js/phrases.js` | About 1,000 rows of fixed phrases with alternatives ("clocked people in" becomes "Recorded working hours") |
 | `js/book.js` | Reads both: picks the verb, adds missing small words, sentence patterns, and one question for a number |
 | `js/answers.js` | Drafts for 35 kinds of open questions in application forms |
 | `js/skills.js` | About 1,800 tools, methods and certificates that job ads ask for, sorted by field |
@@ -112,7 +112,7 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=24`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=25`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
 
 ## Hosting
 

@@ -1,7 +1,7 @@
 // The official wording: 13,000 short job tasks and 28,000 job titles from the O*NET database (US Department of Labor, CC BY 4.0,
 // shortened and adapted). A plain list, searched on this device. Loaded only when somebody asks for wording help.
 const Work = (() => {
-  let data = null, wait = null, idx = null, names = null; const { bag } = Rewrite, src = new URL('../data/work.json?v=24', document.currentScript?.src || 'http://localhost/js/work.js');
+  let data = null, wait = null, idx = null, names = null; const { bag } = Rewrite, src = new URL('../data/work.json?v=25', document.currentScript?.src || 'http://localhost/js/work.js');
   const norm = t => ' ' + (t || '').toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim() + ' ', one = t => t.replace(/([^s])s(?= )/g, '$1');
   const use = d => { data = d.l; names = new Map(); data.forEach((o, i) => { for (const t of [o[0], ...o[0].split(/,| and /), ...o[1].split('|')]) { const k = one(norm(t)); if (k.trim().length > 2 && !names.has(k)) names.set(k, i); } }); return true; };
   const load = () => data ? Promise.resolve(true) : wait ||= fetch(src).then(r => r.ok ? r.json() : Promise.reject()).then(use).catch(() => { wait = null; return false; });

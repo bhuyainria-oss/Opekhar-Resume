@@ -416,7 +416,7 @@ const Resume = (() => {
   const letters = d => [...new Set(JSON.stringify([d.p.name, d.p.role, d.p.city, d.summary, d.sections, d.letter]))].join('');
   // Vietnamese, Cyrillic, Greek and signs such as → or ≥ come from a second style sheet, added when a text needs it
   const HERE = document.currentScript?.src, MORE = /[‰µĈĉĔĕĜĝĤĥĦħĨĩĬĭĴĵŊŋŎŏŜŝŢţŦŧŨũŴŵŶŷĊċĠġ\u01a0\u01a1\u01af\u01b0\u0300-\u1fff\u2032\u2033\u2070-\u20ab\u20ad-\u2121\u2123-\u27ff]/; let extra = null;
-  const extras = d => { if (extra || !HERE || !MORE.test(letters(d))) return extra; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/fonts-more.css?v=24', HERE); return extra = new Promise(ok => { l.onload = ok; l.onerror = () => { extra = null; l.remove(); ok(); }; document.head.append(l); }); };
+  const extras = d => { if (extra || !HERE || !MORE.test(letters(d))) return extra; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/fonts-more.css?v=25', HERE); return extra = new Promise(ok => { l.onload = ok; l.onerror = () => { extra = null; l.remove(); ok(); }; document.head.append(l); }); };
   const has = d => { const t = letters(d); if (!extra && MORE.test(t)) return false; return wants(d).every(f => document.fonts.check(f, t)); };
   const ready = async d => { d ||= blank(); await extras(d); await Promise.all(wants(d).map(f => document.fonts.load(f, letters(d)))).catch(() => {}); };
   return { esc, uid, TEMPLATES, FILTERS, sameInWord, FONTS, WORD, COLORS, PICK, DIAL, PAPER, KINDS, ICONS, item, section, blank, sample, filledUp, clean, lines, tags, grouped, heading, dates, span, where, full, rich, bare, look, inSide, isShort, rank, onColor, inkColor, readOrder, pages, text, letterText, ready, has };

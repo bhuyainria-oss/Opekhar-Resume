@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Opekhar: fill in job applications",
   "short_name": "Opekhar",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Fills in job applications with your Opekhar resume, attaches the PDF and notes in your tracker what you sent.",
   "homepage_url": "https://opekhar-resume.vercel.app/autofill.html",
   "icons": {
