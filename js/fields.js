@@ -30,7 +30,7 @@ const Fields = (() => {
 
 // ---------- the link to the browser extension: messages inside this page only, nothing goes to a server ----------
 const Helper = (() => {
-  let on = false, version = '', have = {}, src = null, timer = 0, busy = false, again = false; const post = m => window.postMessage({ opekhar: 'page', ...m }, location.origin), hears = [];
+  let on = false, version = '', have = {}, src = null, timer = 0, busy = false, again = false; const post = m => window.postMessage({ opekhar: 'page', ...m }, location.origin), hears = []; let onSent = null;
   const hash = s => { let a = 5381; for (let i = 0; i < s.length; i++) a = (a * 33 ^ s.charCodeAt(i)) >>> 0; return a.toString(36) + s.length.toString(36); };
   const b64 = async b => { const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
   const file = (d, k) => (d.p.name || 'Resume').replace(/[^\p{L}\p{M}\p{N} ._-]/gu, '').trim().replace(/\s+/g, '_') + (k ? '_Cover_letter.pdf' : '_Resume.pdf');
@@ -42,7 +42,8 @@ const Helper = (() => {
     } finally { busy = false; if (again) { again = false; soon(); } }
   }
   const soon = (ms = 3000) => { clearTimeout(timer); timer = setTimeout(sync, ms); };
-  addEventListener('message', e => { if (e.source !== window || e.origin !== location.origin || e.data?.opekhar !== 'extension' || e.data.type !== 'hello') return; on = true; version = String(e.data.version || ''); have = e.data.have && typeof e.data.have === 'object' ? e.data.have : {}; hears.forEach(f => f()); soon(300); });
-  return { start(f) { src = f; post({ type: 'ping' }); }, soon, on: () => on, version: () => version, hear: f => hears.push(f) };
+  addEventListener('message', e => { if (e.source !== window || e.origin !== location.origin || e.data?.opekhar !== 'extension') return; if (e.data.type === 'sent' && Array.isArray(e.data.list)) onSent?.(e.data.list.slice(0, 200)); if (e.data.type !== 'hello') return; on = true; version = String(e.data.version || ''); have = e.data.have && typeof e.data.have === 'object' ? e.data.have : {}; hears.forEach(f => f()); soon(300); });
+  const old = () => { const n = v => String(v).split('.').reduce((a, x) => a * 1000 + (parseInt(x) || 0), 0); return on && typeof EXTENSION === 'string' && n(version) < n(EXTENSION); };      // an extension installed by hand does not update itself
+  return { start(f, sent) { src = f; onSent = sent; post({ type: 'ping' }); }, old, thanks: ids => post({ type: 'sent-ok', ids }), soon, on: () => on, version: () => version, hear: f => hears.push(f) };
 })();
 if (typeof module !== 'undefined') module.exports = { Fields };

@@ -39,9 +39,9 @@ if (window.supabase && window.Editor) {
     return running = run().then(() => { lastError = ''; if (user) E.status('Saved to your account'); return true; }, e => {
       lastError = /limit reached/.test(e?.message) ? 'You have reached 100 resumes. Delete one to keep saving.' : 'Could not reach your account. Your changes are saved on this device.';
       E.status('Saved on this device only'); return false;
-    }).then(ok => { running = null; if (again) { again = false; return sync(); } return ok; });
+    }).then(ok => { running = null; if (again) { again = false; return sync(); } if (ok) E.synced(); return ok; });
   }
-  E.onSave(() => { if (user && !running) { clearTimeout(timer); timer = setTimeout(sync, 1500); } else if (user) again = true; });
+  E.sync = sync; E.onSave(() => { if (user && !running) { clearTimeout(timer); timer = setTimeout(sync, 1500); } else if (user) again = true; });
   addEventListener('online', sync); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 
   // ---------- sign-in windows ----------

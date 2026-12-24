@@ -399,10 +399,20 @@
   const track = Track.make({ jobs: () => store.jobs, setJobs: l => { store.jobs = l; }, docs: () => mine(), persist: () => persist(), redraw: () => { if (tab === 'tracker') form(); }, show: h => show(h), close: () => D.close(), save: (b, n) => save(b, n), calendar,
     openDoc: id => { const d = store.docs.find(x => x.id === id); if (d) { tab = 'content'; view = 'resume'; switchTo(d); } }, talk: j => { useDoc(j); talk(); }, message: j => messages(-1, { ...(store.docs.find(x => x.id === j.doc) || doc), job: { role: j.role, org: j.org, url: j.url } }), forms: id => formHelp(store.docs.find(d => d.id === id) || doc) });
 
+  // ---------- applications sent with the extension go into the tracker ----------
+  // With an account the newest list is loaded first. Otherwise an old list on this device could replace a newer one from another device.
+  let waiting = [];
+  const sentIn = l => { waiting = l; if (!store.owner) takeIn(); else window.Editor.sync?.(); };
+  function takeIn() {
+    const l = waiting; waiting = []; if (!l.length) return; const got = Track.took(store.jobs, l, new Set(mine().map(d => d.id)));
+    if (got.length) { persist(); if (tab === 'tracker') form(); track.snack(got.length === 1 ? `Added to your tracker: ${[got[0].role, got[0].org].filter(Boolean).join(', ')}` : `${got.length} sent applications added to your tracker`, tab === 'tracker' ? [] : [['Show', () => { tab = 'tracker'; all(); }]]); }
+    Helper.thanks(l.map(x => String(x?.id)));
+  }
+
   // ---------- application forms: the browser extension on a computer, a copy list everywhere ----------
   function formHelp(d = doc) {
     const phone = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches, G = Fields.sheet(d), all = mine();
-    const ext = Helper.on() ? '<p class="ok-text">The Opekhar extension is connected. Open the application form, click the Opekhar icon in your browser and choose "Fill in this page".</p>' : phone ? '<p class="hint">On a computer, the Opekhar extension can fill in the whole form. <a href="autofill.html">How it works</a></p>' : '<p><a class="btn" href="autofill.html" target="_blank" rel="noopener">Get the extension that fills in forms</a></p>';
+    const ext = Helper.on() ? '<p class="ok-text">The Opekhar extension is connected. Open the application form, click the Opekhar icon in your browser and choose "Fill in this page". What you send goes into the tracker by itself.</p>' + (Helper.old() ? '<p class="hint">There is a newer version of the extension. <a href="autofill.html#update" target="_blank" rel="noopener">Get the update</a></p>' : '') : phone ? '<p class="hint">On a computer, the Opekhar extension can fill in the whole form. <a href="autofill.html">How it works</a></p>' : '<p><a class="btn" href="autofill.html" target="_blank" rel="noopener">Get the extension that fills in forms</a></p>';
     show(`<h2>Fill in an application form</h2>${ext}<p>Or tap a line to copy it, then paste it into the form.</p>${all.length > 1 ? `<label>From this resume<select id="c-doc">${all.map(x => `<option value="${x.id}" ${x === d ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</select></label>` : ''}${G.length ? G.map(([t, l], g) => `<h3>${esc(t)}</h3><div class="copies">${l.map(([n, v], i) => `<button type="button" data-g="${g}" data-i="${i}"><small>${n}</small><span>${esc(v)}</span></button>`).join('')}</div>`).join('') : '<p class="hint">This resume is still empty.</p>'}<p id="c-ok" class="skip" role="status"></p><button type="button" class="btn alt" data-d="close" style="margin-top:16px">Done</button>`); D.scrollTop = 0;
     if ($('c-doc')) $('c-doc').onchange = e => formHelp(store.docs.find(x => x.id === e.target.value));
     $('dbody').querySelectorAll('.copies button').forEach(b => { b.onclick = async () => { const [n, v] = G[b.dataset.g][1][b.dataset.i], s = b.querySelector('small'); await copyText(v, s); b.classList.add('got'); $('c-ok').textContent = n + ' copied'; }; });
@@ -590,7 +600,7 @@
   window.Editor = {
     show, close: () => D.close(), say, commit, current: () => doc, get store() { return store; },
     status: t => { $('saved').textContent = t; },
-    onSave: f => { afterSave = f; },
+    onSave: f => { afterSave = f; }, synced: () => takeIn(),
     untouched: d => store.example && d.title === 'Example resume' && !store.at[d.id],
     // Puts versions from the account on this device without marking them as edited here.
     receive({ docs = [], remove = [], jobs, jobsAt }) {
@@ -609,5 +619,5 @@
     // Empties this device, used when someone signs out.
     reset() { store = fresh(); store.docs = [R.sample()]; doc = store.docs[0]; base = JSON.stringify(doc); past = []; future = []; open.clear(); remember(); persist(); all(); Helper.soon(0); }
   };
-  R.ready(doc).then(() => { all(); Pdf.warm(doc); Helper.start(mine); });
+  R.ready(doc).then(() => { all(); Pdf.warm(doc); Helper.start(mine, sentIn); });
 }

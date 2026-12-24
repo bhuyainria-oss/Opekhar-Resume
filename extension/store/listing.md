@@ -1,0 +1,61 @@
+# Store listing
+
+Copy these texts into the form of the store. The same package works in the Chrome Web Store and in Microsoft Edge Add-ons.
+
+## Name
+
+Opekhar: fill in job applications
+
+## Short description
+
+Fills in job applications with your Opekhar resume, attaches the PDF and notes in your tracker what you sent.
+
+## Description
+
+Opekhar puts your resume into application forms, so you don't have to type the same things again.
+
+1. Make your resume for free at opekhar-resume.vercel.app.
+2. Open the application form of a company.
+3. Click the Opekhar icon and choose "Fill in this page".
+
+It fills in your name and contact details, jobs, studies, languages and the answers you saved, such as salary and notice period. It attaches your resume and cover letter as PDF. You check everything and send it yourself. When the site confirms the application, Opekhar notes it in your tracker with the company, the link and the date.
+
+What it never does:
+- It never sends an application.
+- It never ticks a consent box.
+- It never answers questions about health, religion, origin, gender or age.
+- It never changes a field that already has text.
+
+Your resumes and answers stay in your browser. The extension has no server and no ads.
+
+Forms differ a lot, so some fields can stay empty or need a correction.
+
+## Category and language
+
+Workflow and planning. English.
+
+## Single purpose
+
+Fill in job application forms with the person's own resume and note which applications were sent.
+
+## Why each permission is needed
+
+- activeTab: read and fill in the form in the open tab after the person clicks.
+- scripting: put the fill-in script into that tab, and the small button on known application sites if the person switches it on.
+- storage: keep the resumes, saved answers and the list of sent applications in the browser.
+- Optional access to sites: asked for only when a form is built into the page from another site, or when the person switches on the button for known application sites.
+- Access to opekhar-resume.vercel.app: take over the resumes from the builder and hand sent applications to the tracker.
+- Remote code: none.
+
+## Data use
+
+Tick "Personally identifiable information" and "Website content". The data is kept in the browser, is not sold, is not passed on, and is used only for the single purpose above. The person's own details go into the form in front of them.
+
+Privacy policy: https://opekhar-resume.vercel.app/privacy.html
+
+## Files
+
+- Package: `extension/opekhar-autofill.zip`
+- Icon: `extension/src/icons/128.png`
+- Screenshots 1280 x 800: `screenshot-1.png` to `screenshot-4.png`
+- Small promo picture 440 x 280: `promo-440x280.png`

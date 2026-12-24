@@ -19,7 +19,7 @@ A free resume and cover letter builder. It works without an account. Signing in 
 - Several resumes, with copy, backup and restore
 - Resume check and job ad word match
 - Application tracker: board with drag and drop, sortable list, search, filters, and statistics by week, resume and job site
-- Browser extension that fills in application forms, and a copy list for phones
+- Browser extension that fills in application forms and notes sent applications in the tracker, and a copy list for phones
 - One-tap PDF with real text, links and headings for screen readers, plus plain text and a Word file that keeps the template's look
 - Section headings in English or German
 - Optional accounts, by invitation only: sync between devices, earlier versions, share links that can be turned off, password links, account deletion
@@ -101,7 +101,7 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=18`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=19`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
 
 ## Hosting
 

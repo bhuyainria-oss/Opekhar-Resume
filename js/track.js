@@ -23,6 +23,18 @@ const Track = (() => {
     j.stage = stage; if (stage !== 'Closed') j.end = '';
   }
 
+  // ---------- applications the browser extension saw being sent ----------
+  const where = u => { try { const x = new URL(u), q = [...x.searchParams].filter(([k]) => !/^utm_|^gh_src$|^source$|^src$|^ref$|^referrer$|^lever-|token|session|^language$/i.test(k)).sort().join('&'); return x.hostname.replace(/^www\./, '') + x.pathname.replace(/\/(?:apply|application|applications\/new|bewerben)\/?$/i, '').replace(/\/$/, '') + (q && '?' + q); } catch { return ''; } };
+  const bare = s => String(s).toLowerCase().normalize('NFKD').replace(/\((?:[mwfdxhi*]\s*[/|]\s*)+[mwfdxhi*]\)|\((?:all genders|gn)\)/g, '').replace(/[^\p{L}\d]+/gu, '');
+  // Finds the job in the list or adds it. A job that is already further along stays where it is. Gives back what changed.
+  function took(jobs, list, docs, today = iso()) {
+    const out = []; for (const x of list) { if (!/^\w{3,20}$/.test(x?.id || '')) continue;
+      const day = isDay(x?.date) && x.date <= today ? x.date : today, n = clean({ id: x?.id, role: String(x?.role || '').trim() || 'Application', org: String(x?.org || '').trim(), url: x?.url, doc: docs.has(x?.doc) ? x.doc : '', date: noon(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), stage: 'Saved' }), w = where(n.url); if (jobs.some(j => j.id === n.id)) continue;
+      const j = jobs.find(j => w && where(j.url) === w) || jobs.find(j => bare(j.role) === bare(n.role) && bare(j.org) === bare(n.org) && n.org && (j.stage === 'Saved' || at(j, 'Applied') === day));
+      if (j) { j.url ||= n.url; j.org ||= n.org; if (!docs.has(j.doc)) j.doc = n.doc; if (j.stage === 'Saved') { move(j, 'Applied', day); out.push(j); } } else { move(n, 'Applied', day); jobs.push(n); out.push(n); }
+    } return out;
+  }
+
   // ---------- the numbers ----------
   const met = j => has(j, 'Interview') || has(j, 'Offer'), sent = j => has(j, 'Applied') || met(j), sentOn = j => at(j, 'Applied') ?? at(j, 'Interview') ?? at(j, 'Offer') ?? '';
   const answered = j => met(j) || j.end === 'Rejected', answerOn = j => at(j, 'Interview') ?? at(j, 'Offer') ?? (j.end === 'Rejected' ? at(j, 'Closed') : '') ?? '';
@@ -181,6 +193,6 @@ const Track = (() => {
     }
     return { html, open, again, snack };
   }
-  return { STAGES, ENDS, clean, move, stats, todo, csv, find, make, sent, iso };
+  return { STAGES, ENDS, clean, move, stats, todo, csv, find, make, sent, iso, took };
 })();
 if (typeof module !== 'undefined') module.exports = Track;

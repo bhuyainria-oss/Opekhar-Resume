@@ -89,3 +89,5 @@ dialog.wide{width:min(1040px,calc(100vw - 24px));height:92vh;max-height:92vh}.wi
 @media(max-width:820px){.thead h2{flex-basis:100%}.thead .subs{flex:1 1 100%}.board{grid-template-columns:repeat(5,min(76vw,290px));margin-inline:-4px}body:not(.dragging) .board{scroll-snap-type:x proximity}.lane{scroll-snap-align:start}}
 @media(max-width:560px){.addjob{grid-template-columns:minmax(0,1fr)}.tools .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}.chips.small button{flex:none}.jobs .c-sent,.jobs .c-last{display:none}.jobs th,.jobs td{padding-inline:8px}.jobs tbody th{min-width:130px}.funnel li{grid-template-columns:4.7em minmax(0,1fr) 7.4em;gap:8px}#snack{left:12px;right:12px;transform:none;width:auto;bottom:calc(12px + env(safe-area-inset-bottom))}}
 .adder{display:none}@media(max-width:560px){.adder{display:inline-flex}.thead .btn{flex:1;padding-inline:10px}.thead .subs button{flex:1}.addjob:not(.open){display:none}.thead,.addjob,.tools{margin-bottom:10px}}
+
+.top a.wide{color:inherit;display:grid;place-items:center}@media(max-width:1000px){.top a.wide{display:none}}

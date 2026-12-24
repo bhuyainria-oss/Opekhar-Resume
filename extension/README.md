@@ -4,25 +4,22 @@
 
 - `link.js` runs only on the Opekhar site and takes over the resumes from the builder
 - `popup.*` is the window behind the icon
+- `background.js` runs the filling and remembers per tab which job was filled in
 - `fill.js` is put into a page only after a click. It finds the fields, fills them in and reports what is left
+- `watch.js` comes after that and notices when the site confirms the application. `link.js` then hands it to the tracker
+- `portals.js` lists known application systems. `offer.js` is the button there, only if the person switched it on
 
 It never submits, never ticks consent boxes, never answers questions the law protects, and has no server.
 
 ## After a change
 
-Raise `version` in `src/manifest.json`, then make the download again:
+Raise `version` in `src/manifest.json` and `EXTENSION` in `js/config.js`, then make the download again:
 
     cd extension/src && rm -f ../opekhar-autofill.zip && zip -X -r ../opekhar-autofill.zip .
 
 ## Publishing in the Chrome Web Store
 
-Needs a developer account at https://chrome.google.com/webstore/devconsole (Google charges a small one-time fee). Upload `opekhar-autofill.zip`.
+Texts, pictures and reasons for the permissions are in `store/`.
 
-- Category: Workflow and planning
-- Single purpose: Fill in job application forms with the person's own resume
-- Privacy policy: https://opekhar-resume.vercel.app/privacy.html
-- `activeTab`, `scripting`: read and fill the form in the open tab after a click
-- `storage`: keep the resumes and saved answers in the browser
-- Optional host access: asked for only when a form is built into the page from another site
-- Remote code: none
-- Data: name, contact details and work history are kept in the browser only, not sold or passed on
+- Chrome Web Store: https://chrome.google.com/webstore/devconsole. A one-time registration fee applies.
+- Microsoft Edge Add-ons: https://partner.microsoft.com/dashboard/microsoftedge. Registration is free.
