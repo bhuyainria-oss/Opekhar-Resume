@@ -1,6 +1,6 @@
 # Opekhar browser extension
 
-`src/` is the whole extension. `build.sh` copies `js/answers.js` from the site and makes the zip file. It works in Chrome, Edge, Brave and Opera on a computer.
+`src/` is the whole extension. `build.sh` copies `js/answers.js` from the site and makes the zip file. It works in Chrome, Edge, Brave and Opera on a computer. `safari/` holds only what is different for Safari on a Mac: the manifest and two larger icons.
 
 - `link.js` runs only on the Opekhar site and takes over the resumes from the builder
 - `popup.*` is the window behind the icon
@@ -25,3 +25,9 @@ Texts, pictures and reasons for the permissions are in `store/`.
 
 - Chrome Web Store: https://chrome.google.com/webstore/devconsole. A one-time registration fee applies.
 - Microsoft Edge Add-ons: https://partner.microsoft.com/dashboard/microsoftedge. Registration is free.
+
+## Safari
+
+`build.sh` also makes `opekhar-safari.zip`. It needs Safari 26 to be added by hand (Settings, Developer, "Add Temporary Extension"). Safari removes such extensions after 24 hours or when it is closed.
+
+To give it to everybody it has to be in the App Store, which needs a paid Apple Developer Program membership. Without a Mac: App Store Connect, create an app for macOS, then Users and Access, Xcode Cloud, Safari Web Extension Packager, and upload the zip. With a Mac and Xcode: unzip it and run `xcrun safari-web-extension-packager opekhar-safari`.

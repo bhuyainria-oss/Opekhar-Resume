@@ -1,5 +1,5 @@
 // Fills in the open page on request, and notes an application once the site confirms that it was sent. No server is involved.
-importScripts('portals.js');
+if (typeof importScripts === 'function') importScripts('portals.js');      // Safari loads it from its manifest
 const get = async k => (await chrome.storage.local.get(k))[k], put = o => chrome.storage.local.set(o), words = s => new Set(String(s || '').toLowerCase().match(/[\p{L}\d]{3,}/gu) || []);
 const pend = async () => (await chrome.storage.session.get('pending')).pending || {}, day = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
 let line = Promise.resolve(); const alone = f => { const r = line.then(f); line = r.catch(() => {}); return r; };      // one change after the other, so none gets lost
@@ -29,8 +29,8 @@ async function sent(tabId) {
   chrome.action.setBadgeBackgroundColor({ color: '#1d7a46', tabId }).catch(() => {}); chrome.action.setBadgeText({ text: '✓', tabId }).catch(() => {}); return { ok: true, role: p.role, org: p.org };
 }
 chrome.runtime.onMessage.addListener((m, from, answer) => {
-  const ours = !!from.url?.startsWith(chrome.runtime.getURL('')), tab = ours ? undefined : from.tab?.id, run = { fill: () => fill(m.tab, m.id), offer: async () => tab ? fill(tab, await best(from.tab)) : null, best: async () => best(m.tab), clicked: () => tab && setPend(tab, { clicked: true }), moved: () => tab && setPend(tab, { moved: Date.now() }), more: () => tab ? more(tab) : null, sent: () => sent(tab ?? m.tab), forget: () => setPend(m.tab, null), pending: async () => (await pend())[m.tab] || null, mine: async () => (await pend())[tab] || null }[m.do];
-  if (!run || from.id !== chrome.runtime.id || !tab && !ours) return; Promise.resolve(run()).then(x => answer(x ?? null)).catch(e => { console.warn(e.message); answer({ error: 'closed' }); }); return true;
+  const ours = !!from.url?.startsWith(chrome.runtime.getURL('popup.html')), tab = ours ? undefined : from.tab?.id, run = { fill: () => fill(m.tab, m.id), offer: async () => tab ? fill(tab, await best(from.tab)) : null, best: async () => best(m.tab), clicked: () => tab && setPend(tab, { clicked: true }), moved: () => tab && setPend(tab, { moved: Date.now() }), more: () => tab ? more(tab) : null, sent: () => sent(tab ?? m.tab), forget: () => setPend(m.tab, null), pending: async () => (await pend())[m.tab] || null, mine: async () => (await pend())[tab] || null }[m.do];
+  if (!run || from.id && from.id !== chrome.runtime.id || !tab && !ours) return; Promise.resolve(run()).then(x => answer(x ?? null)).catch(e => { console.warn(e.message); answer({ error: 'closed' }); }); return true;
 });
 chrome.tabs.onUpdated.addListener(async (tabId, c) => { if (c.status === 'complete' && (await pend())[tabId]) watch(tabId); });     // the confirmation is often a page of its own
 chrome.tabs.onRemoved.addListener(tabId => setPend(tabId, null));
