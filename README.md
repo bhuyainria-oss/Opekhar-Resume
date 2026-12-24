@@ -115,3 +115,7 @@ The HTML files load scripts and styles with a version number, such as `js/cloud.
 ## Hosting
 
 The main address is https://opekhar-resume.vercel.app (Vercel project `opekhar-resume`). GitHub Pages serves a copy from `main`. The Vercel project fetches this repository when it is deployed, so after a push it needs a new deployment. To make that automatic, install Vercel's GitHub app for this account and connect the repository in the project's Git settings, then clear the build command and output directory there. `vercel.json` holds the headers.
+
+## Publishing on Vercel
+
+The build command copies this repository, so a normal redeploy brings the newest pages. `vercel.json`, `api/awake.js` and `js/config.js` are sent along with the deployment itself: after a change to one of these three, create a new deployment with these files instead of redeploying an old one.
