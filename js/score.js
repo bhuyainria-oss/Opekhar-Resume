@@ -17,7 +17,7 @@ const Spell = (() => {
   }
   // keep: words the person means, such as skills or names, in lower case
   function check(text, keep = new Set()) {
-    const out = [], seen = new Set();
+    const out = [], seen = new Set(['lorem', 'ipsum', 'dolor', 'amet', 'consectetur', 'adipiscing']);
     for (const m of text.matchAll(/(^|[\s(“"'/-])([A-Za-z]{3,})(?=$|[\s,.;:!?)”"'/-])/gm)) {
       const raw = m[2], w = raw.toLowerCase(), at = m.index + m[1].length; if (seen.has(w) || keep.has(w)) continue;
       const start = !text.slice(0, at).trim() || /[.!?:\n]\s*(?:[-•*]\s*)?$/.test(text.slice(0, at)); if (raw !== w && !(start && raw.slice(1) === w.slice(1))) continue;     // names and short forms are left alone
@@ -110,10 +110,13 @@ const Score = (() => {
   // Everything that can be put right without asking for new facts. Each entry shows before and after, and is applied only when ticked.
   function repairs(d) {
     const out = [], better = new Map(), text = R.text(d); if (german(text)) return out;
-    const wrong = slips(d), pts = points(d); Improve.whole(d).forEach(x => better.set(x.it + ':' + x.n, x));
+    const wrong = slips(d), pts = points(d);
+    // spelling and grammar first, so the wording rules read clean lines
+    const clean = { ...d, sections: d.sections.map(s => ({ ...s, items: s.items.map(i => ({ ...i, text: R.lines(i.text).map(t => { const l = wrong.filter(w => w.line === t && !w.set); return l.length ? Spell.mend(t, l) : t; }).join('\n') })) })) };
+    Improve.whole(clean).forEach(x => better.set(x.it + ':' + x.n, x));
     const stop = pts.filter(x => /[^.]\.$/.test(x.t.trim())).length, mixed = stop && stop < pts.length, small = pts.some(x => !/^[a-z][a-z]+ /.test(x.plain));
     for (const x of pts) {
-      const b = better.get(x.it.id + ':' + x.n); let t = b?.after || x.t; const why = b ? [b.why] : [];
+      const b = better.get(x.it.id + ':' + x.n); let t = b?.after || x.t; const why = b ? [b.why] : [], had = wrong.some(w => w.line === x.t && !w.set); if (b && had) why.unshift('Spelling and grammar');
       if (!b) { const s = wrong.filter(w => w.line === x.t); if (s.length) { t = Spell.mend(t, s); why.push(s.every(q => q.raw) ? 'Grammar' : 'Spelling'); } if (small && /^[a-z][a-z]+ /.test(t)) { t = t[0].toUpperCase() + t.slice(1); why.push('Capital letter at the start'); } if (!x.now && Improve.startsWithVerb(Improve.body(t)) && !t.includes('[')) { const { lead } = Meaning.split(t), y = Improve.tense(Improve.body(t), false); if (y.toLowerCase() !== Improve.body(t).toLowerCase()) { t = (lead ? `**${lead}:** ` : '') + y; why.push('Past tense for a past job'); } } }
       else { const s = Spell.check(R.bare(t)).filter(w => w.raw || wrong.some(q => q.word.toLowerCase() === w.word.toLowerCase())); if (s.length) t = Spell.mend(t, s); }
       if (mixed && /[^.]\.$/.test(t.trim())) { t = t.trim().slice(0, -1); if (!why.length) why.push('No full stop at the end'); }

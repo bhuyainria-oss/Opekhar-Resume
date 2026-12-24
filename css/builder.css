@@ -40,6 +40,7 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(480px,calc(100vw - 24p
 .chg{grid-template-columns:24px minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding:14px 0;font-weight:400;cursor:pointer}.chg span{display:grid;gap:5px}.chg small{color:var(--soft);font-size:14px}.chg del,.chg ins,.chg ol{font-size:15px;overflow-wrap:anywhere}.chg del{color:var(--soft)}.chg ins{text-decoration:none;background:var(--desk);border-radius:8px;padding:7px 10px}.chg ol{margin:0;padding:7px 10px 7px 30px;background:var(--desk);border-radius:8px}
 [hidden]{display:none!important}
 .row2{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:-6px 0 22px}
+.st .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin:0}.st .row2 input,.st .row2 select{width:100%;min-width:0;max-width:none}.st .row2>label:only-child,.st .row2>label:has(+[hidden]){grid-column:1/-1}#t-body>.btn+.btn{margin-top:10px}#t-body>.btn{margin-right:10px}
 
 /* Tabs: icon and word. On a phone all six fit side by side */
 .tabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.tabs svg{width:17px;height:17px;fill:currentColor;flex:none}.tabs .s{display:none}
