@@ -188,9 +188,9 @@
   }
   function match() {
     if (!doc.ad.trim()) return ''; const A = Adapt.read(doc.ad, doc.job); if (!A.enough) return '<p class="hint">Paste a bit more of the ad.</p>';
-    const { pct, skills, freq, has, any } = Adapt.score(doc, A); if (!any) return '<p class="hint">No clear skills or repeated words found in this ad.</p>';
+    const { pct, skills, freq, has, any, lines } = Adapt.score(doc, A); if (!any) return proof(A) || '<p class="hint">No clear requirements found in this text. Paste the part with the tasks and what they expect.</p>';
     const yes = [...skills, ...freq].filter(has), sk = skills.filter(w => !has(w)), fr = freq.filter(w => !has(w));
-    return `<h3>${pct}% match</h3><div class="bar"><i style="width:${pct}%"></i></div><p class="hint">Skills count three times as much as repeated words. It's a guide, not an employer's score.</p>
+    return `<h3>${pct}% match</h3><div class="bar"><i style="width:${pct}%"></i></div><p class="hint">${lines ? 'Counted from the lines below, because the ad names no special skills.' : 'Skills count three times as much as repeated words.'} It's a guide, not an employer's score.</p>
       ${proof(A)}${sk.length ? `<p><b>Skills you don't mention</b></p><p class="hint">Tap one to add it to your skills, only if it's true.</p><div class="words">${sk.map(w => `<button type="button" class="no" data-a="word" data-k="${esc(w)}">+ ${esc(w)}</button>`).join('')}</div>` : ''}${fr.length ? `<p><b>Words the ad repeats</b></p><p class="hint">Work these into your points where they fit.</p><div class="words">${fr.map(w => `<span class="no">${esc(w)}</span>`).join('')}</div>` : ''}${yes.length ? `<p><b>Already there</b></p><div class="words">${yes.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}`;
   }
 
@@ -483,7 +483,7 @@
   function fill(text, done, title = 'Add your facts', back = profile, bare = Craft.bare) {
     const holes = text.match(/\[[^\]]+\]/g); if (!holes) return done(text);
     const parts = text.split(/\[[^\]]+\]/), ask1 = (h, i) => { const q = h.slice(1, -1), c = q.split(/, | or /), pickOne = / or /.test(q) && !/such as|you want|kind of/.test(q) && c.every(x => x.length < 16); const near = (parts[i].split(/[,.]/).at(-1) + '… ' + (parts[i + 1] || '').split(/[,.]/)[0]).trim().slice(-70);
-      return `<label>${esc(cap1(pickOne ? 'choose one' : q))} <small class="near">${esc(near)}</small>${pickOne ? `<select id="h-${i}">${c.map(x => `<option>${esc(x)}</option>`).join('')}</select>` : `<input id="h-${i}" ${/^(number|amount)$/.test(q) ? 'inputmode="decimal"' : ''} autocomplete="off" maxlength="120">`}</label>`; };
+      return `<label>${esc(cap1(pickOne ? 'choose one' : q))} <small class="near">${esc(near)}</small>${pickOne ? `<select id="h-${i}"><option value="">I don't know</option>${c.map(x => `<option>${esc(x)}</option>`).join('')}</select>` : `<input id="h-${i}" ${/^(number|amount)$/.test(q) ? 'inputmode="decimal"' : ''} autocomplete="off" maxlength="120">`}</label>`; };
     show(`<h2>${esc(title)}</h2><p class="mine" id="h-out"></p><form id="holes" class="st">${holes.map(ask1).join('')}<p class="hint">Use real facts only. What you leave empty stays in [brackets] for later.</p><button class="btn">Use this</button><button type="button" class="btn alt" id="h-bare">Leave out what I don't know</button><button type="button" class="btn alt" id="h-back">Back</button></form>`);
     const made = () => parts.reduce((s, x, i) => s + ($('h-' + (i - 1)).value.trim().replace(/[[\]]/g, '') || holes[i - 1]) + x), draw = () => { $('h-out').innerHTML = esc(made()).replace(/\[[^\]]+\]/g, '<mark>$&</mark>'); };
     draw(); $('holes').oninput = draw; $('holes').onsubmit = e => { e.preventDefault(); done(made()); }; $('h-bare').onclick = () => done(bare(made())); $('h-back').onclick = () => back();
@@ -527,7 +527,7 @@
     job = null; commit(); const l = Improve.profile(doc), role = myRole();
     if (!doc.sections.some(s => s.kind === 'work' && s.items.some(i => i.role.trim())) && role) l.push({ why: 'Typical for ' + role.name.toLowerCase(), text: role.profile });
     show(`<h2>Choose a profile</h2><p class="hint">Built only from what is in your resume. You can edit it afterwards.</p><div class="opts">${l.map((o, i) => `<button data-q="${i}"><small>${esc(o.why)}</small>${esc(o.text).replace(/\[[^\]]+\]/g, '<mark>$&</mark>')}</button>`).join('')}</div><button class="add" data-d="close">Cancel</button>`);
-    $('dbody').querySelectorAll('[data-q]').forEach(b => { b.onclick = () => fill(l[b.dataset.q].text, t => { doc.summary = t; D.close(); redraw(); }); });
+    $('dbody').querySelectorAll('[data-q]').forEach(b => { b.onclick = () => fill(l[b.dataset.q].text, t => { doc.summary = t; D.close(); redraw(); }, 'Add your facts', profile, t => t.split(/(?<=[.!?])\s+/).filter(x => !/\[/.test(x)).join(' ')); });
   }
 
   // ---------- starting a resume ----------
@@ -608,7 +608,7 @@
       catch (x) { console.warn(x); return show(`<h2>One more step for this PDF</h2><p>${x.message === 'letters' ? `Your text uses letters our fonts don't have, such as "${esc(x.ch)}".` : 'The PDF could not be made directly.'} Use the print window instead and choose "Save as PDF".</p><div class="st"><button class="btn" data-d="print">Open print window</button><button class="btn alt" data-d="close">Cancel</button></div>`); }
       if (!D.open || !$('making')) return;
       const url = URL.createObjectURL(blob), file = name() + '.pdf';
-      show(`<h2>Your PDF is ready</h2><p>${esc(file)}</p><div class="st"><a class="btn" href="${url}" download="${esc(file)}">Download again</a><a class="btn alt" href="${url}" target="_blank" rel="noopener">Open it</a><button class="btn alt" data-d="close">Done</button></div><p class="hint" style="margin:14px 0 0">Look in your Downloads. If nothing arrived, tap "Open it" and save it from there.</p>`);
+      show(`<h2>Your PDF is ready</h2><p>${esc(file)}</p>${blob.left.length ? `<p class="hint">Small pictures such as ${esc(blob.left.slice(0, 3).join(' '))} are not in the PDF, because screening software can't read them.</p>` : ''}<div class="st"><a class="btn" href="${url}" download="${esc(file)}">Download again</a><a class="btn alt" href="${url}" target="_blank" rel="noopener">Open it</a><button class="btn alt" data-d="close">Done</button></div><p class="hint" style="margin:14px 0 0">Look in your Downloads. If nothing arrived, tap "Open it" and save it from there.</p>`);
       D.addEventListener('close', () => setTimeout(() => URL.revokeObjectURL(url), 60000), { once: true });
       const l = document.createElement('a'); l.href = url; l.download = file; document.body.append(l); l.click(); l.remove();
     }

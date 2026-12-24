@@ -40,7 +40,7 @@ const Improve = (() => {
   };
   let startedIng = false;
   // Words that are also nouns ("report writing", "market research") count as verbs only before a word like "the" or a number.
-  const BOTH = /^(copy|exercise|gain|guard|hammer|heat|nail|play|plug|push|return|stamp|step|store|switch|tape|tour|trust|water|brush|comb|charge|archive|pitch|triage|prototype|bath|promise|tie|dress|stack|report|design|market|record|stock|test|support|order|process|document|file|contact|research|work|care|help|set|log|schedule|book|audit|budget|control|supply|service|store|staff|plan|program|sample|form|format|label|study|survey|target|draft|email|load|list|measure|price|sort|track|transport|update|upgrade|use|visit|share|start|guide|grade|chair|award|cook|coach|host|mentor|tutor|display|paint|nurse|post|cover|film|flag|place|pump|scale|score|shape|staff|store|tile|time|trade|water|wire|drill|frame|filter|mix|model|move|patrol|phone|print|quote|rate|rent|reward|route|screen|search|sponsor|sweep|trace|type|value|mop|trim|wrap|fold|knock|plate|peel|iron|cycle|farm|light|show|stand|repair|check|clean|display|answer|call|visit|deal|start|change|answer|purchase|lead|cook)$/, AFTER = /^\w+\s+(the|a|an|our|all|new|up|with|for|to|on|and|in|my|their|his|her|its|daily|weekly|monthly|[\d[])/i;
+  const BOTH = /^(copy|invoice|exercise|gain|guard|hammer|heat|nail|play|plug|push|return|stamp|step|store|switch|tape|tour|trust|water|brush|comb|charge|archive|pitch|triage|prototype|bath|promise|tie|dress|stack|report|design|market|record|stock|test|support|order|process|document|file|contact|research|work|care|help|set|log|schedule|book|audit|budget|control|supply|service|store|staff|plan|program|sample|form|format|label|study|survey|target|draft|email|load|list|measure|price|sort|track|transport|update|upgrade|use|visit|share|start|guide|grade|chair|award|cook|coach|host|mentor|tutor|display|paint|nurse|post|cover|film|flag|place|pump|scale|score|shape|staff|store|tile|time|trade|water|wire|drill|frame|filter|mix|model|move|patrol|phone|print|quote|rate|rent|reward|route|screen|search|sponsor|sweep|trace|type|value|mop|trim|wrap|fold|knock|plate|peel|iron|cycle|farm|light|show|stand|repair|check|clean|display|answer|call|visit|deal|start|change|answer|purchase|lead|cook)$/, AFTER = /^\w+\s+(the|a|an|our|all|new|up|with|for|to|on|and|in|my|their|his|her|its|daily|weekly|monthly|[\d[])/i;
 
   const SCOPE = [[/website|web ?site|\bapps?\b|web shop/i, 'used by [number] people'], [/machine|equipment/i, 'across [number] machines'], [/install|repair/i, 'about [number] a [week or month]'], [/patient|resident/i, 'for up to [number] patients per shift'], [/pupil|student|class|lesson/i, 'for [number] classes of [number] pupils'], [/guest|table|drink|bar\b|coffee/i, 'for about [number] guests per shift'], [/customers|clients|calls?\b|phones?\b|emails?\b|complaints/i, 'about [number] a day'], [/order|parcel|deliver|pack|pick|stock|load/i, 'about [number] per shift'], [/event/i, '[number] a year'], [/train|staff|team|colleague|new hire/i, '[number] people in total'], [/invoice|report|document|account|payment|payroll/i, 'about [number] a month'], [/website|app\b|code|software|system|server|database/i, 'used by [number] people'], [/campaign|social|content|post|newsletter/i, 'reaching [number] people'], [/project|event|meeting/i, '[number] in [period]'], [/install|repair|machine|equipment|maint/i, 'at [number] sites']];
   // When the wording itself gives no hint, the job title decides what to ask for
@@ -74,7 +74,21 @@ const Improve = (() => {
 
   // A point can open with a bold theme ("**Inventory control:** ..."). The theme stays, only the sentence is rewritten.
   // Several sentences in one point are read one by one.
+  // First the grammar, then the wording, then a look at both: does the new line still say the same?
   function point(raw, o = {}) {
+    const text = body(raw).trim(), skip = typeof Fix === 'undefined' || GERMAN.test(text) || /\[/.test(text) || text.split(/(?<=[a-z\d%)][.!])\s+(?=[A-Z])/).length > 1; if (skip) return pointA(raw, o);
+    if (o.now && Fix.pastTense(text)) o = { ...o, now: false };                  // whoever writes about a current job in the past stays in the past
+    const { lead } = Meaning.split(raw.trim()), pre = lead ? `**${lead}:** ` : '', t = Fix.english(text, (o.have || []).map(body)), p = pointA(t === text ? raw : pre + cap(t), o), done = Fix.whole(t.replace(/[.!]+$/, ''), o.role); p.src = raw.trim();
+    const head = x => x.match(/^\*\*[^*]+\*\* /)?.[0] || '', f = x => { const h = head(x); return x.split('\n').map((l, i) => (i ? '' : h) + Fix.after(t, i ? l : l.slice(h.length))).join('\n'); };
+    p.options = p.options.map(x => x.idea ? x : { ...x, text: f(x.text) });
+    if (Fix.finished(text)) { for (const x of p.options) if (x.why === 'Professional') x.why = 'Other words'; p.weak = false; p.done = true; }
+    if (done && !p.done) { const h = p.options.map(x => head(x.text)).find(Boolean) || pre, rest = p.options.filter(x => x.idea || !/^(?:Professional|Tidied)/.test(x.why) && !/^(?:Other|Strongest|Shows|Result|As two)/.test(x.why)); p.options = [{ text: h + done, why: 'Professional' }, ...rest]; p.half = false; p.weak ||= done !== text; }
+    else if (!p.done && !p.options.some(x => /^(?:Professional, as|Tidied)/.test(x.why)) && pre + f(cap(t)) !== raw.trim() && startsWithVerb(t)) { const k = p.options.findIndex(x => x.why === 'Professional'); p.options.splice(k + 1, 0, { text: (p.options.map(x => head(x.text)).find(Boolean) || pre) + f(cap(t)), why: 'Tidied' }); }
+    if (p.options.some(x => x.why === 'Professional') === false) { const k = p.options.findIndex(x => x.why === 'Tidied' && x.text.toLowerCase() !== raw.trim().toLowerCase()); if (k > -1) p.weak = true; }
+    for (const x of p.options) if (x.why === 'Professional' && p.options.some(y => y !== x && y.why === 'Tidied' && y.text === x.text)) x.why = 'Tidied';
+    p.options = p.options.filter((x, i, a) => x.text !== raw.trim() && a.findIndex(y => y.text === x.text) === i); return p;
+  }
+  function pointA(raw, o = {}) {
     const C = typeof Craft !== 'undefined' && !GERMAN.test(raw) && !/\[|\*\*/.test(raw) && raw.trim().split(/(?<=[a-z\d%)][.!])\s+(?=[A-Z])/).length < 2 ? Craft.before(Sense.type(raw.trim())) : null, done = p => { p.options = p.options.map(x => x.idea ? x : { ...x, text: x.text.split('\n').map(Craft.polish).join('\n') }).filter((x, i, a) => a.findIndex(y => y.text === x.text) === i); p.half = p.options.some(x => x.why === 'Professional') && Craft.rough(p.options.find(x => x.why === 'Professional').text); return p; };
     if (C?.two) { const l = C.two.map(x => { const p = point(x, { ...o, heads: false }); return (p.options.find(q => q.why === 'Professional') || p.options.find(q => q.why === 'Tidied'))?.text || cap(x); }); return done({ src: raw.trim(), notes: ['Two things in one sentence: clearer as separate points'], options: [{ text: l.join('\n'), why: 'Professional' }], weak: true, theme: Meaning.themeOf(l[0]), strength: Rewrite.strength(raw) }); }
     if (C?.base) {                                          // the whole sentence is known: the wording is finished
@@ -162,7 +176,7 @@ const Improve = (() => {
   const ONCE = /^(promoted|named|learned|learnt|won .*(award|prize|month|year)|completed (an? )?(apprenticeship|training|course|internship)|attended|joined|passed|graduated|chosen|selected)\b/i;
   const GOOD = /^(cut|reduce|raise|increase|improve|save|halve|double|triple|shorten|lower|grow|speed|boost)$/;
   const leads = l => l.map(t => V.get(body(tidy(t)).match(/^[a-z]+/i)?.[0].toLowerCase())).filter(Boolean);
-  const tidy = (t, o) => { const p = point(t, o); return p.options.find(x => x.why === 'Tidied')?.text || p.src; };
+  const tidy = (t, o) => { const p = point(t, o), x = p.options.find(x => x.why === 'Tidied')?.text; return x || (startsWithVerb(p.src) ? p.src : p.options.find(x => x.why === 'Professional')?.text || p.src); };
   const body = t => Meaning.split(t).text.replace(/\*\*/g, '');
   // Every point of a resume at once. Points that are already good stay as they are.
   function whole(d, { heads = false } = {}) {
@@ -170,7 +184,8 @@ const Improve = (() => {
     for (const s of d.sections) if (['work', 'projects', 'volunteer'].includes(s.kind) && !s.hidden) for (const it of s.items) {
       const l = Resume.lines(it.text), now = !it.to.trim() || /present|now|today|current/i.test(it.to);
       l.forEach((t, n) => {
-        const p = point(t, { now, role: it.role, heads: heads && l.length > 1 }); if (p.german || !p.strength) return; const text = body(t), rough = p.weak || !startsWithVerb(text) || p.notes.some(x => /corrected|Stiff|Filler|Plainer|directly/.test(x)) || p.strength.n < 4 && !p.lead;
+        const p = point(t, { now, role: it.role, have: l, heads: heads && l.length > 1 }); if (p.german || !p.strength) return; const text = body(t), rough = p.weak || !startsWithVerb(text) || p.notes.some(x => /corrected|Stiff|Filler|Plainer|directly/.test(x)) || p.strength.n < 4 && !p.lead;
+        if (p.done && !(heads && l.length > 1 && !p.lead && p.theme)) return;
         const best = p.options.find(x => /^Professional/.test(x.why)) && rough ? p.options.find(x => /^Professional/.test(x.why)) : p.options.find(x => x.why === 'Tidied'), after = best?.text || (heads && l.length > 1 && !p.lead && p.theme ? `**${p.theme}:** ${t}` : '');
         if (after && after !== t) out.push({ it: it.id, n, before: t, after, why: heads && !p.lead && Resume.bare(after).endsWith(Resume.bare(t)) ? 'Bold heading' : best?.why === 'Tidied' ? 'Clearer' : 'Professional' });
       });
@@ -197,12 +212,12 @@ const Improve = (() => {
   const list = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0] || '';
   // Lower case inside a sentence, except for names of languages and programs
   const PROPER = /^(German|English|French|Spanish|Italian|Polish|Turkish|Arabic|Russian|Dutch|Portuguese|Chinese|European|Excel|Word|Outlook|Python|Java|Linux|Windows|Figma|Shopify|Revit|Unity|Swift|Kotlin|Flutter|React|Angular|Vue|Ruby|Cisco|Docker|Kubernetes|Terraform|Git|Adobe|After Effects|Premiere|Procreate|Lightroom|Photoshop|Illustrator|Canva|Google|Microsoft|Oracle|Spark|Airflow|Selenium|Tableau|Power|Active Directory|Salesforce|Jira|Instagram|Facebook|Azure|Scrum|Kanban|Agile|Node|HubSpot)\b/;
-  const soft = s => /^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]+-?[A-Z]/.test(s) && !PROPER.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
+  const soft = s => typeof Fix !== 'undefined' && Fix.proper(s) ? Fix.names(s.toLowerCase().split(' ')[0]) + s.slice(s.split(' ')[0].length) : /^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]+-?[A-Z]/.test(s) && !PROPER.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
   const low = s => /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
   const CLICHE = /\b(hard[- ]?working|team player|results?[- ](driven|oriented)|highly motivated|self[- ]?(motivated|starter)|dynamic|passionate|go[- ]getter|detail[- ]oriented|proven track record|think outside the box|enthusiastic)\b/gi;
   function profile(d) {
     const jobs = d.sections.filter(s => s.kind === 'work' && !s.hidden).flatMap(s => s.items).filter(i => i.role.trim()), role = d.p.role.trim() || jobs[0]?.role.trim() || '[Job title]', n = years(jobs);
-    const skills = Resume.tags(d.sections.find(s => s.kind === 'skills' && !s.hidden)?.text || '').filter(x => !x.includes('[')).map(soft), sk = skills.length ? skills : ['[skill]', '[skill]'];
+    const skills0 = Resume.tags(d.sections.find(s => s.kind === 'skills' && !s.hidden)?.text || '').filter(x => !x.includes('[')), able = Answers.able(skills0).map(soft), skills = able, sk = skills.length ? skills : ['[skill]', '[skill]'];
     const edu = d.sections.find(s => s.kind === 'edu' && !s.hidden)?.items.find(i => i.role.trim())?.role.trim(), langs = d.sections.find(s => s.kind === 'langs' && !s.hidden)?.items.filter(i => i.name.trim() && !/a[12]|basic|beginner/i.test(i.level)).map(i => i.name.trim()) || [];
     const wins = jobs.flatMap(j => { const now = !j.to.trim() || /present|now|current/i.test(j.to); return Resume.lines(j.text).map(body).filter(t => !t.includes('[') && !GERMAN.test(t)).map(t => ({ t: tidy(t, { now: false, role: j.role }), j, now })); }).filter(x => startsWithVerb(x.t)).sort((a, b) => /\d/.test(b.t) - /\d/.test(a.t));
     const exp = n >= 1 ? `with ${n} year${n > 1 ? 's' : ''} of experience` : jobs.length ? 'with first work experience' : 'looking for a first role', win = wins[0], two = wins.find(x => x !== win && x.j !== win?.j) || wins[1], at = x => x.j.org.trim() ? ` at ${x.j.org.trim()}` : '';

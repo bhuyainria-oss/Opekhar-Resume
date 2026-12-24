@@ -7,7 +7,7 @@
 
   function part(s) {
     const f = R.KINDS[s.kind].form, items = s.items.filter(i => R.full(i) || i.name.trim());
-    if (f === 'entries') return items.length ? `<div class="${s.kind === 'projects' ? 'boxes' : 'list'}">${items.map(i => { const d = R.dates(i, doc.dates === 'typed' ? 'short' : doc.dates, doc.lang), o = i.role.trim() ? R.where(i) : i.place.trim(); return `<article>${d ? `<p class="when">${esc(d)}</p>` : ''}<div><h3>${esc(i.role || i.org)}</h3>${o ? `<p class="org">${esc(o)}</p>` : ''}${ul(i.text)}</div></article>`; }).join('')}</div>` : '';
+    if (f === 'entries') return items.length ? `<div class="${s.kind === 'projects' ? 'boxes' : 'list'}">${items.map(i => { const d = R.span(s, i, doc.dates === 'typed' ? 'short' : doc.dates, doc.lang), o = i.role.trim() ? R.where(i) : i.place.trim(); return `<article>${d ? `<p class="when">${esc(d)}</p>` : ''}<div><h3>${esc(i.role || i.org)}</h3>${o ? `<p class="org">${esc(o)}</p>` : ''}${ul(i.text)}</div></article>`; }).join('')}</div>` : '';
     if (f === 'tags') { const g = R.grouped(s.text), l = R.lines(s.text), chips = t => `<ul class="chips">${t.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`; return !l.length ? '' : g ? l.map(x => { const m = x.match(/^([^,:|]{2,45}):\s+(.*)$/); return m ? `<h3 class="small">${esc(m[1])}</h3>${chips(R.tags(m[2]))}` : chips(R.tags(x)); }).join('') : chips(R.tags(s.text)); }
     if (f === 'levels') return items.length ? `<ul class="langs">${items.map(i => `<li><b>${esc(i.name)}</b> <span>${esc(i.level)}</span></li>`).join('')}</ul>` : '';
     return R.lines(s.text).length ? ul(s.text) : '';

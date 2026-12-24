@@ -246,6 +246,8 @@ const Resume = (() => {
     return style === 'number' ? String(m + 1).padStart(2, '0') + '/' + y : new Date(+y, m, 15).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { month: style, year: 'numeric' }).replace('Sept', 'Sep');
   }
   const dates = (i, style = 'typed', lang = 'en') => [i.from, i.to].map(x => date(x, style, lang)).filter(Boolean).join(' – ');
+  // The newest job without an end date is the current one
+  const span = (s, i, style = 'typed', lang = 'en') => dates(s.kind === 'work' && i.from.trim() && !i.to.trim() && s.items.find(full) === i ? { ...i, to: lang === 'de' ? 'heute' : 'Present' } : i, style, lang);
   const where = i => [i.org, i.place].map(x => x.trim()).filter(Boolean).join(', ');
   const full = i => i.role.trim() || i.org.trim() || i.text.trim() || dates(i);
   function link(t) {
@@ -262,7 +264,7 @@ const Resume = (() => {
     if (form === 'entries') for (const i of s.items.filter(full)) {
       const q = `${k}.items.${s.items.indexOf(i)}`, l = lines(i.text), li = l.map((x, n) => at(q + '.text', l.length > 1 ? `<ul><li>${rich(x)}</li></ul>` : `<p>${rich(x)}</p>`, n));
       const swap = L.first === 'org' && i.org.trim() && i.role.trim(), a = swap ? i.org : i.role || i.org, o = swap ? [i.role, i.place] : i.role ? [i.org, i.place] : [i.place], under = o.map(x => x.trim()).filter(Boolean).join(T.plain ? ' | ' : ', ');
-      out.push(['', `<div class="eh" data-f="${q}.role"><span class="r">${esc(a)}</span>${dates(i) ? `<span class="d">${esc(dates(i, style, lang))}</span>` : ''}${under ? `<span class="o">${esc(under)}</span>` : ''}</div>${li[0] || ''}`]);
+      out.push(['', `<div class="eh" data-f="${q}.role"><span class="r">${esc(a)}</span>${dates(i) ? `<span class="d">${esc(span(s, i, style, lang))}</span>` : ''}${under ? `<span class="o">${esc(under)}</span>` : ''}</div>${li[0] || ''}`]);
       li.slice(1).forEach(x => out.push(['c', x]));
     }
     else if (form === 'tags' && grouped(s.text)) lines(s.text).forEach((x, n) => {
@@ -372,7 +374,7 @@ const Resume = (() => {
     for (const s of d.sections) {
       if (s.hidden) continue;
       const f = KINDS[s.kind].form, r = [];
-      if (f === 'entries') s.items.filter(full).forEach(i => r.push([i.role, where(i), dates(i, d.dates, d.lang)].filter(Boolean).join(' | '), ...lines(i.text).map(x => '- ' + x), ''));
+      if (f === 'entries') s.items.filter(full).forEach(i => r.push([i.role, where(i), span(s, i, d.dates, d.lang)].filter(Boolean).join(' | '), ...lines(i.text).map(x => '- ' + x), ''));
       else if (f === 'tags' && grouped(s.text)) r.push(...lines(s.text));
       else if (f === 'tags') r.push(tags(s.text).join(', '));
       else if (f === 'levels') r.push(s.items.filter(i => i.name.trim()).map(i => i.name + (i.level ? ` (${i.level})` : '')).join(', '));
@@ -388,7 +390,10 @@ const Resume = (() => {
   // Loads the web fonts a resume uses before measuring, otherwise page breaks land in the wrong place.
   const wants = d => [...new Set([d.font, d.font2 || TEMPLATES.find(t => t.id === d.tpl)?.k?.font2, 'Figtree'].filter(Boolean))].flatMap(f => [400, 700].map(w => `${w} 16px "${f}"`));
   const letters = d => [...new Set(JSON.stringify([d.p.name, d.p.role, d.p.city, d.summary, d.sections, d.letter]))].join('');
-  const has = d => { const t = letters(d); return wants(d).every(f => document.fonts.check(f, t)); };
-  const ready = d => d ? Promise.all(wants(d).map(f => document.fonts.load(f, letters(d)))).catch(() => {}) : ready(blank());
-  return { esc, uid, TEMPLATES, FILTERS, sameInWord, FONTS, WORD, COLORS, PICK, DIAL, PAPER, KINDS, ICONS, item, section, blank, sample, filledUp, clean, lines, tags, grouped, heading, dates, where, full, rich, bare, look, inSide, isShort, rank, onColor, inkColor, readOrder, pages, text, letterText, ready, has };
+  // Vietnamese, Cyrillic, Greek and signs such as → or ≥ come from a second style sheet, added when a text needs it
+  const HERE = document.currentScript?.src, MORE = /[‰µĈĉĔĕĜĝĤĥĦħĨĩĬĭĴĵŊŋŎŏŜŝŢţŦŧŨũŴŵŶŷĊċĠġ\u01a0\u01a1\u01af\u01b0\u0300-\u1fff\u2032\u2033\u2070-\u20ab\u20ad-\u2121\u2123-\u27ff]/; let extra = null;
+  const extras = d => { if (extra || !HERE || !MORE.test(letters(d))) return extra; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/fonts-more.css?v=20', HERE); return extra = new Promise(ok => { l.onload = ok; l.onerror = () => { extra = null; l.remove(); ok(); }; document.head.append(l); }); };
+  const has = d => { const t = letters(d); if (!extra && MORE.test(t)) return false; return wants(d).every(f => document.fonts.check(f, t)); };
+  const ready = async d => { d ||= blank(); await extras(d); await Promise.all(wants(d).map(f => document.fonts.load(f, letters(d)))).catch(() => {}); };
+  return { esc, uid, TEMPLATES, FILTERS, sameInWord, FONTS, WORD, COLORS, PICK, DIAL, PAPER, KINDS, ICONS, item, section, blank, sample, filledUp, clean, lines, tags, grouped, heading, dates, span, where, full, rich, bare, look, inSide, isShort, rank, onColor, inkColor, readOrder, pages, text, letterText, ready, has };
 })();

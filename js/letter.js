@@ -7,7 +7,7 @@ const Letter = (() => {
     // Points with numbers first, and nothing that is still unfinished
     const A = d.ad.trim() ? Adapt.read(d.ad, d.job) : null, fit = t => A?.enough ? Adapt.relevance(t, A) : 0;
     const best = j => R.lines(j.text).map(Improve.body).filter(t => !t.includes('[')).sort((a, b) => fit(b) + /\d/.test(b) * .8 - fit(a) - /\d/.test(a) * .8).slice(0, 2);
-    const skills = R.tags(d.sections.find(s => s.kind === 'skills' && !s.hidden)?.text || '').filter(x => !SOFTSKILL.test(x)).slice(0, 3), [a, b] = jobs, de = d.lang === 'de', who = i => { const r = i.role.split(/ \(|, | \| /)[0].trim(); return [de ? r : lowAll(r), i.org.split(' | ')[0].trim()]; };
+    const all = R.tags(d.sections.find(s => s.kind === 'skills' && !s.hidden)?.text || ''), skills = (d.lang === 'de' ? all.filter(x => !SOFTSKILL.test(x)) : Answers.able(all)).slice(0, 3), [a, b] = jobs, de = d.lang === 'de', who = i => { const r = i.role.split(/ \(|, | \| /)[0].trim(); return [de ? r : lowAll(r), /^(?:freelanc\w*|self[- ]?employed|own (?:shop|business|company|firm)|selbstst\S*|private (?:family|household)|family (?:farm|business)|various|n\/a|-)$/i.test(i.org.trim()) ? '' : i.org.split(' | ')[0].trim()]; };
     const date = new Date().toLocaleDateString(de ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), out = [];
     if (de) {
       out.push('Sehr geehrte Damen und Herren,', `die Stelle als ${role || '[Stelle]'} bei ${org || '[Firma]'} interessiert mich, weil [Ihr Grund].`);
@@ -17,7 +17,7 @@ const Letter = (() => {
       return { subject: `Bewerbung als ${role || '[Stelle]'}`, date, body: out.join('\n\n'), close: 'Mit freundlichen Grüßen', ...(d.letter.to.trim() ? {} : { to: org }) };
     }
     // Four ways to tell the same facts, so letters don't all sound alike. Short sentences, the strongest fact first.
-    const say = (t, now, r) => { const p = Improve.point(Improve.body(t), { now, role: r }), x = p.options.find(o => o.why === 'Professional') || p.options.find(o => o.why === 'Tidied'); return low(end((x?.text || Improve.body(t)).split('\n')[0])); };
+    const say = (t, now, r) => { const p = Improve.point(Improve.body(t), { now, role: r }), own = Improve.startsWithVerb(t) && !p.weak && !/^(?:did|made|got|had|put|talked|helped)\b/i.test(Improve.body(t)), x = !own && p.options.find(o => o.why === 'Professional') || p.options.find(o => o.why === 'Tidied'); return low(end((x?.text || Improve.body(t)).split('\n')[0])); };
     const listed = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0] || '', n = Improve.years(jobs), titled = /^(?:intern|working student|trainee|werkstudent|praktik)|&/i.test(role), job = (titled ? role : lowAll(role)) || '[job title]', firm = org || '[company]', an = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
     const nowA = a && (!a.to.trim() || /present|now|current/i.test(a.to)), L = a ? best(a).map(t => say(t, nowA, a.role)).filter(Improve.startsWithVerb) : [], [ra, oa] = a ? who(a) : [], atA = oa ? `At ${oa}, ` : a ? `As ${ra}, ` : '';
     const asked = A?.enough ? skills.filter(x => A.skills.some(k => k.toLowerCase() === x.toLowerCase())).map(low) : [], why = '[your real reason, such as a product, a place or a kind of work]', v0 = ((voice % 6) + 6) % 6, v = v0 % 4, open = [], studentIn = r => /^working student (?!in|for|as)/i.test(r) ? r.replace(/^working student /i, 'working student in ') : r;

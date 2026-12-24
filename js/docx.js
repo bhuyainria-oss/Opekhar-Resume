@@ -49,7 +49,7 @@ const Docx = (() => {
     function sectionTo(o, s, width, dark) {
       const f = R.KINDS[s.kind].form, before = o.length, q = dark ? { c: on } : {}, soft = dark ? { c: on } : { c: SOFT }; H(o, R.heading(s, d.lang), dark);
       if (f === 'entries') for (const i of s.items.filter(R.full)) {
-        const swap = L.first === 'org' && i.org.trim() && i.role.trim(), a = swap ? i.org : i.role || i.org, u = (swap ? [i.role, i.place] : i.role ? [i.org, i.place] : [i.place]).map(v => v.trim()).filter(Boolean).join(', '), when = R.dates(i, d.dates, d.lang), below = L.when === 'under' || width < 90;
+        const swap = L.first === 'org' && i.org.trim() && i.role.trim(), a = swap ? i.org : i.role || i.org, u = (swap ? [i.role, i.place] : i.role ? [i.org, i.place] : [i.place]).map(v => v.trim()).filter(Boolean).join(', '), when = R.span(s, i, d.dates, d.lang), below = L.when === 'under' || width < 90;
         o.push(par(run(a, { b: 1, ...q }) + (when && !below ? run(when, { tab: 1, ...soft, z: z(9.4) }) : ''), `<w:keepNext/><w:tabs><w:tab w:val="right" w:pos="${tw(width)}"/></w:tabs>${S(110, 0)}`));
         if (u) o.push(par(run(u, dark ? q : { c: '4A4653' }), S(0, 20))); if (when && below) o.push(par(run(when, { ...soft, z: z(9.4) }), S(0, 20)));
         const l = R.lines(i.text); l.forEach(t => l.length > 1 ? o.push(par(runs(t, q), `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>${S(0, 24)}`)) : P(o, t, q));

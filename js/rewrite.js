@@ -96,6 +96,7 @@ const Rewrite = (() => {
 
   // Returns the point as "verb first" text, or null when the sentence has none of the known shapes
   function shape(src, now) {
+    if (/^(?:document|record|report|review|monitor|plan|process|present|support|control|design|test|schedule|order|file) (?:the |all |your |our )?[a-z]+s$/i.test(src.trim())) return null;   // "Document measurements" already starts with the verb
     let inf0 = false;
     src = src.replace(/[.\s]+$/, ''); let t = src, why = ''; const set = (x, w) => { if (x && x !== t) { t = x; why ||= w; } };
     t = t.replace(LEADIN, '').replace(/^to (?=([a-z]+) )/i, (m, w) => V.get(w.toLowerCase()) === w.toLowerCase() ? (inf0 = true, '') : m); let tail = '';

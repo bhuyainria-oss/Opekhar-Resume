@@ -10,11 +10,14 @@ const Adapt = (() => {
   const SAME = ['customer service|client service', 'customers|clients', 'customer|client', 'Microsoft Office|MS Office|MS-Office', 'Microsoft Excel|MS Excel|Excel', 'stock control|inventory control', 'stock management|inventory management', 'staff|employees|team members', 'forklift licence|forklift license|forklift certificate', "driving licence|driver's license|driving license", 'recruiting|recruitment|talent acquisition', 'onboarding|induction', 'JavaScript|JS', 'InDesign|Adobe InDesign', 'Photoshop|Adobe Photoshop', 'Illustrator|Adobe Illustrator', 'SEO|search engine optimisation|search engine optimization', 'purchasing|procurement', 'phone|telephone', 'front desk|reception desk', 'care home|nursing home', 'pupils|students', 'mistakes|errors', 'parcels|packages', 'revenue|turnover', 'suppliers|vendors', 'shop|store', 'shops|stores', 'bookkeeping|book-keeping', 'user experience|UX', 'residents|elderly people', 'spreadsheets|Excel sheets', 'cash register|till', 'minute taking|taking minutes', 'invoices|bills', 'colleagues|co-workers|coworkers', 'website|web site', 'appointments|bookings', 'complaints|customer complaints', 'B2B|business-to-business', 'KPIs|key figures', 'travel booking|travel arrangements', 'diary management|calendar management', 'calendar planning|calendar management', 'team leadership|leading a team|people management', 'shift planning|staff scheduling|rota planning', 'hygiene rules|hygiene regulations|hygiene standards', 'quality checks|quality inspections', 'order picking|picking orders', 'goods inwards|goods receipt|incoming goods'].map(g => g.split('|'));
   const PLAINWORD = /^(customers?|staff|phone|pupils|mistakes|parcels|revenue|suppliers|shops?|residents|invoices|colleagues|website|appointments|complaints)$/;
   // ---------- reading the ad ----------
+  const plainly = s => words(s.replace(/\((?:[mwfdxhi*]\s*[/|]?\s*)+\)|\((?:all genders|gn)\)/gi, '')).join(' ');
   function read(ad, job = {}) {
     let kind = 'duty'; const lines = [];
     for (let l of ad.replace(/\r/g, '').split(/\n+|(?<=[.!?;])\s+(?=[A-Z])|\s*[•·▪●]\s*/)) {
       l = l.replace(/^[\s\-–*✓✔>]+/, '').trim(); if (!l) continue; const n = l.split(/\s+/).length, head = n <= 7 && (/[:?]$/.test(l) || !/[.,;]/.test(l));
       if (head) { const k = KIND.off.test(l) ? 'off' : KIND.need.test(l) ? 'need' : KIND.duty.test(l) ? 'duty' : ''; if (k) { kind = k; if (/:$/.test(l) || n <= 5) continue; } }
+      if (job.role && plainly(l) === plainly(job.role) || job.org && plainly(l).replace(/ (?:gmbh|ag|se|kg|inc|ltd)$/, '') === plainly(job.org).replace(/ (?:gmbh|ag|se|kg|inc|ltd)$/, '') || /^(?:job type|pay|salary|location|contract|start(?: date)?|reference|department|working hours|hours|posted|deadline|industry|employment type|seniority level)\s*:/i.test(l)) continue;
+      l = l.replace(/^[^\p{L}\p{N}(]+/u, '').replace(/ \((?:required|erforderlich)\)$/i, '').replace(/ (?:is|are) (?:essential|required|a must)$/i, ''); if (!l) continue;
       lines.push({ t: l.replace(/[.;,:]+$/, ''), kind: /\b(salary|holiday|vacation days|pension|discount|free (?:coffee|fruit|parking|drinks)|we offer|days off)\b/i.test(l) ? 'off' : kind });
     }
     const weight = new Map(), title = new Set(words(job.role || '').filter(w => w.length > 2 && !STOP.has(w)).map(W.key)), org = new Set(words(job.org || ''));
@@ -33,6 +36,10 @@ const Adapt = (() => {
     const freq = [...f].filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 14).map(x => x[0]);
     const has = w => all.includes(' ' + words(w).join(' ') + ' ') || words(w).every(x => st.has(stem(x)) || !/ /.test(w) && !A.skills.includes(w) && keys.has(W.key(x)));
     const pts = A.skills.length * 3 + freq.length, got = A.skills.filter(has).length * 3 + freq.filter(has).length;
+    if (!pts) {                                             // short ads without known skills: the lines themselves count
+      const l = map(d, A).filter(x => x.state !== 'soft'), w = { yes: 1, part: .5, no: 0 };
+      if (l.length) return { pct: Math.round(l.reduce((s, x) => s + w[x.state], 0) / l.length * 100), skills: [], freq: [], has, any: true, lines: true };
+    }
     return { pct: pts ? Math.round(got / pts * 100) : 0, skills: A.skills, freq, has, any: pts > 0 };
   }
 
@@ -75,14 +82,14 @@ const Adapt = (() => {
   const list = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0] || '', short = t => { t = R.bare(t); return t.length > 70 ? t.slice(0, 67).replace(/\s\S*$/, '') + '…' : t; };
   const find = (d, id) => d.sections.flatMap(s => s.items).find(i => i.id === id);
   const each = (d, f) => { d.summary = f(d.summary); for (const s of d.sections) { if (s.kind === 'skills' || s.kind === 'interests') s.text = f(s.text); for (const i of s.items) i.text = f(i.text); } };
-  const end = s => s.replace(/[.;,\s]+$/, '');
+  const end = s => s.replace(/[.;,\s]+$/, ''), bare = s => s.replace(/\s*\((?:[mwfdx]\s*[/|]?\s*)+\)/i, '').trim();
   function profile(d, A, sw) {
     const L = jobs(d); if (!L.length) return '';
     const n = Improve.years(L), role = d.job.role.trim(), same = Roles.match(role) && Roles.match(role) === Roles.match(d.p.role || L[0].role), who = same ? role : d.p.role.trim() || L[0].role.trim();
-    const own = d.sections.find(s => s.kind === 'skills' && !s.hidden)?.text || '', tags = R.tags(R.grouped(own) ? own.split('\n').filter(l => !/^\s*(?:languages?|certifi|courses?|training|interests|hobb|sprachen|zertifi)[^:]*:/i.test(l)).join('\n') : own).filter(x => !/[\[|]|\(.*\d{4}|\b[ABC][12]\b/.test(x)), sk = tags.map((t, i) => [swap(t, sw), relevance(t, A) + (A.skills.some(k => k.toLowerCase() === t.toLowerCase()) ? 5 : 0), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, 3).map(x => low(x[0]));
+    const own = d.sections.find(s => s.kind === 'skills' && !s.hidden)?.text || '', tags = R.tags(R.grouped(own) ? own.split('\n').filter(l => !/^\s*(?:languages?|certifi|courses?|training|interests|hobb|sprachen|zertifi)[^:]*:/i.test(l)).join('\n') : own).filter(x => !/[\[|]|\(.*\d{4}|\b[ABC][12]\b/.test(x)), sk = Answers.able(tags).map((t, i) => [swap(t, sw), relevance(t, A) + (A.skills.some(k => k.toLowerCase() === t.toLowerCase()) ? 5 : 0), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, 3).map(x => low(x[0]));
     const wins = L.flatMap((j, i) => R.lines(j.text).map(Improve.body).filter(t => !t.includes('[')).map(t => { const x = Improve.tidy(t, { now: false, role: j.role }); return { t: swap(Improve.tense(x, false), sw), j, r: relevance(t, A) + (/\d/.test(t) ? .5 : 0) - i * .15 }; })).filter(x => Improve.startsWithVerb(x.t) && x.t.split(' ').length < 26).sort((a, b) => b.r - a.r);
     const at = x => { const o = x.j.org.split(' | ')[0].trim(); return o && !new RegExp(`\\bat ${esc(o)}`, 'i').test(x.t) ? ` at ${o}` : ''; }, a = wins[0], b = wins.find(x => x !== a && x.r > .9 && x.j !== a?.j) || wins.find(x => x !== a && x.r > 1.2);
-    return [`${Improve.cap(who)}${n >= 1 ? ` with ${n} year${n > 1 ? 's' : ''} of experience` : ''}${sk.length ? `, skilled in ${list(sk)}` : ''}.`, a && `${Improve.cap(end(a.t))}${at(a)}.`, b && `${b.j === a.j ? 'Also ' + low(end(b.t)) : Improve.cap(end(b.t)) + at(b)}.`, role && d.job.org.trim() && `Keen to bring this experience to ${d.job.org.trim()}${same ? '' : ` as ${/^[aeiou]/i.test(role) ? 'an' : 'a'} ${low(role)}`}.`].filter(Boolean).join(' ');
+    return [`${Improve.cap(who)}${n >= 1 ? ` with ${n} year${n > 1 ? 's' : ''} of experience` : ''}${sk.length ? `, skilled in ${list(sk)}` : ''}.`, a && `${Improve.cap(end(a.t))}${at(a)}.`, b && `${b.j === a.j ? 'Also ' + low(end(b.t)) : Improve.cap(end(b.t)) + at(b)}.`, role && d.job.org.trim() && `Keen to bring this experience to ${d.job.org.trim()}${same ? '' : ` as ${/^[aeiou]/i.test(role) ? 'an' : 'a'} ${bare(role).split(' ').map(low).join(' ')}`}.`].filter(Boolean).join(' ');
   }
 
   // ---------- questions about what is missing ----------
@@ -90,13 +97,13 @@ const Adapt = (() => {
   function asks(d, A = read(d.ad, d.job)) {
     const { skills, has } = score(d, A), mine = new Set(words(R.text(d)).map(W.key)), out = [], tidy = (t, now) => Improve.point(t, { now, role: d.job.role }).options.find(o => o.why === 'Tidied')?.text || Improve.cap(t);
     for (const { t, kind } of A.real) {
-      if (kind !== 'duty') continue; const n = t.split(/\s+/).length; if (n < 2 || n > 34 || /[?!]|\b(we are|we're|our company|ideal|looking for|join us|located|based in|per week|full[- ]time|part[- ]time)\b/i.test(t)) continue;
+      if (kind !== 'duty') continue; const n = t.split(/\s+/).length; if (n < 2 || n > 34 || t === t.toUpperCase() || /^(?:you )?(?:will )?report(?:s|ing)? to\b|^(?:you )?(?:will )?work(?:ing)? (?:with|in) (?:a|our|the) team\b/i.test(t) || /[?!]|\b(we are|we're|our company|ideal|looking for|join us|located|based in|per week|full[- ]time|part[- ]time)\b/i.test(t)) continue;
       const s = t.replace(SOFT, '').replace(/^(?:be|been) (?=responsible|in charge)/i, ''), whole = tidy(s, false); if (/\b(you|your)\b/i.test(whole) || !Improve.startsWithVerb(whole)) continue;
       // one duty at a time: "managed contracts, organised events and trained staff"
       const parts = []; let at = 0; for (const m of whole.matchAll(/(?:,\s+(?:and\s+)?|\s+and\s+)([a-z]+)\b(?=\s+\w)/g)) if (!/^\w+,(?: \w+,)* and \w+ |^\w+ and \w+ /.test(whole) && Improve.V.has(m[1]) && (Improve.past(Improve.V.get(m[1])) === m[1] || Improve.V.get(m[1]) === m[1] && /^\s+(?:the |our |all |new |[a-z]{4,}s\b(?! (?:and|of|for|to|in)\b))/.test(whole.slice(m.index + m[0].length))) && whole.slice(at, m.index).split(' ').length > 1) { parts.push(whole.slice(at, m.index)); at = m.index + m[0].length - m[1].length; } parts.push(whole.slice(at));
       for (const y of parts.map(x => Improve.cap(Improve.tense(end(x.trim()), false)))) {
         const keys = [...W.bag(y)], miss = keys.filter(k => !mine.has(k)); if (keys.length < 2 || /, \w+$/.test(y) || y.split(' ').length > 14 || miss.length / keys.length < .5) continue;
-        const now = Improve.tense(y.replace(/^\w+/, w => { const v = Improve.V.get(w.toLowerCase()); return v ? Improve.cap(v) : w; }), true), p = Improve.point(y, { now: false, role: d.job.role });
+        const now = y.replace(/(^|, (?:and )?| and )([A-Za-z]+)\b/g, (m, a, w) => { const v = Improve.V.get(w.toLowerCase()); return v && (!a || Improve.past(v) === w.toLowerCase()) ? a + (a ? v : Improve.cap(v)) : m; }), p = Improve.point(y, { now: false, role: d.job.role });
         out.push({ kind: 'point', q: low(end(now)), text: p.options.find(o => o.why === 'Shows how much')?.text || (Meaning.ASK[p.theme]?.[0] ? `${y}${/^(about|\[|up to|covering)/.test(Meaning.ASK[p.theme][0]) ? ',' : ''} ${Meaning.ASK[p.theme][0]}` : y), w: relevance(y, A) });
       }
     }

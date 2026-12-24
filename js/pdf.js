@@ -18,8 +18,14 @@ const Pdf = (() => {
     }
     return { buf, em, box: box.map(v => v * 1000 / em), asc: asc * 1000 / em, desc: desc * 1000 / em, width, map, count, used: new Map() };
   }
+  // Letters outside the main files, in the same order as css/fonts-more.css
+  const NONE = ['DM Sans', 'Figtree', 'Gabarito', 'Jost', 'Lato', 'Libre Baskerville', 'PT Serif', 'Poppins', 'Rubik'], base2 = f => Resume.FONTS.indexOf(f) >= Resume.FONTS.indexOf('Source Serif') ? 'tinos' : 'arimo';
+  const more = (f, u) => [...(u === 0x9F3 ? ['taka'] : u >= 0x370 && u < 0x400 ? [base2(f) + '-greek'] : u >= 0x400 && u < 0x530 ? [base2(f) + '-cyrillic', base2(f) + '-cyrillic-ext'] : u < 0x250 || u >= 0x300 && u < 0x370 || u >= 0x1E00 && u < 0x1F00 || u === 0x20AB ? [(NONE.includes(f) ? base2(f) : FILES[f]) + '-vietnamese'] : []), 'signs'];
   function load(family, weight, set) {
-    if (!FULL.includes(family)) weight = weight < 600 ? 400 : 700; const key = `${FILES[family]}-${set}-${weight}`;
+    if (set.file) { const w = weight < 600 ? 400 : 700; return fetched(`${set.file}-${w}`); }
+    if (!FULL.includes(family)) weight = weight < 600 ? 400 : 700; return fetched(`${FILES[family]}-${set}-${weight}`);
+  }
+  function fetched(key) {
     if (!cache.has(key)) cache.set(key, fetch(new URL(`../fonts/pdf/${key}.ttf`, base)).then(r => { if (!r.ok) throw Error('font'); return r.arrayBuffer(); }).then(parse).catch(e => { cache.delete(key); throw e; }));
     return cache.get(key);
   }
@@ -51,7 +57,7 @@ const Pdf = (() => {
   }
 
   // ---------- reading one page ----------
-  async function read(sheet, doc) {
+  async function read(sheet, doc, left) {
     const O = sheet.getBoundingClientRect(), H = O.height, W = O.width, MM = 96 / 25.4, bg = [], runs = [], dots = [], links = [], photos = [], at = e => { const r = e.getBoundingClientRect(); return { x: r.left - O.left, y: r.top - O.top, w: r.width, h: r.height }; };
     const main = color(doc.color.replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a, 16)}, ${parseInt(b, 16)}, ${parseInt(c, 16)})`)), box = (c, ...a) => { if (c) bg.push(rgb(c) + '\n' + shape(...a, H) + ' f'); }, tri = (c, p) => bg.push(rgb(c) + '\n' + p.map(([x, y], i) => `${n(x * PT)} ${n((H - y) * PT)} ${i ? 'l' : 'm'}`).join('\n') + ' h f');
     const T = sheet.className, head = sheet.querySelector('header');
@@ -84,7 +90,9 @@ const Pdf = (() => {
         range.setStart(t, off); range.setEnd(t, off += ch.length); const l = range.getClientRects(), r = l[l.length - 1];
         if (!r || (!r.width && /\s/.test(ch))) continue;
         if (!run || Math.abs(r.top - run.top) > 2) { run = { top: r.top, h: r.height, y: r.top - O.top, size, weight, family: (cs.fontFamily.match(/^"?([^",]+)/) || [])[1] || doc.font, color: color(cs.color) || [0, 0, 0], el, c: [] }; runs.push(run); }
-        const s = cs.textTransform === 'uppercase' ? ch.toUpperCase() : ch; run.c.push({ s: /\s/.test(s) ? ' ' : s, x: r.left - O.left, w: r.width });
+        if (/[\u00ad\u200b-\u200d\u2060\ufe00-\ufe0f\ufeff]/.test(ch)) continue;                    // marks nobody sees
+        if (/\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}/u.test(ch) && ch.codePointAt(0) > 0xFFFF) { left.add(ch); continue; }   // small coloured pictures are left out
+        const s = ch === '\u2010' || ch === '\u2011' ? '-' : /[\ufb00-\ufb06]/.test(ch) ? ch.normalize('NFKC') : cs.textTransform === 'uppercase' ? ch.toUpperCase() : ch; run.c.push({ s: /\s/.test(s) ? ' ' : s, x: r.left - O.left, w: r.width });
       }
     }
     return { W, H, bg, runs, links, photos };
@@ -96,12 +104,12 @@ const Pdf = (() => {
 
   // ---------- writing the file ----------
   async function make(doc, view = 'resume') {
-    await Resume.ready(doc); const stage = document.createElement('div'); stage.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;z-index:-1;pointer-events:none'; stage.setAttribute('aria-hidden', 'true');
+    await Resume.ready(doc); const left = new Set(); const stage = document.createElement('div'); stage.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;z-index:-1;pointer-events:none'; stage.setAttribute('aria-hidden', 'true');
     const sheets = Resume.pages(doc, view); stage.append(...sheets); document.body.append(stage); let P;
-    try { P = []; for (const s of sheets) { const q = await read(s, doc); for (const f of q.photos) f.img = await jpeg(f.e); P.push(q); } } finally { stage.remove(); }
+    try { P = []; for (const s of sheets) { const q = await read(s, doc, left); for (const f of q.photos) f.img = await jpeg(f.e); P.push(q); } } finally { stage.remove(); }
 
     const fonts = new Map();                                 // font key -> font data
-    const pick = async (family, weight, ch) => { const u = ch.codePointAt(0); for (const set of ['latin', 'latin-ext']) { const f = await load(family, weight, set); if (f.map.has(u)) { const key = family + set + weight; if (!fonts.has(key)) fonts.set(key, { ...f, used: new Map(), id: 'F' + fonts.size, name: `${FILES[family]}-${weight}${set === 'latin' ? '' : 'x'}` }); return fonts.get(key); } } const e = Error('letters'); e.ch = ch; throw e; };
+    const pick = async (family, weight, ch) => { const u = ch.codePointAt(0); for (const set of ['latin', 'latin-ext', ...more(family, u).map(file => ({ file }))]) { const f = await load(family, weight, set); if (f.map.has(u)) { const key = set.file ? set.file + (weight < 600 ? 4 : 7) : family + set + weight; if (!fonts.has(key)) fonts.set(key, { ...f, used: new Map(), id: 'F' + fonts.size, name: set.file ? `${set.file}-${weight < 600 ? 400 : 700}` : `${FILES[family]}-${weight}${set === 'latin' ? '' : 'x'}` }); return fonts.get(key); } } const e = Error('letters'); e.ch = ch; throw e; };
 
     const obj = [null], parts = [], add = body => obj.push(body) - 1, stream = async (dict, bytes, raw) => { const z = raw ? null : await flate(bytes); return add({ dict: `${dict}${z ? ' /Filter /FlateDecode' : ''} /Length ${(z || bytes).length}`, bytes: z || bytes }); };
     const catalog = add(''), tree = add(''), root = add(''), docEl = add(''), res = add(''), pageIds = P.map(() => add('')), kids = [], parents = [], images = [];
@@ -155,7 +163,7 @@ const Pdf = (() => {
     put('%PDF-1.7\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
     for (let i = 1; i < obj.length; i++) { where[i] = size; const o = obj[i]; put(`${i} 0 obj\n`); if (o.bytes) { put(`<< ${o.dict} >>\nstream\n`); put(o.bytes); put('\nendstream'); } else put(o); put('\nendobj\n'); }
     const start = size; put(`xref\n0 ${obj.length}\n0000000000 65535 f \n${where.slice(1).map(w => String(w).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${obj.length} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${start}\n%%EOF\n`);
-    return new Blob(parts, { type: 'application/pdf' });
+    return Object.assign(new Blob(parts, { type: 'application/pdf' }), { left: [...left] });
   }
   // Fetches the embedded fonts early, so a PDF also works later without a connection
   const warm = doc => { const T = Resume.TEMPLATES.find(t => t.id === doc.tpl); for (const f of new Set([doc.font, doc.font2 || T?.k?.font2 || doc.font])) for (const w of FULL.includes(f) ? [400, 600, 700, 800] : [400, 700]) load(f, w, 'latin').catch(() => {}); };
