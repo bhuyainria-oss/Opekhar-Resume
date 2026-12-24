@@ -4,4 +4,4 @@ const CLOUD = { url: 'https://sfhnnzyizlqqjqntgqdn.supabase.co', key: 'sb_publis
   more: false };   // true once the database has the tables for job links, view counts and personal pages (migration 20261224070000)
 // Shown on the Impressum and privacy pages. German law asks for a full name, a postal address (no PO box),
 // an email address and a second quick way to reach you, such as a phone number.
-const OWNER = { name: '', street: '', city: '', country: 'Germany', email: '', phone: '' };
+const OWNER = { name: 'Zubaer Ahmed', street: '', city: '', country: 'Germany', email: '', phone: '' };
