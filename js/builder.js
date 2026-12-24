@@ -3,12 +3,11 @@
   const TABS = [['content', 'Content', 'Content', 'custom'], ['design', 'Design', 'Design', 'skills'], ['letter', 'Cover letter', 'Letter', 'mail'], ['check', 'Check', 'Check', 'certs'], ['match', 'Job match', 'Match', 'work'], ['tracker', 'Tracker', 'Tracker', 'projects']];
   const PLAIN = { font2: '', ns: 1, hs: 1, ps: 1, sw: 1, ...Object.fromEntries(Object.entries(R.PICK).filter(([k]) => k !== 'dates' && k !== 'foot').map(([k, v]) => [k, v[0]])) };
   const styleOf = T => ({ tpl: T.id, color: T.color, font: T.font, ...PLAIN });          // everything a template brings along
-  const STAGES = ['Saved', 'Applied', 'Interview', 'Offer', 'Closed'];
   const STARTERS = ['Reduced [problem] by [number]% by [what you did]', 'Led a team of [number] to deliver [result]', 'Handled [number] [customers, orders or cases] a [day or week]', 'Trained [number] new colleagues in [topic]', 'Introduced [tool or process], saving [time or cost]', 'Planned and ran [event or project] for [audience]'];
 
   // ---------- storage ----------
   // at / gone / jobsAt: when each thing was last edited or deleted here. Syncing keeps the newest version.
-  const cleanJob = j => { const t = (k, n = 300) => String(j?.[k] ?? '').slice(0, n); return { id: R.uid(), role: t('role'), org: t('org'), stage: STAGES.includes(j?.stage) ? j.stage : 'Saved', date: t('date', 40), url: /^https?:\/\//i.test(t('url', 1000)) ? t('url', 1000) : '', due: /^\d{4}-\d\d-\d\d$/.test(t('due')) ? t('due') : '', note: t('note', 3000), doc: /^\w{3,20}$/.test(t('doc')) ? t('doc') : '' }; };
+  const cleanJob = Track.clean;
   const times = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => /^\w{3,20}$/.test(k) && Number.isFinite(v)));
   const fresh = () => ({ cur: '', docs: [], jobs: [], example: true, guide: null, keep: false, owner: '', at: {}, gone: {}, jobsAt: 0 });
   let store = fresh();
@@ -34,7 +33,7 @@
     remember();
     try { localStorage.setItem(KEY, JSON.stringify(store)); $('saved').textContent = 'Saved on this device'; }
     catch { $('saved').textContent = 'Not saved. Download a backup.'; }
-    if (edits) afterSave();
+    if (edits) { afterSave(); Helper.soon(); }
   };
 
   // ---------- changes, undo ----------
@@ -87,8 +86,6 @@
     else body = area(K.form === 'tags' ? 'Separate with commas. Or one group per line, such as "MS Office: Excel, Word"' : 'Text', at + '.text', '', 3) + (s.kind === 'skills' && myRole() ? (l => l.length ? `<p class="hint" style="margin-top:10px">Common for ${esc(myRole().name.toLowerCase())}:</p><div class="chips">${l.map(x => `<button type="button" data-a="skill" data-s="${i}" data-k="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>` : '')(R.tags(myRole().skills).filter(x => !R.tags(s.text).some(y => y.toLowerCase() === x.toLowerCase()))) : '');
     return `<section class="sec ${s.hidden ? 'off' : ''}" data-n="${i}"><header>${act('grip', 'Drag to reorder', '⠿').replace('class="ic"', 'class="ic grip"')}<input id="f-t-${s.id}" aria-label="Section heading" data-p="${at}.title" value="${esc(s.title)}" placeholder="${esc(K[doc.lang])}">${i ? act('sup', 'Move section up', '↑', `data-s="${i}"`) : ''}${i < doc.sections.length - 1 ? act('sdown', 'Move section down', '↓', `data-s="${i}"`) : ''}${act('smenu', 'Section options', '⋯', `data-s="${i}"`)}</header>${s.hidden ? '<p class="hint">Hidden. It stays here but not on the page.</p>' : ''}${body}</section>`;
   }
-  const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
-  const nice = s => new Date(s + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   const newJob = (role, org, doc = '', url = '') => cleanJob({ role, org, doc, url, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) });
   // New ideas while somebody is still typing in the form: only the ideas are drawn again
   // "Wind turbine technician" is no car mechanic: the own library only counts when the title shares a word with it
@@ -122,8 +119,7 @@
     letter: () => `${note()}<h2>Cover letter</h2><p class="hint">It uses your name, contact details and design.</p><div style="margin-bottom:16px"><button type="button" class="btn alt" data-a="draft">${doc.letter.body.trim() ? 'Write it differently' : 'Draft from my resume'}</button></div><div class="f">${area('To', 'letter.to', 'Name\nCompany\nCity', 3)}${inp('Date', 'letter.date', { ph: new Date().toLocaleDateString(doc.lang === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) })}${inp('Subject', 'letter.subject')}${area('Letter', 'letter.body', 'Dear…', 15)}${inp('Closing', 'letter.close', { ph: 'Kind regards', w: 1 })}</div>`,
     check: () => `<h2>Resume check</h2><div id="score">${scoreHTML()}</div><h3>What screening software reads</h3><p class="hint">The text of your PDF in its real order. If something looks out of place here, try a one-column template.</p><pre id="plain" class="plain" tabindex="0">${esc(R.readOrder(doc))}</pre>`,
     match: () => `<h2>Job match</h2><p class="hint">Paste a job ad. You see what your resume leaves out, and the builder can fit your resume to it.</p>${CLOUD.more ? `<form id="linkform" class="linkrow" novalidate><label>Link to the job ad<input id="f-job-url" data-p="job.url" type="url" inputmode="url" placeholder="https://" value="${esc(doc.job.url)}" autocomplete="off"></label><button class="btn alt" id="getad">Get the ad</button></form><p class="hint" id="admsg" role="status">Or paste the text below.</p>` : ''}<div class="f n">${inp('Job title', 'job.role')}${inp('Company', 'job.org')}${area('Job ad', 'ad', '', 8)}</div><div class="st" style="margin-top:14px"><button type="button" class="btn" data-a="adapt">Adapt my resume to this ad</button><button type="button" class="add" data-a="tailor">Only make a copy for this job</button></div><div id="match" style="margin-top:18px"></div><h3 style="margin-top:26px">Invited?</h3><p class="hint">Questions you can expect, from the ad and your own resume. Practise your answers here.</p><div class="row2"><button type="button" class="btn alt" data-a="talk">Practise the interview</button><button type="button" class="add" data-a="mail">Write a short message</button></div>`,
-    tracker: () => `<h2>Applications</h2><form id="jobform" class="f n" style="max-width:760px;align-items:end"><label>Job title<input id="j-role" required maxlength="150"></label><label>Company<input id="j-org" maxlength="150"></label><button class="btn w" style="justify-self:start">Add job</button></form>
-      <div class="board" tabindex="0" role="region" aria-label="Applications by stage">${STAGES.map(s => { const l = store.jobs.filter(j => j.stage === s); return `<div><h3>${s} (${l.length})</h3>${l.map(j => `<div class="card"><b>${esc(j.role)}</b>${j.org ? `<span>${esc(j.org)}</span>` : ''}<small>Added ${esc(j.date)}</small>${j.due ? `<small class="${j.due <= today() && s !== 'Closed' ? 'err' : ''}">Next step ${nice(j.due)}</small>` : ''}${j.note ? `<small class="cut">${esc(j.note)}</small>` : ''}${store.docs.some(d => d.id === j.doc) ? `<button type="button" class="add" data-a="jdoc" data-k="${j.doc}">Open resume</button>` : ''}<select id="j-${j.id}" data-job="${j.id}" aria-label="Stage">${STAGES.map(x => `<option ${x === s ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="add" data-a="jedit" data-k="${j.id}">Details</button></div>`).join('')}</div>`; }).join('')}</div>`
+    tracker: () => track.html()
   };
 
   // ---------- design controls ----------
@@ -226,11 +222,10 @@
   $('form').addEventListener('change', e => {
     if (/\.role$/.test(e.target.dataset.p || '')) ideasNow();
     const t = e.target;
-    if (t.dataset.job) { store.jobs.find(j => j.id === t.dataset.job).stage = t.value; persist(); form(); }
-    else if (t.id === 'keep') { store.keep = t.checked; persist(); thumbs(); }
+    if (t.id === 'keep') { store.keep = t.checked; persist(); thumbs(); }
     else if (tab === 'design' && t.dataset.p) { commit(); if (t.dataset.p === 'font2') Pdf.warm(doc); if (t.dataset.p === 'color') $('form').querySelectorAll('.sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === doc.color)); }
   });
-  $('form').addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'linkform') return getAd(); const role = $('j-role').value.trim(); if (!role) return; store.jobs.push(newJob(role, $('j-org').value.trim())); persist(); form(); $('j-role').focus(); });
+  $('form').addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'linkform') return getAd(); if (e.target.id !== 'jobform') return; const role = $('j-role').value.trim(); if (!role) return; store.jobs.push(newJob(role, $('j-org').value.trim())); persist(); form(); $('j-role').focus(); });
   $('form').addEventListener('toggle', e => { const d = e.target; if (d.dataset.id) open[d.open ? 'add' : 'delete'](d.dataset.id); }, true);
   const swap = (l, a, b) => { [l[a], l[b]] = [l[b], l[a]]; };
   $('form').addEventListener('click', e => {
@@ -253,8 +248,6 @@
     if (a === 'todesign') return go('design');
     if (a === 'getad') return getAd();
     if (a === 'smenu') { const x = S[s], T = R.TEMPLATES.find(t => t.id === doc.tpl); return show(`<h2>${esc(R.heading(x, doc.lang))}</h2><div class="st"><button class="btn alt" data-m="hide" data-s="${s}">${x.hidden ? 'Show on the page' : 'Hide from the page'}</button>${T.side ? `<button class="btn alt" data-m="col" data-s="${s}">Move to the ${R.inSide(doc, x) ? 'main' : 'side'} column</button>` : ''}<button class="btn alt" data-m="del" data-s="${s}">Delete section</button><button class="btn alt" data-d="close">Cancel</button></div>`); }
-    if (a === 'jedit') return jobCard(store.jobs.find(j => j.id === k));
-    if (a === 'jdoc') { const d = store.docs.find(x => x.id === k); if (d) { tab = 'content'; view = 'resume'; switchTo(d); } return; }
     if (a === 'bold') return bold($(b.dataset.k));
     if (a === 'tailor') return tailor();
     if (a === 'adapt') return adapt();
@@ -390,10 +383,10 @@
     $('t-next').onclick = () => answer(l, (n + 1) % l.length); $('t-all').onclick = talk;
   }
   const copyText = async (t, b) => { let ok = true; try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; D.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); } const was = b.textContent; b.textContent = ok ? 'Copied' : 'Copying was blocked'; setTimeout(() => { if (b.isConnected) b.textContent = was; }, 2000); };
-  function messages(k = -1) {
-    const l = Interview.messages(doc); if (k < 0) { show(`<h2>Write a short message</h2><p>Ready to send once you have filled in the [brackets].</p><div class="opts">${l.map((x, i) => `<button type="button" data-q="${i}">${x[0]}</button>`).join('')}</div><button type="button" class="btn alt" data-d="close">Cancel</button>`); $('dbody').querySelectorAll('[data-q]').forEach(b => { b.onclick = () => messages(+b.dataset.q); }); return; }
+  function messages(k = -1, who = doc) {
+    const l = Interview.messages(who); if (k < 0) { show(`<h2>Write a short message</h2><p>Ready to send once you have filled in the [brackets].</p><div class="opts">${l.map((x, i) => `<button type="button" data-q="${i}">${x[0]}</button>`).join('')}</div><button type="button" class="btn alt" data-d="close">Cancel</button>`); $('dbody').querySelectorAll('[data-q]').forEach(b => { b.onclick = () => messages(+b.dataset.q, who); }); return; }
     const [t, subject, body] = l[k]; show(`<h2>${t}</h2><div class="st"><label>Subject<input id="g-s" value="${esc(subject)}"></label><label>Message<textarea id="g-b" rows="13">${esc(body)}</textarea></label></div><div class="row2" style="margin-top:14px"><button type="button" class="btn" id="g-copy">Copy</button><button type="button" class="btn alt" id="g-mail">Open in my mail app</button><button type="button" class="add" id="g-back">Other messages</button></div>`); D.scrollTop = 0;
-    $('g-copy').onclick = e => copyText($('g-b').value, e.target); $('g-mail').onclick = () => { location.href = `mailto:?subject=${encodeURIComponent($('g-s').value)}&body=${encodeURIComponent($('g-b').value)}`; }; $('g-back').onclick = () => messages();
+    $('g-copy').onclick = e => copyText($('g-b').value, e.target); $('g-mail').onclick = () => { location.href = `mailto:?subject=${encodeURIComponent($('g-s').value)}&body=${encodeURIComponent($('g-b').value)}`; }; $('g-back').onclick = () => messages(-1, who);
   }
   // The next step as a calendar file, with a reminder the evening before
   function calendar(j) {
@@ -402,13 +395,19 @@
   }
   const isNow = it => !it.to.trim() || /present|now|today|current|heute/i.test(it.to);
   const addSkill = k => { let q = doc.sections.find(x => x.kind === 'skills'); if (!q) doc.sections.push(q = R.section('skills')); const l = R.tags(q.text); if (!l.some(x => x.toLowerCase() === k.toLowerCase())) q.text = R.grouped(q.text) ? q.text.trimEnd() + ', ' + k : [...l, k].join(', '); };
-  function jobCard(j) {
-    show(`<h2>${esc(j.role)}</h2><form id="jobedit" class="st"><label>Job title<input id="k-role" value="${esc(j.role)}" maxlength="300" required></label><label>Company<input id="k-org" value="${esc(j.org)}" maxlength="300"></label><label>Link to the ad<input id="k-url" type="url" value="${esc(j.url)}" placeholder="https://"></label><label>Next step on<input id="k-due" type="date" value="${esc(j.due)}"></label><label>Notes<textarea id="k-note" rows="4" maxlength="3000">${esc(j.note)}</textarea></label><button class="btn">Save</button>${j.url ? `<a class="btn alt" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">Open the ad</a>` : ''}${j.due ? '<button type="button" class="btn alt" id="k-cal">Add to my calendar</button>' : ''}${store.docs.some(d => d.id === j.doc) ? '<button type="button" class="btn alt" id="k-talk">Practise the interview</button>' : ''}<button type="button" class="btn alt" id="k-del">Remove from tracker</button></form>`);
-    $('jobedit').onsubmit = e => { e.preventDefault(); Object.assign(j, { ...cleanJob({ ...j, role: $('k-role').value.trim(), org: $('k-org').value.trim(), url: $('k-url').value.trim(), due: $('k-due').value, note: $('k-note').value }), id: j.id }); D.close(); persist(); form(); };
-    if ($('k-cal')) $('k-cal').onclick = () => calendar(j);
-    if ($('k-talk')) $('k-talk').onclick = () => { const d = store.docs.find(x => x.id === j.doc); D.close(); if (d !== doc) switchTo(d); if (!doc.job.role.trim()) Object.assign(doc.job, { role: j.role, org: j.org }); talk(); };
-    $('k-del').onclick = () => { store.jobs = store.jobs.filter(x => x !== j); D.close(); persist(); form(); };
+  const useDoc = j => { const d = store.docs.find(x => x.id === j.doc); D.close(); if (d && d !== doc) switchTo(d); if (!doc.job.role.trim()) Object.assign(doc.job, { role: j.role, org: j.org }); };
+  const track = Track.make({ jobs: () => store.jobs, setJobs: l => { store.jobs = l; }, docs: () => mine(), persist: () => persist(), redraw: () => { if (tab === 'tracker') form(); }, show: h => show(h), close: () => D.close(), save: (b, n) => save(b, n), calendar,
+    openDoc: id => { const d = store.docs.find(x => x.id === id); if (d) { tab = 'content'; view = 'resume'; switchTo(d); } }, talk: j => { useDoc(j); talk(); }, message: j => messages(-1, { ...(store.docs.find(x => x.id === j.doc) || doc), job: { role: j.role, org: j.org, url: j.url } }), forms: id => formHelp(store.docs.find(d => d.id === id) || doc) });
+
+  // ---------- application forms: the browser extension on a computer, a copy list everywhere ----------
+  function formHelp(d = doc) {
+    const phone = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches, G = Fields.sheet(d), all = mine();
+    const ext = Helper.on() ? '<p class="ok-text">The Opekhar extension is connected. Open the application form, click the Opekhar icon in your browser and choose "Fill in this page".</p>' : phone ? '<p class="hint">On a computer, the Opekhar extension can fill in the whole form. <a href="autofill.html">How it works</a></p>' : '<p><a class="btn" href="autofill.html" target="_blank" rel="noopener">Get the extension that fills in forms</a></p>';
+    show(`<h2>Fill in an application form</h2>${ext}<p>Or tap a line to copy it, then paste it into the form.</p>${all.length > 1 ? `<label>From this resume<select id="c-doc">${all.map(x => `<option value="${x.id}" ${x === d ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</select></label>` : ''}${G.length ? G.map(([t, l], g) => `<h3>${esc(t)}</h3><div class="copies">${l.map(([n, v], i) => `<button type="button" data-g="${g}" data-i="${i}"><small>${n}</small><span>${esc(v)}</span></button>`).join('')}</div>`).join('') : '<p class="hint">This resume is still empty.</p>'}<p id="c-ok" class="skip" role="status"></p><button type="button" class="btn alt" data-d="close" style="margin-top:16px">Done</button>`); D.scrollTop = 0;
+    if ($('c-doc')) $('c-doc').onchange = e => formHelp(store.docs.find(x => x.id === e.target.value));
+    $('dbody').querySelectorAll('.copies button').forEach(b => { b.onclick = async () => { const [n, v] = G[b.dataset.g][1][b.dataset.i], s = b.querySelector('small'); await copyText(v, s); b.classList.add('got'); $('c-ok').textContent = n + ' copied'; }; });
   }
+  const mine = () => store.docs.filter(d => !(store.example && d.title === 'Example resume'));
 
   // ---------- wording help: one point at a time, nothing changes without a tap ----------
   let job = null;
@@ -566,8 +565,8 @@
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try {
       const o = JSON.parse(await f.text()); if (!Array.isArray(o.docs) || !o.docs.length) throw 0;
-      const l = o.docs.map(d => ({ ...R.clean(d), id: R.uid() })); store.docs.push(...l);
-      (Array.isArray(o.jobs) ? o.jobs : []).forEach(j => store.jobs.push(cleanJob(j)));
+      const l = o.docs.map(d => ({ ...R.clean(d), id: R.uid() })), ids = new Map(o.docs.map((d, i) => [d?.id, l[i].id])); store.docs.push(...l);
+      (Array.isArray(o.jobs) ? o.jobs : []).forEach(j => store.jobs.push({ ...cleanJob({ ...j, doc: ids.get(j?.doc) || '' }), id: R.uid() }));   // jobs stay linked to their resume
       store.example = false; switchTo(l[0]);
     } catch { say('That file could not be opened', 'Choose a backup file saved from this site.'); }
   };
@@ -603,12 +602,12 @@
       const next = store.docs.find(d => d.id === cur) || store.docs[0];
       remember();
       if (docs.length && D.open && $('w-grid')) D.close();
-      if (next.id !== cur || redraw) { doc = next; base = JSON.stringify(doc); past = []; future = []; persist(); all(); } else persist();
+      if (next.id !== cur || redraw) { doc = next; base = JSON.stringify(doc); past = []; future = []; persist(); all(); } else persist(); Helper.soon();
     },
     // Puts an earlier version in place of the current one. Undo brings the newer one back.
     replace(d) { commit(); const n = { ...R.clean(d), id: doc.id }; store.docs[store.docs.indexOf(doc)] = n; doc = n; commit(); all(); },
     // Empties this device, used when someone signs out.
-    reset() { store = fresh(); store.docs = [R.sample()]; doc = store.docs[0]; base = JSON.stringify(doc); past = []; future = []; open.clear(); remember(); persist(); all(); }
+    reset() { store = fresh(); store.docs = [R.sample()]; doc = store.docs[0]; base = JSON.stringify(doc); past = []; future = []; open.clear(); remember(); persist(); all(); Helper.soon(0); }
   };
-  R.ready(doc).then(() => { all(); Pdf.warm(doc); });
+  R.ready(doc).then(() => { all(); Pdf.warm(doc); Helper.start(mine); });
 }

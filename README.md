@@ -17,7 +17,9 @@ A free resume and cover letter builder. It works without an account. Signing in 
 - View of the text screening software reads
 - Works offline and installs to the home screen
 - Several resumes, with copy, backup and restore
-- Resume check, job ad word match and an application tracker
+- Resume check and job ad word match
+- Application tracker: board with drag and drop, sortable list, search, filters, and statistics by week, resume and job site
+- Browser extension that fills in application forms, and a copy list for phones
 - One-tap PDF with real text, links and headings for screen readers, plus plain text and a Word file that keeps the template's look
 - Section headings in English or German
 - Optional accounts, by invitation only: sync between devices, earlier versions, share links that can be turned off, password links, account deletion
@@ -44,6 +46,9 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and home screen install |
 | `js/pdf.js`, `fonts/pdf/` | PDF export: copies the browser's layout, embeds the fonts, no library |
 | `js/docx.js` | Word export: header bands, side columns, headings and photo as in the template |
+| `js/track.js` | Tracker: stages with dates, board, list, search, statistics, CSV |
+| `js/fields.js` | Turns a resume into form answers, for the copy list and the extension |
+| `autofill.html`, `extension/` | Browser extension that fills in forms. `extension/README.md` says how to build and publish it |
 | `js/score.js`, `data/words.txt` | Score, fixes and spelling. The word list is built from SCOWL (free licence, see `data/LICENSE-words.txt`) |
 | `me/index.html`, `js/me.js`, `css/me.css` | Personal website made from a resume. Switched off until the database part is in place |
 | `supabase/functions/job-ad/` | Server function that reads the job ad behind a link |
@@ -75,7 +80,7 @@ To add a template, note that `js/pdf.js` draws backgrounds, borders and bullets 
 
 ## Job links, view counter and personal website
 
-These three need the tables in `supabase/migrations/20261224070000_visits_sites_job_links.sql`. Apply that file, then set `CLOUD.more` to `true` in `js/config.js`. Until then their buttons stay hidden.
+These three need the tables in `supabase/migrations/20261224070000_visits_sites_job_links.sql`. The file has been applied. To switch the three on, set `CLOUD.more` to `true` in `js/config.js`. Until then their buttons stay hidden.
 
 ## Accounts (Supabase)
 
@@ -96,4 +101,4 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=16`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=17`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.

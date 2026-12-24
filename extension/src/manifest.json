@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Opekhar: fill in job applications",
+  "short_name": "Opekhar",
+  "version": "1.0.0",
+  "description": "Fills in job application forms with your Opekhar resume and attaches the PDF. You check everything and send it yourself.",
+  "homepage_url": "https://bhuyainria-oss.github.io/Opekhar-Resume/autofill.html",
+  "minimum_chrome_version": "111",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Fill in this application form" },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+O" } } },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "optional_host_permissions": ["https://*/*"],
+  "content_scripts": [{ "matches": ["https://bhuyainria-oss.github.io/Opekhar-Resume/*"], "js": ["link.js"], "run_at": "document_idle" }]
+}
