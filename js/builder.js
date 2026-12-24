@@ -464,8 +464,26 @@
     if (b.dataset.w === 'all') { job.l = job.l.map(t => { const x = Improve.tidy(t, { now: job.now, role: job.it.role }); if (x !== t) job.done++; return x; }); job.it.text = job.l.join('\n'); redraw(); job.n = job.l.length; return ask(); }
     const o = job.p.options[b.dataset.w], next = t => { if (t) { if (o.idea) job.l.splice(++job.n, 0, t); else job.l.splice(job.n, 1, ...t.split('\n')), job.n += t.split('\n').length - 1; job.done++; job.it.text = job.l.join('\n'); redraw(); } job.n++; onward(); $('dlg').scrollTop = 0; };
     if (!o) return next();
-    fill(o.text, next, `Point ${job.n + 1}: add your facts`, ask);
+    fill(o.text, t => one(t, next), `Point ${job.n + 1}: add your facts`, ask);
   });
+  // One question, only when the line has no number yet and a number would say more
+  const PER = [['day', 'a day'], ['week', 'a week'], ['month', 'a month'], ['year', 'a year'], ['shift', 'a shift'], ['', 'in total']], isNum = x => /^(?:(?:about|around|over|almost|nearly|up to|more than) )?\d[\d.,]*\+?(?: ?(?:-|–|to) ?\d[\d.,]*)?$/i.test(x);
+  const numRow = (q, i) => `<label for="o-n${i}">${esc(q.q)}</label><div class="numq"><input id="o-n${i}" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="Such as 20">${q.per === null ? '' : `<select id="o-p${i}" aria-label="Per">${PER.map(([v, t]) => `<option value="${v}"${v === q.per ? ' selected' : ''}>${t}</option>`).join('')}</select>`}</div>`;
+  const numOf = i => { const v = $('o-n' + i).value.trim().replace(/\s+/g, ' '); return isNum(v) ? v.replace(/^[A-Z]/, c => c.toLowerCase()) : ''; }, perOf = i => $('o-p' + i)?.value || '';
+  function one(t, done) {
+    const q = t && !/\n/.test(t) ? Book.ask(t) : null; if (!q) return done(t);
+    show(`<h2>One question</h2><p class="mine" id="o-out" aria-live="polite">${esc(R.bare(t))}</p><form id="oneq" class="st">${numRow(q, 0)}<p class="err" id="o-err" role="alert"></p><p class="hint">A rough number is fine if it is honest.</p><button class="btn">Add the number</button><button type="button" class="btn alt" id="o-skip">I don't know</button></form>`);
+    $('oneq').oninput = () => { const n = numOf(0); $('o-out').textContent = R.bare(n ? q.put(n, perOf(0)) : t); $('o-err').textContent = ''; };
+    $('oneq').onsubmit = e => { e.preventDefault(); const n = numOf(0); if (!n) { $('o-err').textContent = 'Type a number such as 20, or tap "I don\'t know".'; return $('o-n0').focus(); } done(q.put(n, perOf(0))); }; $('o-skip').onclick = () => done(t); $('o-n0').focus();
+  }
+  // The same after "Improve all wording": up to five lines, all optional
+  function some(items) {
+    const l = items.flatMap(it => R.lines(it.text).map((t, n) => ({ it, n, t, q: Book.ask(t) }))).filter(x => x.q).slice(0, 5); if (!l.length) return false;
+    show(`<h2>Do you know these numbers?</h2><p>Numbers make a point stronger. Leave empty what you don't know.</p><form id="someq" class="st">${l.map((x, i) => `<fieldset class="num"><legend id="o-l${i}">${esc(R.bare(x.t))}</legend>${numRow(x.q, i)}</fieldset>`).join('')}<button class="btn">Done</button></form>`); D.scrollTop = 0;
+    const made = i => { const n = numOf(i); return n ? l[i].q.put(n, perOf(i)) : l[i].t; }; $('someq').oninput = () => l.forEach((x, i) => { $('o-l' + i).textContent = R.bare(made(i)); });
+    $('someq').onsubmit = e => { e.preventDefault(); let k = 0; l.forEach((x, i) => { const t = made(i); if (t !== x.t) { const a = R.lines(x.it.text); a[x.n] = t; x.it.text = a.join('\n'); k++; } }); D.close(); if (k) redraw(); track.snack(k ? `${k} number${k > 1 ? 's' : ''} added` : 'Done'); };
+    return true;
+  }
   // The whole resume in one go: a list of before and after, nothing changes without a tick
   function whole(heads) {
     commit(); job = null; const styled = doc.sections.flatMap(s => s.items).some(i => /^\*\*[^*]+:\*\*/m.test(i.text)) || doc.tpl === 'rhine'; heads ??= styled;
@@ -475,7 +493,7 @@
     if (l.length) $('plan').onsubmit = e => {
       e.preventDefault(); const on = [...$('plan').querySelectorAll(':checked')].map(x => l[x.value]), items = doc.sections.flatMap(s => s.items);
       for (const it of items) { const c = on.filter(x => x.it === it.id); if (c.length) { const t = R.lines(it.text); c.forEach(x => { t[x.n] = x.after; }); it.text = t.join('\n'); } }
-      redraw(); const bare = items.flatMap(i => R.lines(i.text)).filter(t => !/\d|\[/.test(t)).length;
+      redraw(); if (some(items.filter(it => on.some(x => x.it === it.id)))) return; const bare = items.flatMap(i => R.lines(i.text)).filter(t => !/\d|\[/.test(t)).length;
       say(`${on.length} point${on.length === 1 ? '' : 's'} rewritten`, bare ? `Read them once more and check that every word is true. ${bare} point${bare > 1 ? 's have' : ' has'} no number yet: open the job and tap "Improve my wording" to add one.` : 'Read them once more and check that every word is true.');
     };
   }
