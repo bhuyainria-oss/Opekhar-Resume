@@ -49,5 +49,25 @@
         }
       ]
     }
+  ],
+  "functions": {
+    "api/awake.js": {
+      "includeFiles": "js/config.js",
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/awake?run=morning",
+      "schedule": "17 5 * * *"
+    },
+    {
+      "path": "/api/awake?run=midday",
+      "schedule": "17 12 * * *"
+    },
+    {
+      "path": "/api/awake?run=evening",
+      "schedule": "17 19 * * *"
+    }
   ]
 }

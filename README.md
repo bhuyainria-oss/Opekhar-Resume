@@ -75,6 +75,7 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `js/sense.js` | Reads a whole sentence: action, amount, purpose, result and what is only talk, then puts it together again |
 | `js/work.js`, `data/work.json` | Official task descriptions and job titles from the O*NET 24.1 Database, USDOL/ETA, CC BY 4.0, shortened and changed. Loaded only when wording help is opened |
 | `js/interview.js` | Interview questions from the ad and the resume, feedback by rules, short messages |
+| `api/awake.js` | Small server function. Vercel calls it three times a day so that the free database is not paused for inactivity |
 | `vendor/` | Supabase browser library (MIT), pdf.js (Apache 2.0) and, in `vendor/ocr/`, Tesseract (Apache 2.0) with its classic, non-neural reader for scans and photos. Loaded only when a picture is uploaded |
 | `fonts/`, `css/fonts-more.css` | Self-hosted fonts under the SIL Open Font License, signs from DejaVu. Vietnamese, Cyrillic, Greek and signs load only when a text needs them. Fonts are cached for a year: a changed font needs a new file name |
 
