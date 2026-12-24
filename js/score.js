@@ -4,8 +4,11 @@ const Spell = (() => {
   const open = s => { const o = new Set(); let p = ''; for (const m of s.matchAll(/([A-Z])([a-z]*)/g)) { p = p.slice(0, m[1].charCodeAt(0) - 65) + m[2]; o.add(p); } return o; };
   const use = t => { const [a, b] = t.split('\n'); common = open(a); rare = open(b); return true; };
   const load = () => common ? Promise.resolve(true) : wait ||= fetch(src).then(r => r.ok ? r.text() : Promise.reject()).then(use).catch(() => { wait = null; return false; });
-  const known = w => common.has(w) || rare.has(w) || /^(?:un|re|non|pre|co|multi|over|under|inter|sub|self|anti|micro|post|out|up)/.test(w) && known2(w.replace(/^(?:un|re|non|pre|co|multi|over|under|inter|sub|self|anti|micro|post|out|up)/, '')) || known2(w.replace(/(?:s|er|ers|ing|ed|ly|ness|less|able|wise)$/, ''));
+  const known = w => common.has(w) || rare.has(w) || /^(?:un|re|non|pre|co|multi|over|under|inter|sub|self|anti|micro|post|out|up)/.test(w) && known2(w.replace(/^(?:un|re|non|pre|co|multi|over|under|inter|sub|self|anti|micro|post|out|up)/, '')) || (b => b !== w && known2(b))(w.replace(/(?:s|er|ers|ing|ed|ly|ness|less|able|wise)$/, ''));
   const known2 = w => w.length > 3 && (common.has(w) || common.has(w + 'e') || rare.has(w));
+  // "presure" is not "pre" + "sure": one letter doubled gives an everyday word
+  const slip = w => { if (common.has(w) || rare.has(w) || !/^(?:un|re|pre|co|over|under|inter|sub|out|up|post|in|dis)/.test(w) || known2(w.replace(/(?:s|er|ers|ing|ed|ly|ness|less|able|wise)$/, ''))) return ''; for (let i = 1; i < w.length; i++) { const x = w.slice(0, i) + w[i] + w.slice(i); if (common.has(x)) return x; } return ''; };
+  const PROPER = new Set('spain germany france italy portugal poland austria switzerland england scotland ireland britain europe asia africa america canada mexico brazil argentina india pakistan bangladesh russia ukraine norway sweden denmark finland iceland belgium netherlands luxembourg greece romania bulgaria hungary croatia serbia slovenia slovakia czechia albania egypt morocco tunisia algeria nigeria kenya ghana ethiopia israel iran iraq syria lebanon jordan afghanistan nepal vietnam thailand indonesia malaysia philippines singapore japan korea australia english german french spanish italian portuguese dutch russian arabic turkish hindi urdu bengali japanese chinese korean swedish norwegian danish finnish greek romanian ukrainian european american british london berlin paris madrid rome vienna munich hamburg cologne frankfurt dubai istanbul monday tuesday wednesday thursday friday saturday sunday january february april june july august september october november december christmas easter'.split(' ')), EVERYDAY = /^(?:august|jordan|cologne)$/;
   const AZ = 'abcdefghijklmnopqrstuvwxyz';
   function near(w) {                                       // most likely slips first: swapped, doubled or missing letters, then others
     const out = [], put = (x, r) => { if (x !== w && common.has(x)) out.push([r, x]); };
@@ -13,15 +16,16 @@ const Spell = (() => {
       put(w.slice(0, i) + w.slice(i + 1), w[i] === w[i + 1] || w[i] === w[i - 1] ? 1 : 3); if (i < w.length - 1) put(w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2), 0);
       for (const c of AZ) { put(w.slice(0, i) + c + w.slice(i), c === w[i] || c === w[i - 1] ? 1 : 2); if (i) put(w.slice(0, i) + c + w.slice(i + 1), 'aeiou'.includes(c) && 'aeiou'.includes(w[i]) ? 1.5 : 4); }
     }
+    for (const c of AZ) { put(w + c, c === w.at(-1) ? 1 : 2); if (w.length > 6 && c !== 's' && rare.has(w + c)) out.push([2.5, w + c]); }
     return out.sort((a, b) => a[0] - b[0])[0]?.[1] || '';
   }
   // keep: words the person means, such as skills or names, in lower case
   function check(text, keep = new Set()) {
-    const out = [], seen = new Set(['lorem', 'ipsum', 'dolor', 'amet', 'consectetur', 'adipiscing']);
+    const out = [], seen = new Set(['lorem', 'ipsum', 'dolor', 'amet', 'consectetur', 'adipiscing', 'slurries', 'skidders', 'skidder', 'adzing', 'spackling', 'slitters', 'slitter', 'serging', 'viner', 'pointe', 'gasses']);
     for (const m of text.matchAll(/(^|[\s(“"'/-])([A-Za-z]{3,})(?=$|[\s,.;:!?)”"'/-])/gm)) {
       const raw = m[2], w = raw.toLowerCase(), at = m.index + m[1].length; if (seen.has(w) || keep.has(w)) continue;
       const start = !text.slice(0, at).trim() || /[.!?:\n]\s*(?:[-•*]\s*)?$/.test(text.slice(0, at)); if (raw !== w && !(start && raw.slice(1) === w.slice(1))) continue;     // names and short forms are left alone
-      seen.add(w); let fix = Rewrite.TYPO.get(w) || ''; if (!fix) { if (!common || w.length < 5 || known(w)) continue; fix = near(w); } if (!fix) continue;
+      seen.add(w); let fix = Rewrite.TYPO.get(w) || ''; if (!fix && raw === w && PROPER.has(w) && !EVERYDAY.test(w)) { out.push({ word: raw, fix: w[0].toUpperCase() + w.slice(1) }); continue; } if (!fix) { if (!common || w.length < 5) continue; fix = slip(w); if (!fix) { if (known(w)) continue; fix = near(w); for (const m of fix || w.length < 7 ? [] : w.matchAll(/(.)\1/g)) fix ||= near(w.slice(0, m.index) + w.slice(m.index + 1)); } } if (!fix) continue;
       out.push({ word: raw, fix: raw === w ? fix : fix[0].toUpperCase() + fix.slice(1) });
     }
     for (const x of Proof.grammar(text)) if (!out.some(y => x.word.includes(y.word))) out.push(x);
