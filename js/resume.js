@@ -124,7 +124,31 @@ const Resume = (() => {
       N('stairwell', 'm', 'Stairwell', 'Stepped squares, bars for languages.', 'IBM Plex Sans', '#34406e', { deco: ['steps'], sd: 'line', h: 'plain', levels: 'bars' }, V.top),
       N('parlour', 'f', 'Parlour', 'A classic name with a coloured bar.', 'Source Sans', '#7a2331', { font2: 'Libre Baskerville', hd: 'accent', sd: 'tint', h: 'plain', ns: .85, hs: .92 }, V.top, V.photo),
       N('drawbridge', 'm', 'Drawbridge', 'Charcoal header, grey column.', 'Lato', '#33373d', { hd: 'band', sd: 'grey', h: 'line', caps: 1, icons: 'contact' }, V.topLeft, V.photo),
-      N('dockyard', 's', 'Dockyard', 'The most text on one page, in two columns.', 'Arimo', '#1f3f6b', { hd: 'line', h: 'plain', tight: 1, sw: .92 }, V.top)
+      N('dockyard', 's', 'Dockyard', 'The most text on one page, in two columns.', 'Arimo', '#1f3f6b', { hd: 'line', h: 'plain', tight: 1, sw: .92 }, V.top),
+      N('almanac', 's', 'Almanac', 'Dates on the left, a line above every title.', 'Inter', '#1d4d3a', { h: 'above', when: 'left', size: .95 }),
+      N('signpost', 's', 'Signpost', 'Short thick lines, contact with icons.', 'Arimo', '#b3321f', { hd: 'thin', h: 'short', ink: 1, icons: 'contact' }),
+      N('ruler', 's', 'Ruler', 'A line under your name, bars at the titles.', 'Lato', '#34406e', { hd: 'line', h: 'bar', caps: 1 }),
+      N('margin', 's', 'Margin', 'Two fine bands and pale titles.', 'DM Sans', '#7a4a12', { deco: ['leftduo'], h: 'tint', size: .96 }),
+      N('postcard', 'c', 'Postcard', 'Two folded corners, skills as labels.', 'Nunito', '#0b7285', { deco: ['corners'], hd: 'thin', h: 'plain', skills: 'chips' }, V.photo),
+      N('sonata', 'f', 'Sonata', 'Centred serif between two bars.', 'Crimson Pro', '#4a2545', { deco: ['top', 'bottom'], align: 'center', h: 'line', caps: 1, size: 1.12 }),
+      N('magistrate', 'f', 'Magistrate', 'Solid titles under a double rule.', 'Tinos', '#1f3f6b', { hd: 'double', h: 'solid', size: 1.1, ns: .9 }),
+      N('quill', 'f', 'Quill', 'Light first name, dates on the left.', 'Lora', '#1d4d3a', { duo: 1, h: 'line', when: 'left', size: .96 }),
+      N('archive', 'f', 'Archive', 'A fine frame, a bar beside your name.', 'IBM Plex Serif', '#5a1f2b', { deco: ['frame'], hd: 'accent', h: 'above', size: .94, m: 1.1 }),
+      N('concourse', 'm', 'Concourse', 'Solid header, short lines, skills in columns.', 'Rubik', '#1f3f6b', { hd: 'band', h: 'short', skills: 'grid', size: .95 }, V.photo),
+      N('turbine', 'm', 'Turbine', 'Stripes in the corner, tall titles.', 'Roboto', '#0b7285', { font2: 'Oswald', deco: ['stripes'], h: 'line', caps: 1, hs: 1.1 }),
+      N('keystone', 'm', 'Keystone', 'Name on a block, dates on the left.', 'Work Sans', '#4a2545', { hd: 'tag', h: 'short', when: 'left', size: .95 }),
+      N('mainsail', 'm', 'Mainsail', 'A slope on top, icons at every title.', 'Open Sans', '#1b3a5c', { deco: ['slope'], on: 1, h: 'above', icons: 'all', size: .95 }, V.photo),
+      N('causerie', 'm', 'Causerie', 'Pale header, bars, short sections in one row.', 'Lato', '#8c1d4f', { hd: 'tint', h: 'bar', cols: 'mix' }, V.photo),
+      N('firefly', 'c', 'Firefly', 'A sun in the corner, dots for languages.', 'Rubik', '#c98a1b', { deco: ['sun'], h: 'pill', ink: 1, levels: 'dots', size: .94 }),
+      N('carousel', 'c', 'Carousel', 'Waves on top, rounded labels.', 'Poppins', '#6b4fa0', { deco: ['waves'], on: 1, h: 'pill', skills: 'chips', size: .92 }, V.photo),
+      N('orchard', 'c', 'Orchard', 'A green hill and pale titles.', 'Jost', '#2f6b3a', { deco: ['tintwave'], h: 'tint', levels: 'dots' }, V.photo),
+      N('compass', 'm', 'Compass', 'Dark column on the left, icons everywhere.', 'Inter', '#0f4d56', { sd: 'solid', inSide: 1, icons: 'all', h: 'tint', levels: 'bars', size: .95, shape: 'round' }, V.left, V.photo),
+      N('annex', 's', 'Annex', 'A thin box for the short facts.', 'Arimo', '#33373d', { sd: 'box', h: 'line', caps: 1, tight: 1 }, V.left),
+      N('conservatory', 'f', 'Conservatory', 'A pale column with a bookish serif.', 'Crimson Pro', '#0f6e78', { sd: 'tint', h: 'above', size: 1.1, levels: 'dots', shape: 'soft' }, V.right, V.photo),
+      N('gazebo', 'c', 'Gazebo', 'Bubbles above two columns.', 'Nunito', '#b8377a', { deco: ['bubbles'], sd: 'card', h: 'plain', skills: 'chips' }, V.topLeft),
+      N('forum', 'm', 'Forum', 'Name on a card, hairline between the columns.', 'Work Sans', '#1d4d3a', { hd: 'card', sd: 'line', h: 'short', size: .95, icons: 'contact' }, V.topLeft, V.photo),
+      N('citadel', 'f', 'Citadel', 'Centred name in a box, fine line between.', 'PT Serif', '#26242b', { hd: 'box', align: 'center', sd: 'line', h: 'line', size: .96 }, V.topLeft),
+      N('viaduct', 's', 'Viaduct', 'Contact on the right, a boxed column.', 'IBM Plex Sans', '#1f5f8b', { hd: 'split', sd: 'box', h: 'plain', tight: 1 }, V.top)
     ])((id, g, name, note, font, color, k, ...more) => ({ id, name, note, font, color, g, k, ...Object.assign({}, ...more) }), { photo: { ph: true }, left: { side: true, pos: 'left' }, right: { side: true, pos: 'right' }, top: { side: true, top: true, pos: 'right' }, topLeft: { side: true, top: true, pos: 'left' } })
   ];
   // The gallery opens with a mix of styles, so nobody has to scroll far to see the range
@@ -137,7 +161,7 @@ const Resume = (() => {
   // What a person can change on top of any template. The first value always means "as in the template".
   const PICK = { cols: ['auto', 'one', 'left', 'right', 'mix'], align: ['auto', 'left', 'center', 'right'], icons: ['auto', 'none', 'contact', 'all'], skills: ['auto', 'text', 'chips', 'grid'], levels: ['auto', 'words', 'dots', 'bars'], when: ['auto', 'right', 'left', 'under'], first: ['auto', 'role', 'org'], shape: ['auto', 'round', 'soft', 'square'], foot: ['auto', 'none', 'num', 'name'], heads: ['auto', 'plain', 'line', 'bar', 'caps', 'above', 'solid', 'tint', 'pill', 'short'], dates: ['typed', 'short', 'long', 'number'] };
   const DIAL = { size: [.8, 1.25], lh: [1.1, 1.8, 1.42], margin: [.6, 1.4], gap: [.5, 1.6], ns: [.6, 1.5], hs: [.75, 1.5], ps: [.6, 1.6], sw: [.75, 1.3] };
-  const COLORS = ['#231a35', '#1f5f8b', '#0f6e78', '#4a2545', '#b3321f', '#7a4a12', '#8c1d4f', '#34406e', '#2f6b3a', '#5b5f66', '#c98a1b', '#e07a5f'];
+  const COLORS = ['#231a35', '#1f5f8b', '#0f6e78', '#4a2545', '#b3321f', '#7a4a12', '#8c1d4f', '#34406e', '#2f6b3a', '#5b5f66', '#c98a1b', '#e07a5f', '#1b3a5c', '#6b4fa0', '#141414'];
   const PAPER = { a4: ['210mm', '297mm'], letter: ['215.9mm', '279.4mm'] };
 
   // form: entries | tags | levels | text
@@ -392,7 +416,7 @@ const Resume = (() => {
   const letters = d => [...new Set(JSON.stringify([d.p.name, d.p.role, d.p.city, d.summary, d.sections, d.letter]))].join('');
   // Vietnamese, Cyrillic, Greek and signs such as → or ≥ come from a second style sheet, added when a text needs it
   const HERE = document.currentScript?.src, MORE = /[‰µĈĉĔĕĜĝĤĥĦħĨĩĬĭĴĵŊŋŎŏŜŝŢţŦŧŨũŴŵŶŷĊċĠġ\u01a0\u01a1\u01af\u01b0\u0300-\u1fff\u2032\u2033\u2070-\u20ab\u20ad-\u2121\u2123-\u27ff]/; let extra = null;
-  const extras = d => { if (extra || !HERE || !MORE.test(letters(d))) return extra; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/fonts-more.css?v=23', HERE); return extra = new Promise(ok => { l.onload = ok; l.onerror = () => { extra = null; l.remove(); ok(); }; document.head.append(l); }); };
+  const extras = d => { if (extra || !HERE || !MORE.test(letters(d))) return extra; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/fonts-more.css?v=24', HERE); return extra = new Promise(ok => { l.onload = ok; l.onerror = () => { extra = null; l.remove(); ok(); }; document.head.append(l); }); };
   const has = d => { const t = letters(d); if (!extra && MORE.test(t)) return false; return wants(d).every(f => document.fonts.check(f, t)); };
   const ready = async d => { d ||= blank(); await extras(d); await Promise.all(wants(d).map(f => document.fonts.load(f, letters(d)))).catch(() => {}); };
   return { esc, uid, TEMPLATES, FILTERS, sameInWord, FONTS, WORD, COLORS, PICK, DIAL, PAPER, KINDS, ICONS, item, section, blank, sample, filledUp, clean, lines, tags, grouped, heading, dates, span, where, full, rich, bare, look, inSide, isShort, rank, onColor, inkColor, readOrder, pages, text, letterText, ready, has };

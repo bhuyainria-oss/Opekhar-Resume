@@ -5,7 +5,7 @@ A free resume and cover letter builder. It works without an account. Signing in 
 ## What it does
 
 - Guided start: choose a template, then one part at a time, with a live preview split into real pages that shows pale example text until something is typed
-- 118 original templates with filters, any colour, 30 fonts, separate sizes for text, name and headings, columns, icons, dates, photo shape, page numbers, A4 or US Letter
+- 142 original templates with filters, any colour, 30 fonts, separate sizes for text, name and headings, columns, icons, dates, photo shape, page numbers, A4 or US Letter
 - Drag to reorder sections, custom sections, undo and redo
 - Upload an old resume (PDF, .docx, .txt), read in the browser
 - Phrases, skills and 526 finished example resumes: 176 jobs, 175 of them at three career levels
@@ -24,7 +24,7 @@ A free resume and cover letter builder. It works without an account. Signing in 
 - Section headings in English or German
 - Optional accounts, by invitation only: sync between devices, earlier versions, share links that can be turned off, password links, account deletion
 - "Write it for me": tick the tasks you really did, add your numbers, done
-- Drafts for open questions in application forms, and cover letters in six styles, all by fixed rules
+- Drafts for open questions in application forms, and cover letters in eight styles, all by fixed rules
 - Feedback form, read by the owner in the builder
 
 ## Run it
@@ -47,9 +47,11 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `js/craft.js` | Turns spoken sentences into resume wording. Hand-written rules, no AI |
 | `js/fix.js` | Grammar and names before the wording, and a check after it that the meaning stayed the same |
 | `js/words.js` | The word book: which verb belongs to which thing (about 4,400 things, 85 groups, 211,000 spoken word pairs), written by hand |
-| `js/phrases.js` | About 550 rows of fixed phrases with alternatives ("clocked people in" becomes "Recorded working hours") |
+| `js/phrases.js` | About 700 rows of fixed phrases with alternatives ("clocked people in" becomes "Recorded working hours") |
 | `js/book.js` | Reads both: picks the verb, adds missing small words, sentence patterns, and one question for a number |
-| `js/answers.js` | Drafts for open questions in application forms |
+| `js/answers.js` | Drafts for 35 kinds of open questions in application forms |
+| `js/skills.js` | About 1,800 tools, methods and certificates that job ads ask for, sorted by field |
+| `js/proof.js` | Grammar, punctuation, dates, contact details and things that do not belong on a resume |
 | `js/letter.js` | Cover letter draft from the resume, without AI |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and home screen install |
 | `js/pdf.js`, `fonts/pdf/` | PDF export: copies the browser's layout, embeds the fonts, no library |
@@ -110,7 +112,7 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=23`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=24`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
 
 ## Hosting
 
