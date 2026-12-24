@@ -210,3 +210,4 @@
 .x:is(.t-quay,.t-ladder) header,.x:is(.t-quay,.t-ladder) .col{padding-left:21mm!important}
 /* Short facts side by side, and a side column: their headings stand above the text, never in the margin */
 .sheet .main .mx h2,.sheet.t-ledger .side h2{margin-left:0!important}
+.x.t-meadow header{min-height:46mm}.x.t-meadow header+.cols{margin-top:12mm}

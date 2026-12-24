@@ -45,6 +45,7 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `builder.html`, `css/builder.css`, `js/builder.js` | Editor |
 | `js/resume.js`, `css/resume.css` | Data model, page splitting and templates |
 | `js/craft.js` | Turns spoken sentences into resume wording. Hand-written rules, no AI |
+| `js/fix.js` | Grammar and names before the wording, and a check after it that the meaning stayed the same |
 | `js/answers.js` | Drafts for open questions in application forms |
 | `js/letter.js` | Cover letter draft from the resume, without AI |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and home screen install |
@@ -72,7 +73,7 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `js/work.js`, `data/work.json` | Official task descriptions and job titles from the O*NET 24.1 Database, USDOL/ETA, CC BY 4.0, shortened and changed. Loaded only when wording help is opened |
 | `js/interview.js` | Interview questions from the ad and the resume, feedback by rules, short messages |
 | `vendor/` | Supabase browser library (MIT), pdf.js (Apache 2.0) and, in `vendor/ocr/`, Tesseract (Apache 2.0) with its classic, non-neural reader for scans and photos. Loaded only when a picture is uploaded |
-| `fonts/` | Self-hosted fonts under the SIL Open Font License |
+| `fonts/`, `css/fonts-more.css` | Self-hosted fonts under the SIL Open Font License, signs from DejaVu. Vietnamese, Cyrillic, Greek and signs load only when a text needs them. Fonts are cached for a year: a changed font needs a new file name |
 
 To add a template, note that `js/pdf.js` draws backgrounds, borders and bullets by itself, but CSS shapes such as `::before`, gradients and clip paths need a line there too. Then add an entry to `TEMPLATES` in `js/resume.js` and its rules, starting with `.t-yourid`, in `css/resume.css`. Most templates need no rules of their own: see `N(...)` in `js/resume.js`, which puts them together from parts.
 
@@ -105,7 +106,7 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=20`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=21`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
 
 ## Hosting
 

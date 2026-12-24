@@ -2,7 +2,7 @@
 // The browser does the layout; this file only copies every letter's position. No library, no print window.
 const Pdf = (() => {
   const base = document.currentScript.src, PT = 72 / 96, enc = new TextEncoder();
-  const FILES = Object.fromEntries(Resume.FONTS.map(f => [f, { 'Source Sans': 'source-sans-3', 'Source Serif': 'source-serif-4' }[f] || f.toLowerCase().replace(/ /g, '-')])), FULL = ['Source Sans', 'Source Serif', 'Figtree', 'Gabarito'];   // these four come in five weights, the others in two
+  const FILES = Object.fromEntries(Resume.FONTS.map(f => [f, { 'Source Sans': 'source-sans-3', 'Source Serif': 'source-serif-4', Lato: 'lato2' }[f] || f.toLowerCase().replace(/ /g, '-')])), FULL = ['Source Sans', 'Source Serif', 'Figtree', 'Gabarito'];   // these four come in five weights, the others in two
   const n = x => { const s = x.toFixed(3); return s.includes('.') ? s.replace(/\.?0+$/, '') : s; }, hex = (x, l = 4) => x.toString(16).toUpperCase().padStart(l, '0');
   const cache = new Map();
 
