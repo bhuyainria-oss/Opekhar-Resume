@@ -231,6 +231,7 @@ be (best|number one|number 1|top) (seller|salesman|saleswoman|salesperson|in sal
 (write|write down|note) (what|what work|the work) (i|we) (did|do|had done)>keep records of completed work
 (put|write|stick) (price|prices|price tag|price tags) on *>price *
 (change|put new) (price|prices|price tag|price tags)>update prices
+(change|decorate|dress|redo) (shop window|shop windows|window display|window displays)>redesign $2
 (make|make up|do|decorate|change) (shop window|shop windows|window display|display window|displays|display)>design shop window displays
 (make|keep) (shop|store|shelf|shelves|sales floor) (nice|beautiful|clean|tidy|look good|pretty|attractive)>keep the $2 clean and well presented
 (put|place|set) (new|) (product|products|goods|item|items|things) (on|in|into|onto) (shelf|shelves|rack|racks)>stock shelves with $3
@@ -553,5 +554,154 @@ be (best|number one|number 1|top) (seller|salesman|saleswoman|salesperson|in sal
 (track|follow|look for|find|check where) (parcel|parcels|package|packages|shipment|shipments|container|containers|delivery|deliveries) (is|are|was|were|for customers|online|)>track $2
 (tell|call|let know|inform) (customer|customers|client|clients|people|guests) (when|if|that|about) (delivery|package|parcel|order|ship|truck|goods|train|flight|technician) (is|was|will be|be|comes|came|arrive|arrives|arrived) (late|later|delayed|there|ready|coming|here)>keep $2 informed about delivery times
 (fill|fill out|fill in|write|prepare|make|do) (custom paper|customs paper|customs papers|customs document|customs documents|custom documents|customs declaration|customs forms|export papers|import papers|papers for customs)>prepare customs documents
+(tell|report|inform) (police|boss|manager|supervisor|office|foreman|doctor|nurse|teacher|engineer|captain) about *>report * to the $2
+talk in court (about|on) *>testify in court about *
+(speak|say|be|give evidence) in court (about|on) *>testify in court about *
+(look|search|check) in (bag|bags|luggage|suitcase|suitcases|car|cars|truck|trucks|container|containers) (for|after) *>search $2 for *
+search (bag|bags|luggage|suitcase|suitcases|car|cars|truck|trucks|container|containers|building|buildings|room|rooms) for *>search $1 for *
+(fill|fill in|fill out|do|write|complete) (tax form|tax forms|tax paper|tax papers|tax return|tax returns|taxes) for *>prepare tax returns for *
+(fill|fill in|fill out|do) (tax form|tax forms|tax paper|tax papers|tax return|tax returns|taxes)>prepare tax returns
+(tell|explain to|show) (people|customer|customers|client|clients|patient|patients|parents|students|visitors|families|applicants|families) (which|what) (paper|papers|document|documents|form|forms) they (need|need to bring|must bring|have to bring) (for|to get) *>advise $2 on the documents needed for *
+(tell|explain to|show) (people|customer|customers|client|clients|patient|patients|parents|students|visitors|families|applicants) (which|what) (paper|papers|document|documents|form|forms) they (need|need to bring|must bring|have to bring)>advise $2 on the documents they need
+(tell|say to) (customer|customers|client|clients|people|patient|patients) how much (it|this|repair|repairs|it all) (will cost|cost|costs|would cost)>inform $2 about the expected costs
+(tell|say to|inform) (customer|customers|client|clients|people) (when|if) (it|something|product|products|item|items|goods) (is|are|was|were) (not there|out|gone|sold out|not in stock|out of stock)>inform $2 about items out of stock
+(tell|call|inform) (people|applicant|applicants|candidate|candidates|workers) (that we have|we have|about) (job|a job|work|open job|open jobs|free job|free jobs) (for them|)>notify applicants of job openings
+(give|hand|make|create|set up) new (worker|workers|employee|employees|colleague|colleagues|staff|user|users) (password|passwords|account|accounts|login|logins|access)>set up user accounts for new employees
+(put|bring|install|make|lay) internet (in|into|to|for) *>install internet connections in *
+(make|get|keep) (metal|surface|surfaces|floor|floors|steel|wood|parts|car|cars|glass|silver|shoes) (shiny|smooth|shine|bright)>polish $2
+(make|do|decorate|dress) (nice|beautiful|pretty|new|good|) (window|windows|shop window|shop windows|display|displays) (so that|so|to get|to make|to bring) *>design window displays that attract customers
+(change|swap) (clothes|clothing|outfits|dresses) (on|of) (doll|dolls|mannequin|mannequins|figures|dummies)>dress mannequins with new outfits
+(say no to|refuse|not accept|not let through|stop) (car|cars|truck|trucks|vehicle|vehicles) (that|which|who) (are|were|is|was) not (safe|ok|good|okay)>reject unsafe vehicles
+(say no to|not accept) *>reject *
+(put|put back) (engine|motor|gearbox|parts|part|wheel|wheels|machine|pump) (back|back in|together) after (repair|repairs|fixing|fixing it|repairing)>reinstall the $2 after repairs
+(count|count out|find out) (right|correct|exact|) (dose|doses|dosage|amount|amounts|price|prices|cost|costs|tax|taxes|wages|salary|salaries) (for|of|) *>calculate the $3 for *
+(count|calculate|find out|check|see) how much (production|material|materials|project|projects|repair|repairs|transport|energy|food|product|products|order|building) (cost|costs|would cost|will cost)>calculate $2 costs
+(give|write|put) (mark|marks|grade|grades|note|notes) (for|to|on) (essay|essays|exam|exams|test|tests|paper|papers|homework|student work)>mark $4
+(have|do|hold|offer) office (hour|hours) (to help|for|to talk to|to advise|with) (student|students|pupils|people|clients)>hold office hours for $4
+(help|assist) (when|if|with) (cow|cows|sheep|animals|horses|pigs|goats|mares) (have|had|get|got|having|with) (baby|babies|calf|calves|lambs|young ones|young)>assist with animal births
+(make|fix|give|find|put) (date|dates|appointment|appointments|time|times) for *>schedule *
+(ask|ask for|check|take|collect) (patient|patients) (for|about) (insurance card|insurance cards|insurance|insurance number|insurance papers)>collect insurance details from patients
+climb on (pole|poles|roof|roofs|ladder|ladders|tower|towers|tree|trees|mast|masts) to *>climb $1 to *
+(say|see|notice|find|look) (early|fast|quickly|quick|soon) (when|if) (patient|patients|resident|residents|child|children|machine|machines) (do not|don't|does not|doesn't|did not) *>identify problems of $4 early
+(stop|hold) (car|cars|traffic) (when|so|so that|if|for) (child|children|kid|kids|people|pupils|students|old people) (cross|go over|cross the street|cross the road|can cross|walk|go|go to school|want to cross) (street|road|safely|)>stop traffic to let $4 cross safely
+(put|post|place|publish|upload|write) (job ad|job ads|job advert|job adverts|jobs|job offers|vacancies|job posts) (on|in|into) (internet|website|web|online|facebook|linkedin|job sites|job portal|job portals)>post job adverts online
+(put|post|place|publish|upload) * (in|into|on|to) (internet|the internet|web)>publish * online
+(keep|hold|file|store|sort|manage) (paper|papers|document|documents|file|files|data) (of|from|for|about) (worker|workers|employee|employees|staff|colleagues)>maintain employee records
+(make|let) old (floor|floors|furniture|chair|chairs|table|tables|door|doors|car|cars|house|houses|building|buildings|bike|bikes|wood) (look new|look like new|new again|like new|new|look good again|nice again|beautiful again)>restore old $2
+(run|come|go|react|help) (when|if) (there is|it is|there was|there were|we have|we had) (emergency|an emergency|emergencies)>respond to emergencies
+(write|put|type|enter|record) (order|orders|data|information|numbers|requests|addresses) from (phone|telephone|calls|phone calls|paper|papers|forms|form|emails) (in|into) (system|computer|database|the computer|the system|excel)>enter $2 into the system
+(change|update|correct|adjust) (stock|stock number|stock numbers|inventory|numbers of stock) (number|numbers|list|) after (sale|sales|orders|delivery|deliveries|every sale)>update stock records after $4
+(change|swap|replace) * (when|if) (it|they) (is|was|were|are) (not sharp|not sharp anymore|dull|blunt|worn|worn out|old|broken|empty|dirty|full|bad|damaged|not good|finished)>replace * regularly
+(check|test|try) (again|once more|a second time) after (they|developers|we|colleagues|team) (fix|fixed|repair|repaired|change|changed) (it|bug|bugs|error|errors|the bug|problem)>retest after every fix
+(write|write down|note|document|record) what (i|we) (repair|repaired|fix|fixed|did|do|change|changed|have done|have repaired)>document all completed work
+(write|write down|note|document|explain|describe) how (program|software|system|machine|code|app|process|tool|tools|website) (work|works|worked)>document how the $2 works
+(help|get|bring) (couple|couples|family|families|teams|people|partners) (to talk|talk|talking|to speak) (again|to each other|with each other|together|to each other again)>help $2 improve their communication
+(find|find out|look|see|check) why (phone line|line|internet|machine|computer|car|engine|system|pump|printer|network|connection|lift|heating|light|program|app|website|server) (is|was|does|did|do) (dead|broken|not work|not working|slow|down|not start|not starting|off|stopped|defective)>trace the cause of $2 faults
+(tell|show|teach|explain to) (crew|team|worker|workers|helper|helpers|colleagues|staff) how to load *>instruct the $2 in loading *
+make (people|clients|members|customers|patients|players) (fit|fitter|strong|stronger|healthy|healthier)>help $1 get $2
+(call|tell|inform|phone) parents (when|if) (kid|kids|child|children|pupil|pupils|student|students) (is|are|was|were|feel|feels) (sick|ill|hurt|injured|absent|missing|late|not there)>inform parents about sick or absent children
+(clean|disinfect|wash) (room|rooms) of (sick people|patients|sick patients) with (special liquid|special cleaner|chemicals|strong cleaner|disinfectant)>disinfect patient rooms
+(take out|throw away|bring away|remove|collect) (dangerous|toxic|chemical|medical|bad) (trash|waste|garbage|rubbish|things|stuff)>dispose of hazardous waste
+(put|leave|give) (parcel|parcels|package|packages) (at|with|to|by) (neighbour|neighbours|neighbor|neighbors) (when|if) nobody (is|was) (home|at home|there)>leave parcels with neighbours when customers are out
+(tell|say to) (people|customer|customers|client|clients) (if|whether) (it is worth|repair is worth|it makes sense) (to repair|repairing|to fix|fixing)>advise $2 on whether a repair pays off
+(take|make) (photo|photos|picture|pictures) of (product|products|goods|items)>photograph products
+(see|find|notice|check for|look for) (fake|false) money (and tell the police|and told the police|and call the police|)>detect counterfeit money and ^report it to the police
+(give|take) (money|cash) (to|from) (customer|customers) and (take|give) (money|cash)>process cash deposits and withdrawals
+(change|exchange) (foreign money|foreign currency|money)>exchange foreign currency
+(tell|show) (them|team|staff|agents|workers|colleagues) what to do better>coach the team on how to improve
+(remove|take out|clean|get out) (spot|spots|stain|stains|dirt) (from|out of) (clothes|carpet|carpets|shirts|fabric|dresses|suits)>remove stains from $4
+(help|assist) (people|users|workers|employees|colleagues|customers) (who|that|when) (they|) (forget|forgot|lost|lose) (password|passwords|their password)>reset passwords for $2
+take (old|broken|) (computer|computers|machine|machines|engine|engines|phones|phone) apart>dismantle $2
+(throw|throw away|waste) less (food|material|paper|plastic) (away|) (than before|)>reduce $2 waste
+(do|make) nails for *>give manicures to *
+(pack|wrap) (glass|glasses|dishes|things|furniture|fragile things|plates) so (nothing|that nothing|it does not|they do not|they don't) (break|breaks|broke|)>pack fragile items safely
+(take|bring|pull) everything down (after|at|in) *>take down the stage $2 *
+(look after|take care of|keep) (weapon|weapons|gun|guns)>maintain weapons
+(give|put) (plaster|plasters|bandage|bandages) (to|on) (child|children|kids|patients|people)>treat minor injuries
+make * easier>simplify *
+make * faster>speed up *
+make * cheaper>reduce the cost of *
+make * safer>improve the safety of *
+make * clearer>clarify *
+make * shorter>shorten *
+make * bigger>expand *
+meet with *>meet with *
+watch (people|swimmers|children|kids|guests|visitors) in (pool|water|sea|swimming pool)>supervise swimmers in the pool
+(pull|get|take|bring) (child|children|people|person|man|woman|swimmer|swimmers) out of (water|pool|sea|river|lake|car|building|fire|house)>rescue people from the $3
+(get|bring|help|let|take) (people|passengers|persons|someone|guests) out (when|of|if) (lift|elevator|lifts|elevators) (is stuck|was stuck|stuck|stops|stopped|)>free passengers from stuck lifts
+(make|get) old (piano|pianos|guitar|guitars|radio|radios|instrument|instruments|engine|engines) (sound|work|run|play) (good|well|nice|like new|better|) (again|)>restore old $2
+(make|put|bring|take|clean) (leaves|snow|dirt|trash|rubbish|garbage|branches|dust|rubble|ice) away>clear away $2
+(take|get|bring|fetch|collect) (things|thing|items|goods|products|articles) from (shelves|shelf|stock|storage|warehouse) (for|) (orders|order|customers|customer|)>pick items for customer orders
+(plan|make|organise|arrange|set up) (talk|talks|interview|interviews|meeting|meetings) with (them|applicants|candidates|applicant|people who want a job)>arrange interviews with applicants
+(read|look at|check|go through) (letter|letters|email|emails|papers|cvs|applications) (from|of) (people|persons) (who|that) (want|look for|wanted|looked for|need) (job|a job|work)>review job applications
+(tell|share) (story|stories|jokes|fun facts|facts) (about|of) *>share stories about *
+(make|build) (table|tables|chair|chairs|furniture|cupboard|cupboards|shelf|shelves|bed|beds|door|doors|stairs|kitchen|kitchens|box|boxes|fence|fences|bench|benches) (from|of|out of) *>build $2 from *
+cut hair and (beard|beards) (of|for|) *>cut hair and ^trim beards for *
+cut hair and (beard|beards)>cut hair and ^trim beards
+(take|take away) (liquid|liquids|knife|knives|weapons|sharp things|forbidden things|prohibited items) (from|off) (passenger|passengers|visitors|people|guests)>confiscate prohibited items from $4
+(ask|tell) (passenger|passengers|people|visitors) to (take off|put|empty|open|show) *>guide $2 through security checks
+(find|look for|search) (where|why) water (come|comes|came|is coming|run|runs) (out|from|)>locate water leaks
+put (new|old|) (toilet|toilets|sink|sinks|bath|baths|shower|showers|tap|taps|boiler|boilers|radiator|radiators|window|windows|door|doors|lamp|lamps|socket|sockets|kitchen|kitchens|heating|cables|pipes|alarm|alarms|camera|cameras) in>install $1 $2
+(open|clean|clear|free) (blocked|clogged) (pipe|pipes|toilet|toilets|sink|sinks|drain|drains)>unblock $3
+(write|write down|note|take) (name|names) of (visitor|visitors|guest|guests|participants|people)>register $3
+(talk|bring|push|get) (price|prices) down>negotiate lower prices
+(find|look for|search|search for) (cheaper|better|new|good) (company|companies|supplier|suppliers|firms|sellers|shops) (for|) *>source $2 suppliers for *
+(find|look for|search|search for) (cheaper|better|new|good) (company|companies|supplier|suppliers|firms|sellers)>source $2 suppliers
+(know|say|tell people) what is in (every dish|dish|dishes|food|the food|meals|every meal) (for|to|) (people|guests|customers|) (with|) (allergy|allergies|)>advise guests on ingredients and allergens
+(hear|listen to|talk to|deal with) angry (customer|customers|guest|guests|people|callers) and (stay|remain|keep|be) (calm|friendly|polite|nice|patient)>deal calmly with angry $2
+(call|phone|ask|contact) people (to get|for) information>contact sources for information
+(check|find out|look) (if|whether) (story|stories|news|information|facts|it|article) (is|are|was) (true|right|correct)>verify the facts
+(tell|say to|tell to) (child|children|kid|kids|patient|patients|people) not to be (scared|afraid|nervous|sad|worried)>reassure nervous $2
+(say sorry|apologise|apologize) (to guests|to customers|to people|to clients|) (when|if|because|for) (room|food|order|delivery|table|product|train|bus|flight|car|something) (is|was|were) (not ready|late|wrong|bad|cold|broken|delayed)>deal professionally with complaints and delays
+(look|look for|search|find) (the reason|reason|out|) why power (is|was|goes|went) (off|out|gone|down)>trace the cause of power failures
+(look for|search|find) reason why (power|light|machine|engine|car|system|heating|internet|computer) (is|was|does|did|goes|went) (off|out|not work|not working|not start|broken|down|gone)>trace the cause of $2 faults
+(draw|mark|plan|show) where (cable|cables|pipe|pipes|wires|walls|roads|lines|sockets) (go|goes|run|runs|must go|should go|will go|are)>plan the layout of $2
+(look|make sure|check|see|take care) that nobody (get|gets|is|was|goes|go) (lost|missing|left behind)>keep the group together
+(look|make sure|check|see|take care) that nobody (is|stands|was|stand|walks|goes) (under|near|close to|behind|in) *>keep the area $3 * clear
+(look for|find|search|search for) (place|places|room|rooms|hall|halls|hotel|hotels|flat|flats|venue|venues) (that|which) (fit|fits|match|matches) (money|budget|the budget|wishes) (of|) *>find $2 within the budget of *
+(look|make sure|check|see|take care) that (we|they|shop|kitchen|office|company) (never|do not|don't) run out of *>maintain sufficient stocks of *
+(look|make sure|check|see|take care) that (there is|we have|there are|we always have|there is always) (always|) enough *>maintain sufficient stocks of *
+(look|check|find out|see) why (number|numbers|figures|accounts|stock|sums|totals) (is|are|was|were|do|does) not (same|the same|right|correct|match|equal)>investigate differences in $2
+(show|teach|explain) (them|people|clients|members|workers|new workers) how to lift (right|correctly|safely|properly|)>teach correct lifting techniques
+(ask) (them|clients|patients|members|customers) how they (feel|felt|are) (after|before|during) *>monitor clients' well-being $4 *
+(make|write|prepare) (plan|plans) for (people|clients|members|customers) (who|that) (want|wanted|need|have) to lose weight>create weight-loss plans for clients
+(put|bring) (book|books|files|tools|things|goods) back (in|on|into|to) (shelf|shelves|place|their place|right place)>reshelve $2
+(put|stick) tape (around|on|over) (window|windows|door|doors|edges|frames)>mask $3 before painting
+(tell|show|inform) (team|developers|colleagues|company) (which|what) (levels|parts|things|features|pages) (is|are|were) (too hard|too difficult|too easy|bad|not good|boring|confusing)>give the team feedback on difficulty and usability
+(look at|check|read) (code|work|text|texts|drawings) of (others|other people|colleagues|the team|other developers)>review the $2 of colleagues
+(speak|talk|discuss) with (client|clients|customer|customers) (about|) what (he|she|they) (need|needs|want|wants|needed|wanted)>discuss requirements with $2
+(write|note|record) how (knee|back|patient|patients|wound|wounds|injury|child|children) (get|gets|got|feel|feels|heal|heals) (better|on|worse|)>document patients' recovery
+(make|turn) (picture|pictures|photo|photos|image|images) (brighter|darker|better|nicer|sharper|smaller|bigger) (on computer|in photoshop|on the computer|)>edit photos
+(wash|clean|bathe) (patient|patients|people|resident|residents) (who|that) (can not|cannot|can't|could not|couldn't) (get up|walk|move|wash themselves|do it alone|do it themselves|stand)>provide personal care to $2 with limited mobility
+(go|drive|fly|come) on (school trip|school trips|trip|trips|excursions|excursion) with (them|children|kids|pupils|students|class|classes)>accompany pupils on school trips
+(fix|repair|mend|glue) (broken|torn) (film|films|photo|photos|picture|pictures)>repair damaged $3
+(tell|ask) (passenger|passengers) to (sit|sit down|be quiet|stay seated|wear seat belts|put on seatbelt|fasten seat belt)>ensure that passengers follow the safety rules
+(give|put) (medicine|medicines|medication|drugs|fluid|fluids) (by|with|through) (drip|iv|infusion|infusions)>administer intravenous medication
+(change|correct|redo) (drawing|drawings|plan|plans|design|designs|sketch|sketches) after (engineer|architect|customer|client|boss|manager|designer) (say|said|told me|told|ask|asked|want|wanted|wished) (so|it|)>revise $2 to the $3's instructions
+(change|redo|correct) (text|texts|report|reports|letter|letters|drawing|drawings|plan|plans) when (customer|customers|client|clients|boss|manager|engineer) (want|wants|wanted|say|says|said|ask|asks|asked) (it|so|)>revise $2 on request
+(try|find|test|look for) new (way|ways|idea|ideas|method|methods) to (mix|make|build|cook|sell|pack|clean|produce|work|teach) *>test new methods to $4 *
+(stay|be there|work) (until|till) (end|the end|everything is clean|late) to (clean|clean up|tidy|tidy up|close)>handle cleaning and closing after events
+(put|hang|write|place) (sign|signs|warning sign|warning signs|cones|barriers) (on|around|in|at) (street|streets|road|roads|site|floor|corner|corners)>set up $2 on the $4
+(give|share|divide) (job|jobs|task|tasks|work) (to|between|among|out to) *>assign tasks to *
+(look|check|see|make sure|watch|take care) that (pupil|pupils|student|students|children|kids) (come|go|came|are|were|get) (to|in|at) (school|class|lesson|lessons) (on time|every day|)>monitor school attendance
+(talk|speak|meet) (with|to) (parent|parents|family|families) (when|if) (there is|there was|there are|we have|they have|child has|pupil has|kids have) (trouble|problem|problems|a problem|issues|an issue|difficulties)>discuss problems with $3
+(drive|bring|carry|take) (goods|cargo|freight|things|stuff|material|food|parts) to (other|different|many) (city|cities|town|towns|country|countries|shops|places)>transport $2 to other locations
+(tell|call|inform|report to) (control|control center|control centre|control room|station|office|headquarters) (when|if) (signal|signals|light|lights|track|train|line) (is|are|was|were) (broken|wrong|not working|red|damaged|down|defective)>report $4 faults to the control centre
+(check|look|make sure|see) that (cargo|load|goods|boxes|luggage|baggage|freight) (is|are|was|were) (tied|fixed|tight|safe|secured|packed) (well|good|right|correctly|properly|tight|)>check that $2 is properly secured
+(plan|say|decide) when (machine|machines|trucks|vehicles|equipment|lines) (get|gets|are|is|were|will be) (repaired|fixed|serviced|checked|maintained)>schedule maintenance of $2
+(sit|stay|be|spend time) with (patient|patients|people|residents|clients|children) who (are|were|feel|felt) (sad|alone|lonely|scared|afraid|dying|depressed|upset|crying)>provide emotional support to $2
+(stay|sit) with (sad|lonely|scared|dying|upset) (patient|patients|people|residents|clients|children)>provide emotional support to $3
+(calm|calm down|talk to|help|relax) (patient|patients|people|children|kids|passengers|guests|animals|dogs|clients) (who|that) (are|were|was|is|feel|felt|get|got) (scared|afraid|nervous|worried|stressed|in panic)>reassure anxious $2
+(ask|interview|question) (people|passengers|customers|residents|visitors|commuters) how they (go|travel|get|come) to *>survey $2 about their travel to *
+(compare|check) (smoke|exhaust|gas|emission|emissions) (of|from) (car|cars|truck|trucks|vehicles|vehicle|factory|factories) (with|against) *>check vehicle emissions against *
+(look at|look on|watch|check) (camera|camera video|camera videos|camera footage|videos|cctv) after (theft|a theft|thefts|stealing|something happened|something was stolen|incidents)>review camera footage after incidents
+(watch|catch|look for|stop|find) (people|customers|persons|thieves) (who|that) (steal|stole|are stealing|take things|try to steal)>detect and ^prevent shoplifting
+(check|look|see|find out) (if|whether) (company|companies|customer|customers|client|clients|people|firm|firms) can pay (back|it back|loan|loans|the loan|it|) (loan|loans|money|)>assess the creditworthiness of $3
+(check|look|see|find out) (if|whether) (people|customer|customers|client|clients) (can|may) (get|have) (insurance|their insurance|the insurance|loan|money|help|support|a loan) (back|again|)>assess applications for $6
+(write|note|write down) (order|orders) (from|by|on) (phone|telephone)>take orders by phone
+(look|check|find out|compare|see) which (way|kind|type|method) of (shipping|transport|packing|heating|energy|packaging) is (better|best|cheaper|cheapest|faster|cleaner|good) (for|) *>compare $3 methods by cost and impact
+(tie|fasten|strap) (cargo|load|loads|goods|boxes|luggage)>secure $2
+(ask|apply|write) for (money|funding|grant|grants|funds) (for|to do) *>apply for funding for *
+(cut|trim) (wood|stone|stones|tile|tiles|metal|glass|material|materials|fabric|board|boards|paper) to (the|) (right|correct|same|exact) (size|length|shape) (with a|with|using|) *>cut $2 to size with $7 *
 `;
 if (typeof module !== 'undefined') module.exports = PHRASES
