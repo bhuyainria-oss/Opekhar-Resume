@@ -75,6 +75,20 @@ const Improve = (() => {
   // A point can open with a bold theme ("**Inventory control:** ..."). The theme stays, only the sentence is rewritten.
   // Several sentences in one point are read one by one.
   function point(raw, o = {}) {
+    const C = typeof Craft !== 'undefined' && !GERMAN.test(raw) && !/\[|\*\*/.test(raw) && raw.trim().split(/(?<=[a-z\d%)][.!])\s+(?=[A-Z])/).length < 2 ? Craft.before(Sense.type(raw.trim())) : null, done = p => { p.options = p.options.map(x => x.idea ? x : { ...x, text: x.text.split('\n').map(Craft.polish).join('\n') }).filter((x, i, a) => a.findIndex(y => y.text === x.text) === i); p.half = p.options.some(x => x.why === 'Professional') && Craft.rough(p.options.find(x => x.why === 'Professional').text); return p; };
+    if (C?.two) { const l = C.two.map(x => { const p = point(x, { ...o, heads: false }); return (p.options.find(q => q.why === 'Professional') || p.options.find(q => q.why === 'Tidied'))?.text || cap(x); }); return done({ src: raw.trim(), notes: ['Two things in one sentence: clearer as separate points'], options: [{ text: l.join('\n'), why: 'Professional' }], weak: true, theme: Meaning.themeOf(l[0]), strength: Rewrite.strength(raw) }); }
+    if (C?.base) {                                          // the whole sentence is known: the wording is finished
+      const t = cap(Craft.finish(C.base, !!o.now && !/^promote /.test(C.base))) + C.tail, theme = Meaning.themeOf(t), p = point0(t, o), ask4 = Meaning.ASK[theme] || [];
+      p.options = [{ text: t, why: 'Professional' }, ...p.options.filter(x => x.text !== t && x.why !== 'Professional' && x.why !== 'Tidied' && !(C.tail && /^(Strongest|Shows the)/.test(x.why)))]; p.src = raw.trim(); p.weak = true; p.theme ||= theme; p.strength = Rewrite.strength(raw); p.notes = p.notes.filter(x => x !== 'This one is already strong'); if (o.heads && theme) p.options = p.options.map(x => x.idea || x.text.startsWith('**') ? x : { ...x, text: `**${theme}:** ${x.text}` }); return done(p);
+    }
+    if (C) {
+      const p = point0(C.text, o), res = /\[/; p.src = raw.trim(); if (C.tail) p.options = p.options.filter(x => x.idea || !/^(Strongest|Shows|As two|Result first)/.test(x.why) && !res.test(x.text)).map(x => x.idea ? x : { ...x, text: x.text.replace(/[.,\s]+$/, '') + C.tail });
+      if (!p.options.some(x => x.why === 'Professional')) { const i = p.options.findIndex(x => x.why === 'Tidied'); if (i > -1) p.options[i] = { ...p.options[i], why: 'Professional' }; else p.options.unshift({ text: (o.heads && p.theme ? `**${p.theme}:** ` : '') + cap(C.text.replace(/^I /, '')) + C.tail, why: 'Professional' }); }
+      p.weak = true; p.notes = p.notes.filter(x => x !== 'This one is already strong'); p.strength = Rewrite.strength(raw); return done(p);
+    }
+    return done(point0(raw, o));
+  }
+  function point0(raw, o = {}) {
     const { lead, text } = Meaning.split(raw.trim()), pre = lead ? `**${lead}:** ` : '', S = text.replace(/\*\*/g, '').split(/(?<=[a-z\d%)][.!])\s+(?=[A-Z])/).map(x => x.trim()).filter(x => x.split(' ').length > 2);
     if (S.length > 1 && !GERMAN.test(text)) {
       const l = S.map(x => { const p = point1(x, { ...o, plain: true }), best = p.options.find(q => q.why === 'Professional') || p.options.find(q => q.why === 'Tidied'); return { p, t: best?.text || cap(x.replace(/[.!]+$/, '')) }; });
@@ -197,6 +211,12 @@ const Improve = (() => {
     add('Balanced', `${cap(role)} ${exp}, skilled in ${list(sk.slice(0, 3))}.`, win && `${cap(low(win.t))}${at(win)}.`, 'Looking for [the kind of role or company you want].');
     add('Results first', win && `${cap(win.t)}${at(win)}.`, two && `${cap(two.t)}${two.j !== win.j ? at(two) : ''}.`, `${cap(role)} ${exp}${skills.length ? ` in ${list(skills.slice(0, 2))}` : ''}.`);
     add('Skills first', `${cap(role)} who brings ${list(sk.slice(0, 4))}.`, n >= 1 && `${n} year${n > 1 ? 's' : ''} of experience${jobs[0].org.trim() ? `, most recently at ${jobs[0].org.trim()}` : ''}.`, langs.length > 1 && `Speaks ${list(langs.slice(0, 4))}.`, n < 2 && edu && `${edu}.`);
+    const want = d.job?.role?.trim(), firm = d.job?.org?.trim(), A = typeof Adapt !== 'undefined' && d.ad?.trim() ? Adapt.read(d.ad, d.job) : null;
+    if (want && jobs.length) {                              // for one job: its words first, but only skills the resume has
+      const hit = A?.enough ? skills.filter(x => A.skills.some(k => k.toLowerCase() === x.toLowerCase())) : [], fit = A?.enough ? [...wins].sort((a, b) => Adapt.relevance(b.t, A) - Adapt.relevance(a.t, A))[0] : win, use = (hit.length ? hit : skills).slice(0, 3);
+      out.unshift({ why: `For ${want}`, text: [`${cap(role)} ${exp}${use.length ? `, including ${list(use)}` : ''}.`, fit && `${cap(fit.t)}${at(fit)}.`, `Now looking to bring this to ${firm ? firm + ' as ' : 'a role as '}${firm ? '' : /^[aeiou]/i.test(want) ? 'an ' : 'a '}${want.replace(/\s*\((?:[mwfdx]\s*[/|]?\s*)+\)/i, '').split(' ').map(soft).join(' ')}.`].filter(Boolean).join(' ') });
+    }
+    if (win) { const I = x => x.now ? tense(x.t, true) : x.t, raw = x => { const l = Resume.lines(x.j.text).map(body).find(t => tidy(t, { now: false, role: x.j.role }) === x.t) || x.t; return low(x.now ? tidy(raw0(l), { now: true, role: x.j.role }) : x.t); }, raw0 = l => l; add('In the first person', `I am ${/^[aeiou]/i.test(role) ? 'an' : 'a'} ${low(role)} ${exp}.`, `${win.j.org.trim() ? `At ${win.j.org.trim()} I` : 'I'} ${raw(win)}.`, two && two.j !== win.j && `Before that, I ${raw(two)}${at(two)}.`, 'What I like about this work is [your reason].'); }
     // Sentences made of empty phrases go; the rest is only said more plainly
     const mine = d.summary.trim(); if (mine && !GERMAN.test(mine)) {
       const t = mine.split(/(?<=[.!?])\s+/).filter(x => { const rest = x.replace(CLICHE, ' ').match(/[\p{L}\d]+/gu) || []; return !x.match(CLICHE) || rest.filter(w => w.length > 3 && !/^(with|have|very|who|that|person|individual|always|professional|worker|looking)$/i.test(w)).length > 2; }).map(x => cap(plain(x).replace(FILL, '').replace(/ {2,}/g, ' ').trim())).join(' ');

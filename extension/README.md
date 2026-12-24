@@ -1,12 +1,14 @@
 # Opekhar browser extension
 
-`src/` is the whole extension, there is no build step. It works in Chrome, Edge, Brave and Opera on a computer.
+`src/` is the whole extension. `build.sh` copies `js/answers.js` from the site and makes the zip file. It works in Chrome, Edge, Brave and Opera on a computer.
 
 - `link.js` runs only on the Opekhar site and takes over the resumes from the builder
 - `popup.*` is the window behind the icon
 - `background.js` runs the filling and remembers per tab which job was filled in
 - `fill.js` is put into a page only after a click. It finds the fields, fills them in and reports what is left
 - `watch.js` comes after that and notices when the site confirms the application. `link.js` then hands it to the tracker
+- `page.js` runs in the page itself and hands a value to date pickers and lists that only listen to their own code
+- `answers.js` writes drafts for open questions, the same file as in the builder
 - `portals.js` lists known application systems. `offer.js` is the button there, only if the person switched it on
 
 It never submits, never ticks consent boxes, never answers questions the law protects, and has no server.
@@ -15,7 +17,7 @@ It never submits, never ticks consent boxes, never answers questions the law pro
 
 Raise `version` in `src/manifest.json` and `EXTENSION` in `js/config.js`, then make the download again:
 
-    cd extension/src && rm -f ../opekhar-autofill.zip && zip -X -r ../opekhar-autofill.zip .
+    sh extension/build.sh
 
 ## Publishing in the Chrome Web Store
 

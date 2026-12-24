@@ -23,6 +23,8 @@ A free resume and cover letter builder. It works without an account. Signing in 
 - One-tap PDF with real text, links and headings for screen readers, plus plain text and a Word file that keeps the template's look
 - Section headings in English or German
 - Optional accounts, by invitation only: sync between devices, earlier versions, share links that can be turned off, password links, account deletion
+- "Write it for me": tick the tasks you really did, add your numbers, done
+- Drafts for open questions in application forms, and cover letters in six styles, all by fixed rules
 - Feedback form, read by the owner in the builder
 
 ## Run it
@@ -42,6 +44,8 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `index.html`, `css/home.css`, `js/home.js` | Home page |
 | `builder.html`, `css/builder.css`, `js/builder.js` | Editor |
 | `js/resume.js`, `css/resume.css` | Data model, page splitting and templates |
+| `js/craft.js` | Turns spoken sentences into resume wording. Hand-written rules, no AI |
+| `js/answers.js` | Drafts for open questions in application forms |
 | `js/letter.js` | Cover letter draft from the resume, without AI |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and home screen install |
 | `js/pdf.js`, `fonts/pdf/` | PDF export: copies the browser's layout, embeds the fonts, no library |
@@ -101,7 +105,7 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=19`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=20`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
 
 ## Hosting
 
