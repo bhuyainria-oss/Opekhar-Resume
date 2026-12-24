@@ -159,9 +159,12 @@ const Pdf = (() => {
     const d = new Date(), z = x => String(x).padStart(2, '0'), title = [doc.p.name.trim(), view === 'letter' ? 'Cover letter' : 'Resume'].filter(Boolean).join(' - ');
     const info = add(`<< /Title ${str(title)} /Author ${str(doc.p.name.trim())} /Creator (Opekhar Resume) /CreationDate (D:${d.getUTCFullYear()}${z(d.getUTCMonth() + 1)}${z(d.getUTCDate())}${z(d.getUTCHours())}${z(d.getUTCMinutes())}${z(d.getUTCSeconds())}Z) >>`);
 
+    // The visible text once more as data, so this site can open its own PDF again without guessing. Hidden parts, notes and the job ad stay out.
+    let own = ''; if (view === 'resume') { const { p: { photo, ...p }, ...x } = JSON.parse(JSON.stringify(doc)), keep = { p, sections: x.sections.filter(s => !s.hidden) }; for (const k of ['title', 'lang', 'summary', 'tpl', 'color', 'font', 'font2', 'size', 'paper', 'cols', 'dates', ...Object.keys(Resume.PICK), ...Object.keys(Resume.DIAL)]) if (k in x) keep[k] = x[k]; own = btoa(String.fromCharCode(...enc.encode(JSON.stringify(keep)))); }
     let size = 0; const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); size += b.length; }, where = [];
     put('%PDF-1.7\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
     for (let i = 1; i < obj.length; i++) { where[i] = size; const o = obj[i]; put(`${i} 0 obj\n`); if (o.bytes) { put(`<< ${o.dict} >>\nstream\n`); put(o.bytes); put('\nendstream'); } else put(o); put('\nendobj\n'); }
+    if (own) put(`%OPEKHAR1 ${own}\n`);
     const start = size; put(`xref\n0 ${obj.length}\n0000000000 65535 f \n${where.slice(1).map(w => String(w).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${obj.length} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${start}\n%%EOF\n`);
     return Object.assign(new Blob(parts, { type: 'application/pdf' }), { left: [...left] });
   }
