@@ -87,7 +87,7 @@ const Improve = (() => {
       p.options = p.options.filter(x => x.idea || !end || !(res && /^(Strongest|Shows)|^Result first|^As two/.test(x.why)) && !(/\[/.test(x.text) && /\d/.test(end))).map(x => x.idea ? x : { ...x, text: x.text.replace(/[.,\s]+$/, '') + end });
       if (!p.options.some(x => x.why === 'Professional')) { const i = p.options.findIndex(x => x.why === 'Tidied'); if (i > -1) p.options[i] = { ...p.options[i], why: 'Professional' }; }
       const top = p.options.find(x => x.why === 'Professional'), f = top && Sense.flip(top.text.slice(0, top.text.length - end.length), end); if (f) p.options.splice(1, 0, { text: f, why: 'Result first' });
-      p.options = p.options.filter((x, i, a) => a.findIndex(y => y.text === x.text) === i); p.src = raw.trim(); p.weak = true; p.notes = p.notes.filter(x => x !== 'This one is already strong' && !(end && /\d/.test(end) && x === 'No number yet'));
+      p.options = p.options.filter((x, i, a) => a.findIndex(y => y.text === x.text) === i); p.src = raw.trim(); p.strength = Rewrite.strength(text); p.weak = true; p.notes = p.notes.filter(x => x !== 'This one is already strong' && !(end && /\d/.test(end) && x === 'No number yet'));
       if (sn.left.length) p.notes.push(`Left out, because it explains but does not sell: "${sn.left.join('", "')}"`);
     }
     if (lead) { p.src = raw.trim(); p.options = p.options.filter(x => x.text !== text).map(x => x.idea ? x : { ...x, text: pre + x.text }); } p.lead = lead;
