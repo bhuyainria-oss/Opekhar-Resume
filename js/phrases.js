@@ -1011,5 +1011,34 @@ get * ready for *>prepare * for *
 (change|move|switch) (from|) paper to (computer|digital|system|app|tablet) *>replace paper records with a digital system
 (change|move|switch) (from|) paper to (computer|digital|system|app|tablet)>replace paper records with a digital system
 (prepare|get) (food|meals|lunch|vegetables|ingredients|everything) (day before|before|a day before|in advance|early) *>prepare $2 in advance *
+(take) old (car|cars|phones|machines|furniture) (in|as) (payment|exchange) *>handle part exchanges of used $2
+(take) old (car|cars|phones|machines|furniture) (in|as) (payment|exchange)>handle part exchanges of used $2
+(call|phone|write to) old (customer|customers|clients) to ask (if|whether) (they) (need|want) *>contact former %2 with new offers
+(decide|choose) (fast|quickly|) (which|what) hospital (is|was) (best|right|closest)>choose the right hospital under time pressure
+(check) (every|each) (morning|day|shift) (if|whether|that) (all|everything) is in (car|ambulance|truck|van|room|box|bag)>check the equipment in the $6 $2 $3
+(plan) what (we) (build|make|produce|cook|bake|sell|do) (each|every) (day|week|month)>plan production for $4 $5
+(talk|speak|meet) (every|each) (morning|day|week) with (shift leader|shift leaders|team|teams|department heads|managers|foremen|colleagues)>hold briefings with $4 $2 $3
+(tell|explain to|report to) (developer|developers|engineers|designers|team|management) how (player|players|user|users|customers|people|guests) (feel|think|play|use) *>report %3 feedback to $2 *
+(tell|explain to|report to) (developer|developers|engineers|designers|team|management) how (player|players|user|users|customers|people|guests) (feel|think|play|use)>report %3 feedback to $2
+(calm|calm down) (nervous|scared|wild|afraid|frightened|aggressive) (dog|dogs|animal|animals|horse|horses|cat|cats)>calm $2 $3
+(lay|tape|cover|tie) (cable|cables|wires) so (nobody|no one|people do not|that nobody) (fall|falls|trips|trip|gets hurt)>lay $2 safely to prevent trips
+(put|bring|get) (a|) (new|) (system|programme|program|process|rule|software) in place (so|so that|that|where|for|to) *>introduce a new $4 $5 *
+(look at|check|ask) what (people|clients|families|customers) (earn|make) and (spend|need)>analyse clients' income and spending
+(ask back|ask|ask again) (when|if) (something|it|anything|text|order) (is|was) (not clear|unclear|wrong)>clarify open questions with clients
+(make|produce|mill|turn) (part|parts|pieces|components) on (cnc|cnc lathe|lathe|milling machine|cnc machine|cnc mill|cnc machines)>machine parts on $3
+(put back|give back) money (for|when) *>refund money $2 *
+(work) outside in (cold and rain|rain and cold|every weather|all weather|bad weather|cold|rain|snow|heat|any weather)>work outdoors in all weathers
+(put|enter|write|type) (everything|all|all orders) in (sap|excel|system|computer|crm)>keep all records in $3
+(see|find|notice) (skin problem|skin problems|illness|disease|problems|lice|injuries) and (tell|told|inform|informed) (owner|owners|parents|doctor)>spot $2 early and ^inform the $4
+(tell|inform) (owner|owners|parents|clients) when (i|we) (see|saw|find|found|notice|noticed) (a|) (skin problem|problem|illness|lice|injury|something|something wrong) *>inform $2 about signs of health problems
+(tell|inform) (owner|owners|parents|clients) when (i|we) (see|saw|find|found|notice|noticed) (a|) (skin problem|problem|illness|lice|injury|something|something wrong)>inform $2 about signs of health problems
+(call|phone) parents when (child|children|kids|pupils|students|a child) (did not|didn't|do not|does not) (come|show up|arrive)>follow up on absences with parents
+(make) (new|own|a new) (sauce|sauces|dish|dishes|cake|cakes|drink|drinks|bread|product|products|flavour|flavours) (that|which) (sell|sold|sells) (good|well|very well|best|great)>develop $2 $3 that $5 well
+(pack) (food|it|meals|dishes) so (it|they|that it|that they) (stay|stays|stayed) (warm|hot|fresh|cold)>pack food to keep it $5
+(clean) (big|large|heavy|) (machine|machines|tanks|trucks|floors|halls) with (high pressure|pressure|steam|high-pressure cleaner)>clean $2 $3 with high-pressure equipment
+(mix) (cleaning liquid|cleaning liquids|chemicals|cleaning products|cleaner) (in|with) (the|) (right|correct) (amount|amounts|dose|way)>dose $2 correctly
+fix things (fast|quick|quickly) *>solve technical problems quickly *
+read to (kid|kids|child|children|residents|old people) *>read stories to $1 *
+read to (kid|kids|child|children|residents|old people)>read stories to $1
 `;
 if (typeof module !== 'undefined') module.exports = PHRASES
