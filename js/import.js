@@ -78,6 +78,8 @@ const Importer = (() => {
   async function mine(file) {
     try { const t = new TextDecoder('latin1').decode(await file.arrayBuffer()), m = t.match(/\n%OPEKHAR1 ([A-Za-z0-9+/=]+)\n/); if (!m) return null; const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)))); if (!d?.p || !Array.isArray(d.sections)) return null; return { ...R.clean({ ...R.blank(), ...d }), id: R.uid() }; } catch { return null; }
   }
+  // "M a r t a  S a n t o s", as design tools write wide headings: the letters belong together, a capital starts the next word
+  const spaced = t => { const x = t.trim().split(/ +/); if (x.length < 4 || x.filter(y => y.length === 1).length < x.length * .8) return t; if (/ {2,}/.test(t.trim())) return t.trim().split(/ {2,}/).map(y => y.replace(/ /g, '')).join(' '); const j = x.join(''); return j === j.toUpperCase() ? j : j.replace(/(?<=\p{Ll})(?=\p{Lu})/gu, ' '); };
   async function pdf(file) {
     const lib = await import(new URL('../vendor/pdfjs/pdf.min.mjs', base).href);
     lib.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.min.mjs', base).href;
@@ -87,7 +89,7 @@ const Importer = (() => {
       if (n === 1) { found = (await page.getAnnotations().catch(() => [])).map(a => a.url || '').filter(u => /^https?:/.test(u)); }
       pages.push({ W, items: async () => {
       const items = (await page.getTextContent()).items.filter(i => i.str?.trim())
-        .map(i => ({ s: /^(\p{Lu} )+\p{Lu}$/u.test(i.str.trim()) ? i.str.replace(/ /g, '') : i.str, x: i.transform[4], y: i.transform[5], w: i.width, h: Math.hypot(i.transform[2], i.transform[3]) || 10 }));
+        .map(i => ({ s: spaced(i.str), x: i.transform[4], y: i.transform[5], w: i.width, h: Math.hypot(i.transform[2], i.transform[3]) || 10 }));
       if (items.map(i => i.s).join('').length > 60) { if (n === 1) photo = await pdfPhoto(lib, page).catch(() => ''); return items; }
       if (n > 4) return items; const v = page.getViewport({ scale: 2600 / page.view[3] }), c = document.createElement('canvas'); c.width = v.width; c.height = v.height; await page.render({ canvasContext: c.getContext('2d', { willReadFrequently: true }), viewport: v }).promise; return look(c, W);
       } });
@@ -176,42 +178,58 @@ const Importer = (() => {
     throw Error('no text');
   }
 
+  // Headings as people write them. Compared without symbols, with "and" for "&" and "/"
   const HEAD = {
-    summary: /^(professional |career |personal )?(summary|profile|about me|about|objective|profil|über mich|kurzprofil)$/,
-    work: /^(work |professional |relevant )?(experience|employment|employment history|work history|career history|history|berufserfahrung|beruflicher werdegang|berufspraxis|praxiserfahrung)$/,
-    edu: /^(education|education and training|academic background|qualifications|ausbildung|bildung|bildungsweg|schulbildung|studium|akademische ausbildung)$/,
-    skills: /^(key |core |top |technical |professional |it[- ]|soft |computer )?(skills|competencies|expertise|technologies|kenntnisse|fähigkeiten|kompetenzen|edv-kenntnisse)( and .+| & .+| und .+)?$/,
-    langs: /^(languages|language skills|sprachen|sprachkenntnisse)$/,
-    projects: /^((personal|selected|key|academic) )?(projects?|projekte|project (experience|work)|projekterfahrung)$/, certs: /^(certificates|certifications|licen[sc]es and certifications|courses|training|zertifikate|weiterbildung(en)?|fortbildung(en)?)$/,
-    volunteer: /^(volunteering|volunteer experience|volunteer work|ehrenamt|ehrenamtliches engagement)$/, interests: /^(interests|hobbies|hobbies and interests|interessen|hobbys)$/, refs: /^(references|referees|referenzen)$/,
-    contact: /^(contact|contact details|contact information|personal details|details|kontakt|persönliche daten|kontaktdaten)$/
+    summary: /^(?:(?:professional|career|personal|executive|my) )?(?:summary|profile|statement|about me|about|objective|objectives|introduction|bio|profil|kurzprofil|über mich|zur person|who i am)(?: (?:of qualifications|statement|and objective|summary))?$/,
+    work: /^(?:(?:my|work|working|professional|relevant|practical|previous|selected|career|job|industry|other|further) )?(?:(?:and )?(?:experience|experiences|employment|employment history|employment experience|work history|work experience|career history|job history|history|background|career|positions held|internships?|internship experience|experience and employment|work and internships)|berufserfahrung(?:en)?|berufliche erfahrung(?:en)?|beruflicher werdegang|beruflicher hintergrund|berufspraxis|berufsweg|praxiserfahrung(?:en)?|praktische erfahrung(?:en)?|praktika|arbeitserfahrung|werdegang|where i(?: ha|')?(?:ve)? worked|what i(?: ha|')?(?:ve)? done|jobs)$/,
+    edu: /^(?:(?:my|formal|relevant|higher) )?(?:education|educational background|educational qualifications|academic background|academic history|academic education|academic qualifications|academics|qualifications|schooling|school education|studies|ausbildung|bildung|bildungsweg|schulbildung|schulische ausbildung|studium|akademische ausbildung|hochschulbildung|schule|aus und weiterbildung|bildungsgang)(?: (?:and|und) (?:training|qualifications?|certifications?|certificates|courses|studies|academic background|studium|schule|weiterbildung|schulbildung|ausbildung|studien))?$/,
+    skills: /^(?:(?:my|key|core|top|main|technical|professional|it|soft|hard|computer|digital|other|additional|relevant|special|practical|personal) )*(?:skills?|skill ?set|skills summary|abilities|competenc(?:e|es|ies)|areas of expertise|areas of knowledge|expertise|proficienc(?:y|ies)|technologies|tech stack|tools and technologies|software|kenntnisse|fähigkeiten|kompetenzen|edv kenntnisse|it kenntnisse|fachkenntnisse|besondere kenntnisse|kenntnisse und fähigkeiten|what i(?: a|')m good at|what i can do|what i know)(?: (?:and|und) .+)?$/,
+    langs: /^(?:(?:my|foreign) )?(?:languages?|language skills|language proficiency|languages spoken|languages i speak|sprachen|sprachkenntnisse|fremdsprachen)$/,
+    projects: /^(?:(?:my|personal|selected|key|academic|side|recent|own|relevant) )*(?:projects?|projekte|project (?:experience|work)|projekterfahrung)$/,
+    certs: /^(?:(?:my|professional|further|additional|online) )*(?:certificates?|certifications?|licen[sc]es?|courses?|training|trainings|professional development|further education|continuing education|zertifikate|zertifizierungen|weiterbildung(?:en)?|fortbildung(?:en)?|kurse|zusatzqualifikation(?:en)?|scheine|führerscheine?)(?: and (?:certificates?|certifications?|licen[sc]es?|courses?|trainings?|seminars|workshops|qualifications))*(?: und (?:zertifikate|kurse|fortbildungen|weiterbildungen|lizenzen))?$/,
+    volunteer: /^(?:(?:my) )?(?:volunteering|volunteer experience|volunteer work|volunteering experience|voluntary work|community service|community involvement|social engagement|ehrenamt|ehrenamtliches engagement|ehrenamtliche tätigkeit(?:en)?|soziales engagement)$/, interests: /^(?:(?:my|personal) )?(?:interests|hobbies|hobbies and interests|interests and hobbies|free time|interessen|hobbys|hobbys und interessen|interessen und hobbys|freizeit)$/, refs: /^(?:references|referees|referenzen|empfehlungen)$/,
+    contact: /^(?:contact|contact me|contact details|contact information|contact info|get in touch|personal details|personal information|personal data|details|info|kontakt|persönliche daten|persönliche angaben|kontaktdaten|angaben zur person)$/
   };
+  const plain = x => x.trim().toLowerCase().replace(/’/g, "'").replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '').replace(/\s*(?:&|\/|\+)\s*/g, ' and ').replace(/-(?= |$)/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ');
+  const headKind = k => Object.keys(HEAD).find(h => HEAD[h].test(k));
+  // Wide letter spacing can swallow the gap between words: "PROFESSIONALEXPERIENCE"
+  const unglue = l => { const t = l.trim().replace(/[:\s]+$/, ''); if (!/^\p{Lu}[\p{Lu}&-]{9,40}$/u.test(t) || headKind(plain(t)) || OTHER.test(plain(t))) return l; for (let i = 2; i < t.length - 2; i++) { const a = t.slice(0, i), b = t.slice(i); if (headKind(plain(a + ' ' + b)) || OTHER.test(plain(a + ' ' + b))) return a + ' ' + b; for (const w of ['&', 'AND', 'UND']) if (a.endsWith(w) && a.length > w.length + 3) { const c = a.slice(0, -w.length) + ' ' + w + ' ' + b; if (headKind(plain(c))) return c; } } return l; };
+  const TONGUE = /english|german|deutsch|englisch|french|französ|spanish|spanisch|\b\p{L}+(?:ish|ese|ian|isch)\b|arabic|arabisch|hindi|bengali|bangla|urdu|punjabi|tamil|telugu|gujarati|greek|griechisch|dutch|czech|thai|swahili|mandarin|korean|hebrew|farsi|dari|pashto|twi|yoruba|igbo|hausa|zulu|tagalog|\b[abc][12]\b|native|fluent|muttersprach/iu;
   // Sections we keep under their own title
   const OTHER = /^(honou?rs|awards|honou?rs ?(\/|and|&) ?awards|achievements|publications|strengths|leadership( experience)?|activities|extracurricular( activities)?|courses|relevant coursework|additional information|auszeichnungen|publikationen|veröffentlichungen|stärken|sonstiges)$/;
-  const isHead = x => { const k = x.trim().replace(/[:\s]+$/, '').toLowerCase(); return k.length < 45 && (OTHER.test(k) || Object.values(HEAD).some(h => h.test(k))); };
-  const MON = '(?:spring|summer|autumn|fall|winter|jan|feb|mar|mär|mrz|apr|may|mai|jun|jul|aug|sep|okt|oct|nov|dec|dez)[a-zäöü]*\\.?\\s+', D = `(?:${MON}|\\d{1,2}[./]\\s?)?(?:19|20)\\d{2}`;
-  const RANGE = new RegExp(`\\(?(${D})\\s*(?:[-–—]|to|until|bis)\\s*(${D}|present|now|today|current|heute|ongoing)\\)?`, 'i'), ONE = new RegExp(`(?:^|[\\t|,(])\\s*(${D})\\)?\\s*$`, 'i');
+  const isHead = x => { x = unglue(x); const k = plain(x); return k.length < 45 && x.length < 50 && !/[\d@]/.test(x) && (OTHER.test(k) || Object.values(HEAD).some(h => h.test(k))); };
+  const MON = '(?<!\\p{L})(?:spring|summer|autumn|fall|winter|jan(?:uary?|uar)?|feb(?:ruary?|ruar)?|mar(?:ch)?|märz?|mrz|apr(?:il)?|may|mai|june?|juni|july?|juli|aug(?:ust)?|sept?(?:ember)?|o[kc]t(?:ober)?|nov(?:ember)?|de[cz](?:ember)?)\\.?,?\\s+(?:of )?', D = `(?:${MON}|\\d{1,2}[./]\\s?)?(?:19|20)\\d{2}`;
+  const RANGE = new RegExp(`\\(?(${D})\\s*(?:[-–—]|to|until|bis)\\s*(${D}|present|now|today|current(?:ly)?|heute|ongoing|to date|date|jetzt)\\)?`, 'iu'), ONE = new RegExp(`(?:^|[\\t|,(])\\s*(${D})\\)?\\s*$`, 'iu');
   const BULLET = /^\s*[•·▪●○◦‣■□➢✓*–—-]\s+/, MAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/, TEL = /(?:\+|\(?\d)[\d\s()/.-]{6,}\d/, URL_ = /(?:https?:\/\/|www\.)\S+|\b(?:linkedin\.com|github\.com|xing\.com)\/\S+|\b(?:[\w-]+\.)+(?:com|de|net|org|io|dev|me)(?:\/\S*)?/i;
-  const trim = s => s.replace(/^[\s\t|,;·•–#*§«»±○-]+|[\s\t|,;·•–#*§«»±○-]+$/g, '').replace(/\s*\t\s*/g, ', ');
+  const trim = s => s.replace(/^[\s\t|,;:·•–—#*§«»±○\p{So}\p{Sk}\uFE0F-]+|[\s\t|,;·•–—#*§«»±○\p{So}\uFE0F-]+$/gu, '').replace(/\s*\t\s*/g, ', ');
 
-  const TITLE = /\b(manager|engineer|developer|designer|assistant|coordinator|director|analyst|consultant|specialist|officer|teacher|nurse|cook|chef|driver|intern|trainee|volunteer|member|president|lead|leader|head|coach|clerk|technician|representative|accountant|editor|writer|administrator|supervisor|agent|advisor|tutor|researcher|scientist|architect|partie|founder|owner|freelance\w*|praktikant\w*|werkstudent\w*|leiter\w*|mitarbeiter\w*|kaufmann|kauffrau|\w*kraft|\w*schwester|\w*pfleger\w*|\w*fahrer\w*|berater\w*|entwickler\w*|worker|helper|controller|buyer|purchaser|salesperson|receptionist|waiter|waitress|barista|bartender|courier|rider|guard|cleaner|housekeeper|welder|electrician|painter|plumber|carpenter|mechanic|operator|planner|translator|interpreter|reporter|journalist|pharmacist|physiotherapist|therapist|midwife|baker|butcher|tailor|seamstress|hairdresser|gardener|roofer|cashier|optician|psychologist|counsel+or|lecturer|professor|trainer|cabin crew|musician|nanny|babysitter|attendant|auditor|teller|paramedic|doctor|physician|dentist|surgeon|veterinar\w+|farmer|labou?rer|packer|picker|inspector|surveyor|photographer|illustrator|animator|producer|recruiter|economist|biologist|chemist|programmer|tester|administrator|moderator|bookkeeper|secretary|lawyer|solicitor|paralegal|notary|policeman|firefighter|soldier|pilot|steward\w*|captain|expert|strategist|executive|associate|apprentice|aide|carer|caregiver|scholar|fellow|scrum master|product owner)\b/i;
+  const TITLE = /\b(manager|engineer|developer|designer|assistant|coordinator|director|analyst|consultant|specialist|officer|teacher|nurse|cook|chef|driver|intern|trainee|volunteer|member|president|lead|leader|head|coach|clerk|technician|representative|accountant|editor|writer|administrator|supervisor|agent|advisor|tutor|researcher|scientist|architect|partie|founder|owner|freelance\w*|praktikant\w*|werkstudent\w*|leiter\w*|mitarbeiter\w*|\w*kaufmann|\w*kauffrau|\w*bearbeiter(?:in)?|\w*assistent(?:in)?|\w*helfer(?:in)?|\w*techniker(?:in)?|\w*meister(?:in)?|\w*verkäufer(?:in)?|\w*lehrer(?:in)?|\w*erzieher(?:in)?|\w*ingenieur(?:in)?|\w*monteur(?:in)?|\w*koch|köchin|kellner(?:in)?|\w*arzt|\w*ärztin|\w*fachfrau|\w*fachmann|\w*mechatroniker(?:in)?|\w*elektroniker(?:in)?|azubi|auszubildende[r]?|\w*kraft|\w*schwester|\w*pfleger\w*|\w*fahrer\w*|berater\w*|entwickler\w*|worker|helper|controller|buyer|purchaser|salesperson|receptionist|waiter|waitress|barista|bartender|courier|rider|guard|cleaner|housekeeper|welder|electrician|painter|plumber|carpenter|mechanic|operator|planner|translator|interpreter|reporter|journalist|pharmacist|physiotherapist|therapist|midwife|baker|butcher|tailor|seamstress|hairdresser|gardener|roofer|cashier|optician|psychologist|counsel+or|lecturer|professor|trainer|cabin crew|musician|nanny|babysitter|attendant|auditor|teller|paramedic|doctor|physician|dentist|surgeon|veterinar\w+|farmer|labou?rer|packer|picker|inspector|surveyor|photographer|illustrator|animator|producer|recruiter|economist|biologist|chemist|programmer|tester|administrator|moderator|bookkeeper|secretary|lawyer|solicitor|paralegal|notary|policeman|firefighter|soldier|pilot|steward\w*|captain|expert|strategist|executive|associate|apprentice|aide|carer|caregiver|scholar|fellow|scrum master|product owner|(?!assist|consist|exist|resist|persist|insist)\w{4,}ist|\w+smith|mason|joiner|fitter|upholsterer|miner|sailor|deckhand|machinist|conductor|dispatcher|porter|concierge|host(?:ess)?|butler|sommelier|dishwasher|estimator|foreman|forewoman|programme manager|merchandiser|copywriter|proofreader|librarian|archivist|curator|nursery assistant|childminder|headteacher|principal|dean|registrar|orderly|phlebotomist|radiographer|sonographer|nutritionist|dietitian|counsel|judge|clerk of works|detective|constable|ranger|forester|fisherman|breeder|groom|jockey|athlete|referee|dancer|actor|actress|singer|composer|sculptor|artist|stylist|beautician|barber|masseu(?:r|se)|undertaker|embalmer|valet|chauffeur|loader|stocker|sorter|assembler|setter|turner|miller|grinder|polisher|sprayer|glazier|plasterer|tiler|scaffolder|bricklayer|handyman|caretaker|janitor|laundry worker|maid|room attendant|collector|broker|trader|underwriter|actuary|valuer|appraiser|realtor|estate agent|negotiator)\b/i;
+  const SCHOOL = /\b(?:universi\p{L}+|colleg\p{L}*|school|\p{L}*schule|academy|akademie|institut\p{L}*|lycée|liceo|gymnasium|faculty|polytechnic|conservator\p{L}*|kolleg|escuela|scuola|école|politecnico|campus|bootcamp)\b/iu;
   const PLACE = /\b(gmbh|ag|kg|e\.?v|inc|ltd|llc|corp|co|company|organi[sz]ation|university|universität|college|school|schule|hospital|klinikum|klinik|clinic|hotel|institute?|academy|akademie|hochschule|agency|agentur|group|studio|bank|restaurant|gasthaus|energy|logisti[ck]s?|services|solutions)\b/i;
   const DEGREE = /\b(bachelor|master|ba|bsc|b\.?\s?sc|b\.?\s?a|beng|ma|msc|m\.?\s?sc|meng|mba|phd|ph\.?\s?d|diplom\w*|degree|training|certificate|abitur|ausbildung|studium|apprenticeship|a[- ]levels?|gcse)\b/i;
+  // Is it a job title, or an employer? The list of professions of the builder helps where a word list ends
+  const ENDS = new RegExp(TITLE.source + '(?:$| (?:of|for|in|im|für|and|und|with|on)\\b|[,(/-])', 'i');
+  const isRole = t => TITLE.test(t) || (' ' + t.toLowerCase().replace(/[^\p{L}]+/gu, ' ') + ' ').split(' ').some(w => w.length > 4 && jobWords().has(w)), FIRM = /(?:\b(?:gmbh|ag|se|kg|ohg|ug|e\.?v|inc|ltd|limited|llc|llp|plc|corp|corporation|co|company|holding|self[- ]employed|freelance|selbstständig|b\.?v|n\.?v|s\.?a|s\.?p\.?a|s\.?r\.?l|s\.?l|sarl|oy|ab|a\.?s|jsc|pvt|pty|sp\. ?z ?o\.? ?o|stores?|council|ministry|city of|stadt|foundation|stiftung|association|verein|union|local \d+|maison|haus|heim|\p{L}+heim|scuola|école|lycée|colegio|universi\p{L}+|hôtel|café|bakery|bäckerei|pharmacy|apotheke|airlines|airport|railway|motors|foods|trading|textiles|packaging|electric|technologies|systems|media|apps|labs?|software|partners?|retail|freight|consulting|international|industries)\b\.?)/iu;
+  const DOES = new Set('design kept keep led lead ran run wrote write drew draw taught teach sold sell built build bought buy drove drive made make won win gave give took take held hold set cut grew grow brought bring cook bake treat picked moved served sew clean wash plan'.split(' ')), does = w => Improve.V.has(w) || DOES.has(w) || w.length > 4 && /[^e]ed$/.test(w);
+  let jobs = null; const jobWords = () => jobs ||= new Set(Roles.LIST.flatMap(r => [r.name, r.now?.role || '', r.before?.role || '']).map(x => (x.toLowerCase().match(/\p{L}+/gu) || []).at(-1)).filter(Boolean));
+  const isFirm = t => (PLACE.test(t) || FIRM.test(t)) && !ENDS.test(t), PART = /^(?:part|full)[- ]time|remote|hybrid|formerly|temporary|contract|teilzeit|vollzeit|befristet|minijob|freelance|\d/i;
   const nice = t => t === t.toUpperCase() && /\p{L}{3}/u.test(t);
   function sort(raw) {
     const names = {}, seq = [], d = R.blank(), sec = {}, extra = [], top = [], p = d.p; let cur = null;
     let all = raw.flatMap(x => { const i = x.indexOf('\t'); return i > 0 && isHead(x.slice(0, i)) ? [x.slice(0, i), x.slice(i + 1)] : [x]; })   // "Experience <gap> Nurse"
-      .map(x => x.replace(/-?\u00ad\u2010?|[\u2010\u2011]/g, '-').replace(/^\s*[\uE000-\uF8FF]\s*/, '• ').replace(/[\uE000-\uF8FF\u0000-\u0008\u000b-\u001f\u007f-\u009f\ufffd]/g, '').replace(/[\u00a0\u2000-\u200b]/g, ' ').replace(/ {2,}/g, m => m.length > 5 ? '\t' : ' ').trim())
+      .map(x => x.replace(/-?\u00ad\u2010?|[\u2010\u2011]/g, '-').replace(/^\s*[\uE000-\uF8FF]\s*/, '• ').replace(/[\uE000-\uF8FF\u0000-\u0008\u000b-\u001f\u007f-\u009f\ufffd]/g, '').replace(/[\u00a0\u2000-\u200b]/g, ' ').replace(/ [◆◇♦❖∙⋅‧⬥►▸] /g, ' • ').replace(/ {2,}/g, m => m.length > 5 ? '\t' : ' ').trim())
       .map(x => /^(?:\S ){3,}\S$/.test(x.replace(/ {2,}/g, ' ')) ? x.replace(/ (?=\S(?: |$))/g, '') : x)
       .filter(x => x && !/^(page|seite) \d+( (of|von) \d+)?$/i.test(x) && !/^\d{1,2}$/.test(x) && !/^(?:[\p{L}\p{M}.' -]{3,50} )?\d{1,2} ?\/ ?\d{1,2}$/u.test(x) && !/^(curriculum vitae|lebenslauf|resume|résumé|cv)$/i.test(x));
     for (let i = 0; i < all.length - 1; i++) if (/linkedin\.com\/in\/\S*$/i.test(all[i]) && /^\S+ \(linkedin\)$/i.test(all[i + 1])) { all[i] += all[i + 1].replace(/ \(.*/, ''); all.splice(i + 1, 1); }
     all = all.map(x => x.replace(/ \(LinkedIn\)$/, ''));
+    all = all.map(unglue);
+    for (let i = 0; i < all.length - 1; i++) if (nice(all[i]) && nice(all[i + 1]) && !isHead(all[i]) && !isHead(all[i + 1]) && !BULLET.test(all[i]) && isHead(all[i] + ' ' + all[i + 1])) all.splice(i, 2, all[i] + ' ' + all[i + 1]);   // a heading in two lines
     d.title = 'Uploaded resume'; d.sections = []; p.email = (all.join('\n').match(MAIL) || [''])[0];
     const caps = all.filter(x => isHead(x) && nice(x)).length > 1;                 // this resume writes headings in capitals
-    for (const l of all) {
-      const k = l.replace(/[:\s]+$/, '').toLowerCase(), h = k.length < 45 && !(cur && cur === sec.skills && /^\p{Ll}/u.test(l)) && Object.keys(HEAD).find(x => HEAD[x].test(k));
+    for (const [n, l] of all.entries()) {
+      const k = plain(l), again = cur && cur === sec.skills && (sec[headKind(k)] && sec[headKind(k)] !== cur || all.slice(n + 1).some(x => plain(x) === k) || headKind(k) === 'langs' && !TONGUE.test(all.slice(n + 1, n + 3).join(' '))), h = k === 'volunteer' && cur && nice(l) ? 'volunteer' : !again && k.length < 45 && l.length < 50 && !/[\d@]/.test(l) && !(BULLET.test(l) && !/^[■□➢*]/.test(l)) && !(cur && cur === sec.skills && /^\p{Ll}/u.test(l)) && Object.keys(HEAD).find(x => HEAD[x].test(k));
       if (h) { cur = sec[h] ||= []; if (!seq.includes(h)) seq.push(h); if (/ /.test(k)) names[h] ??= k[0].toUpperCase() + k.slice(1); if (/[äöüß]|ung$|kenntnisse|sprachen|profil$|kontakt|interessen/.test(k)) d.lang = 'de'; }
-      else if (k.length < 45 && (OTHER.test(k) && !(cur && cur === sec.skills && !(caps && nice(l))) || (cur && caps && nice(l) && !BULLET.test(l) && !/[\d@\t]/.test(l) && l.length > 4 && l.split(' ').length < 6))) extra.push({ title: k[0].toUpperCase() + k.slice(1), l: cur = [] });
+      else if (!again && k.length < 45 && (OTHER.test(k) && !(cur && cur === sec.skills && !(caps && nice(l))) || (cur && caps && nice(l) && !((cur === sec.skills || cur === sec.langs) && l.length < 12) && !BULLET.test(l) && !/[\d@\t]/.test(l) && l.length > 4 && l.split(' ').length < 6))) extra.push({ title: k[0].toUpperCase() + k.slice(1), l: cur = [] });
       else (cur || top).push(l);
     }
 
@@ -219,10 +237,11 @@ const Importer = (() => {
     const rest = [], same = (a, b) => a.toLowerCase() === b.toLowerCase(), LABEL = /^(name|anschrift|adresse|address|telefon|phone|tel|mobile?|handy|e-?mail|geburtsdatum|geburtsort|date of birth|born|nationality|staatsangehörigkeit|familienstand|marital status|website|web|linkedin|location)\b\s*:?\s*/i;
     const caseOf = t => nice(t) && t.length > 3 ? t.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, m => m.toUpperCase()) : t;
     const spot = /^\p{Lu}[\p{L}. -]{1,28}(, \p{Lu}[\p{L}. -]{1,28}){0,2}$/u;
-    let named = false;
+    let named = false, loose = '';                           // "Nurse, Leipzig" or "Nurse, Intensive Care"? A second place decides
     for (const l of [...top, ...(sec.contact || [])]) {
       let t = l.replace(/\s*[|•·]\s*/g, '\t'); const lab = (t.match(LABEL) || [])[1]?.toLowerCase();
       if (lab && /geburt|birth|born|nation|staats|familien|marital/.test(lab)) continue;     // not needed on a resume
+      { const j = t.match(/^(?:position|job title|current role|profession|occupation|beruf|title)\s*[:\t]\s*(.{3,60})$/i); if (j) { p.role ||= trim(j[1]); continue; } }
       if (lab === 'name' && /:|\t/.test(t)) { p.name = trim(t.replace(LABEL, '')); named = true; continue; }
       const before = t, mail = t.match(MAIL); if (mail) t = t.replace(mail[0], '\t');
       const tel = !RANGE.test(t) && t.match(TEL); if (tel) { const n = tel[0].replace(/\D/g, '').length; if (n > 8 || (n > 6 && /^[+(0]/.test(tel[0]))) { p.phone ||= tel[0].trim(); t = t.replace(tel[0], '\t'); } }
@@ -231,10 +250,11 @@ const Importer = (() => {
         q = trim(q.replace(LABEL, '')); if ((q.match(/\p{L}/gu) || []).length < 2 || same(q, p.name)) continue;
         const only = !named && !p.name && /^\p{Lu}[\p{L}-]+$/u.test(q) && top.slice(0, 8).some(z => z !== l && /^\p{Lu}[\p{L}'’.-]+(?: (?:\p{Lu}[\p{L}'’.-]*|von|van|de|der|den|al|el|bin|da|dos|di))+$/u.test(z.trim()) && !TITLE.test(z) && !isHead(z));
         if (only) { if (!p.city) p.city = q; continue; }
+        const both = p.name && !p.role && q.match(/^([^,|]{3,45}?)(?:, | in | – | — | - )(\p{Lu}[\p{L}. '-]{1,28}(?:, \p{Lu}[\p{L}. -]{1,28})?)$/u); if (both && isRole(both[1]) && !TITLE.test(both[2])) { p.role = both[1]; if (!p.city) { p.city = both[2]; loose = q; } continue; }
         if (!p.name && !/\d/.test(q) && q.split(/\s+/).length <= 5 && q.length < 45) p.name = caseOf(q);
-        else if (/(^|, )\d{4,5} \p{L}+/u.test(q) || /^\p{Lu}[\p{L}. -]+, \p{Lu}[\p{L}. -]+$/u.test(q) && !TITLE.test(q) || lab && /ansch|adres|addres|locat/.test(lab) || /^\d+ \p{Lu}.*,/u.test(q)) { if (!p.city && q.length < 70) p.city = q; else rest.push(q); }
-        else if (t !== before && !p.city && spot.test(q) && !TITLE.test(q)) p.city = q;           // a lone place beside phone and email
-        else if (!p.city && p.role && (p.email || p.phone) && /^\p{Lu}[\p{L}.-]+(?: (?:\p{Lu}[\p{L}.-]*|am|an|der|im|bei|ob)){0,3}$/u.test(q) && !TITLE.test(q)) p.city = q;           // or on its own line below them
+        else if (/(^|, )\d{4,5} \p{L}+/u.test(q) || /^\p{Lu}[\p{L}. -]+, \p{Lu}[\p{L}. -]+$/u.test(q) && !TITLE.test(q) || lab && /ansch|adres|addres|locat/.test(lab) || /^\d+ \p{Lu}.*,/u.test(q)) { if (loose) { p.role = loose; p.city = loose = ''; } if (!p.city && q.length < 70) p.city = q; else rest.push(q); }
+        else if (t !== before && (!p.city || loose) && spot.test(q) && !TITLE.test(q)) { if (loose) { p.role = loose; loose = ''; } p.city = q; }           // a lone place beside phone and email
+        else if ((!p.city || loose) && p.role && (p.email || p.phone) && /^\p{Lu}[\p{L}.-]+(?: (?:\p{Lu}[\p{L}.-]*|am|an|der|im|bei|ob)){0,3}$/u.test(q) && !TITLE.test(q)) { if (loose) { p.role = loose; loose = ''; } p.city = q; }           // or on its own line below them
         else if (!p.role && q.length < 60 && !/[.!?]$/.test(q) && (TITLE.test(q) || !/\d/.test(q) && q.split(' ').length < 7)) p.role = nice(q) ? q[0] + q.slice(1).toLowerCase() : q;
         else rest.push(q);
       }
@@ -243,8 +263,9 @@ const Importer = (() => {
     d.summary = [...(sec.summary || []), ...rest].join(' ').replace(/\s*\t\s*/g, ' ').trim();
 
     // ----- jobs, schools and the like -----
-    const DROP = /\s*[·|]?\s*\((?:\d+ (?:years?|yrs?|months?|mos?|jahre?|monate?)[ ,]*)+\)|\b(expected( graduation)?|graduated|graduation)\b:?(?!\))/gi, LIST = new RegExp(`(?:^|[\\t|,(\\s])(${D})(?:,\\s*(${D}|(?:19|20)\\d{2}))?\\)?\\s*$`, 'i');
-    const FRONT = new RegExp(`^(${D})\\t`, 'i');            // the year in its own column on the left
+    const DROP = /\s*[·|]?\s*\((?:\d+ (?:years?|yrs?|months?|mos?|jahre?|monate?)[ ,]*)+\)|\b(expected( graduation)?|graduated|graduation)\b:?(?!\))/gi, LIST = new RegExp(`(?:^|[\\t|,(\\s])(${D})(?:,\\s*(${D}|(?:19|20)\\d{2}))?\\)?\\s*$`, 'iu');
+    const FRONT = new RegExp(`^(${D})\\t`, 'iu');            // the year in its own column on the left
+    let order = 0;                                          // do the jobs start with the employer? Then the schools probably do too
     function entries(kind, list, title) {
       const long = Math.max(...list.map(l => l.length)), L = [];
       const dated = x => x !== undefined && !BULLET.test(x) && x.length < 130 && (x = x.replace(DROP, ' ').trim(), RANGE.test(x) || LIST.test(x) || FRONT.test(x)), lead = Math.min(2, Math.max(0, list.findIndex(dated)));
@@ -253,9 +274,9 @@ const Importer = (() => {
         const bul = BULLET.test(raw), t = raw.replace(BULLET, '').trim(), prev = L.at(-1);
         const clean = t.replace(DROP, ' ').trim(), under = prev?.m && RANGE.test(prev.m[0]) && / \| /.test(t) && !RANGE.test(t), m = !bul && !under && t.length < 130 && (clean.match(RANGE) || clean.match(LIST) || clean.match(FRONT));
         if (!bul && !m && !starts && prev && !prev.m && (/^[\p{Ll}(]/u.test(t) || prev.bul && long > 54 && prev.len > long * .72 && !/[.!?]$/.test(prev.t))) { prev.t += (/[^\s]-$/.test(prev.t) ? '' : ' ') + t; prev.len = raw.length; continue; }
-        L.push({ t, bul, len: raw.length, m, head: m ? trim(clean.replace(m[0], '\t').replace(/(^|[\s,])[^\p{L}\d]?[a-z](?=$|[\s,])/gu, '$1')) : '' });
+        L.push({ t, bul, len: raw.length, m, head: m ? trim(clean.replace(m[0], '\t').replace(/(^|\t)\s*[^\p{L}\d]?[a-z](?=$|\t)/gu, '$1')) : '' });
       }
-      const first = L.findIndex(x => x.m), items = [];
+      const verb = t => does((t.match(/^\p{L}+/u) || [''])[0].toLowerCase()) && /^\S+ [\p{Ll}\d$€£]/u.test(t) && (/^\p{L}{3,}ed\b/iu.test(t) && t.split(' ').length > 3 || !isRole(t) && !isFirm(t)), first = L.findIndex(x => x.m), items = [];
       if (first < 0) items.push(...L.map(x => R.item({ role: trim(x.t) })));
       else {
         // How many lines stand above the first date is how many stand above every date in this section
@@ -264,20 +285,38 @@ const Importer = (() => {
         starts.forEach((s, n) => {
           const x = L[s.at], heads = [...L.slice(s.from, s.at).map(y => trim(y.t)), x.head].filter(Boolean), body = L.slice(s.at + 1, starts[n + 1]?.from ?? L.length);
           const it = R.item({ from: (x.m[1] || '').trim(), to: (x.m[2] || (x.m.length > 2 && RANGE.test(x.m[0]) ? '' : x.m[1]) || '').trim() }); if (!RANGE.test(x.m[0]) && !x.m[2]) { it.to = it.from; it.from = ''; }
-          while (heads.length < 2 && body[0] && !body[0].bul && body[0].t.length < (/ \| /.test(body[0].t) ? 140 : 80) && !/[.!?]$/.test(body[0].t)) heads.push(trim(body.shift().t));
+          const only = heads.length === 1 && s.at - s.from === 0 && spot.test(heads[0]) && !isRole(heads[0]) && !isFirm(heads[0]) && body[1] && !body[0].bul && !body[1].bul && !/\d/.test(body[1].t) && (isRole(body[0].t) || isFirm(body[0].t) || kind === 'edu') && body[0].t.length < 70 && body[1].t.length < 70 && !verb(body[1].t);
+          if (only) { it.place = heads.shift(); heads.push(trim(body.shift().t)); }                // "2019 – 2024 | Aarhus" above title and employer
+          const full = heads.length === 1 && / \| |, \p{Lu}| (?:at|bei|[–—]) \p{Lu}/u.test(heads[0]) && heads[0].split(/\s+\|\s+|, (?=\p{Lu})| at | bei |\s+[–—]\s+/u).some(isRole) && body[0] && !spot.test(body[0].t);
+          while (!full && heads.length < 2 && body[0] && !(kind === 'work' && heads.length && verb(body[0].t)) && !body[0].bul && body[0].t.length < (/ \| /.test(body[0].t) ? 140 : 80) && (!/[.!?]$/.test(body[0].t) || isFirm(body[0].t) && body[0].t.length < 45)) heads.push(trim(body.shift().t));
           let [a = '', ...b] = heads;
-          if (!b.length) { const c = a.split(/\s+\|\s+|, (?=\p{Lu})| at (?=\p{Lu})| bei (?=\p{Lu})/u); if (c.length > 1) { a = c.shift(); b = [c.join(', ')]; } }
           if (b.length === 1 && / \| /.test(b[0])) {                                 // "Company | what it does | City, Country | part-time"
             const c = b[0].split(/\s+\|\s+/), k = c.findIndex((y, i) => i && spot.test(y) && /,/.test(y)), z = k > 0 ? k : c.length === 2 && spot.test(c[1]) ? 1 : c.length;
             it.role = a; it.org = c.slice(0, z).join(' | '); it.place = c.slice(z).join(' | '); it.text = body.map(y => y.t.replace(/\t/g, ' ')).join('\n'); items.push(it); return;
           }
-          let org = b.join(', '); const good = kind === 'edu' ? DEGREE : TITLE, bad = PLACE;
-          if (org && (good.test(org) && !good.test(a) || bad.test(a) && !bad.test(org) && !good.test(a))) [a, org] = [org, a];
-          it.role = a; it.org = org;
+          const good = kind === 'edu' ? t => DEGREE.test(t) || /\b(?:diploma|baccalaur\w+|b\.?com|b\.?tech|hnd|hnc|cap|bts|licence|laurea|gce|matura|technician in|state exam)\b/i.test(t) : isRole, firm = kind === 'edu' ? t => SCHOOL.test(t) || isFirm(t) && !good(t) : isFirm;
+          if (b.length === 1 && spot.test(b[0]) && !isRole(b[0]) && !isFirm(b[0]) && / \| /.test(a)) { const c = a.split(/\s+\|\s+/); if (c.length === 2) { a = c[0]; it.place = b[0]; b = [c[1]]; } }
+          // "Buyer at Douro Foods", then the place in the next line
+          const by = a.match(/^(.{3,70}?) (?:at|@|bei|chez) (\p{Lu}.+)$/u); if (by && !firm(by[1]) && (good(by[1]) || !b.length || b.every(x => spot.test(x)))) { a = by[1]; b = [by[2], ...b]; }
+          else if (!b.length) { const c = a.split(/\s+\|\s+|\s+[–—]\s+|\s+-\s+|\s*·\s*|, (?=\p{Lu})/u); if (c.length > 1) { a = c.shift(); b = c; } }
+          else if (b.length === 1 && (/^[^,]+, \p{Lu}/u.test(a) && !/, /.test(b[0]) && firm(a) && !firm(b[0]))) { /* "Douro Foods, Porto" above "Buyer" */ }
+          // "Nurse, Hospital (2020 – 2024)" with the place in the next line
+          if (b.length === 1 && spot.test(b[0]) && !isFirm(b[0]) && !TITLE.test(b[0])) { const c = a.match(/^([^,]{3,60}), (\p{Lu}.{2,60})$/u); if (c && good(c[1]) && !good(c[2])) { a = c[1]; b = [c[2], b[0]]; } }
+          b = b.flatMap((x, i) => i || !/\s+[|–—]\s+/.test(x) ? [x] : x.split(/\s+[|–—]\s+/));
+          if (kind === 'edu') { const l = [a, ...b.flatMap(x => x.split(/, (?=\p{Lu})/u))], k = l.findIndex((x, i) => i && firm(x)); if (k > 1 && !firm(a)) { a = l.slice(0, k).join(', '); b = l.slice(k); } }
+          let org = b.join(', ');
+          // a point for "title first", a point against for "employer first"; unclear entries follow the others
+          const sure = org ? (good(a) && !firm(a) ? 1 : 0) - (firm(a) && !good(a) ? 1 : 0) + (firm(org) && !good(b[0]) ? 1 : 0) - (good(b[0]) && !firm(b[0]) ? 1 : 0) : 0;
+          it.role = a; it.org = org; it.sure = sure;
           if (org && body[0] && !body[0].bul && body[0].t.length < 45 && above > 1 && spot.test(body[0].t) && !Improve.V.has(body[0].t.split(' ')[0].toLowerCase())) it.place = body.shift().t;
-          const c = it.org.match(/^([^,]+), (\p{Lu}[\p{L} .-]{1,28}(?:, \p{Lu}[\p{L}. -]{1,20})?)$/u); if (c && !it.place) { it.org = c[1]; it.place = c[2]; }
           it.text = body.map(y => y.t.replace(/\t/g, ' ')).join('\n'); items.push(it);
         });
+        let vote = items.reduce((n, i) => n + Math.sign(i.sure || 0), 0); if (kind === 'work') order = vote; else if (kind === 'edu' && !vote) vote = order;
+        for (const i of items) {
+          if (i.sure === undefined) continue; if (i.org && (i.sure < 0 || !i.sure && vote < 0)) { const [first, ...more] = i.org.split(/, (?=\p{Lu})/u); let o = i.role; if (more.length && !i.place && kind === 'work' && more.every(x => spot.test(x))) { i.place = more.join(', '); i.role = first; } else i.role = i.org; i.org = o; } delete i.sure;
+          const c = i.org.match(/^([^,]+), (\p{Lu}[\p{L} .'-]{1,28}(?:, \p{Lu}[\p{L}. -]{1,20})?)$/u); if (c && !i.place && !FIRM.test(c[2])) { i.org = c[1]; i.place = c[2]; }
+          const k = i.org.match(/^(.+?) \((\p{Lu}[^()]{1,34})\)$/u); if (k && !i.place && spot.test(k[2]) && !PART.test(k[2]) && !FIRM.test(k[2])) { i.org = k[1]; i.place = k[2]; }
+        }
         const before = L.slice(0, starts[0].from); if (before.length) items.unshift(...before.map(x => R.item({ role: trim(x.t) })));
       }
       if (items.length) d.sections.push(R.section(kind, { items, title: title || '' }));
@@ -289,7 +328,7 @@ const Importer = (() => {
     if (sec.skills) sec.skills = sec.skills.reduce((l, x) => { if (l.length && /^\p{Ll}/u.test(x) && !/[,;]\s*$/.test(l.at(-1)) && !/[,;\t]/.test(x) && x.length < 40) l[l.length - 1] += ' ' + x; else l.push(x); return l; }, []);
     const G = (sec.skills || []).map(x => x.replace(BULLET, '')), gl = /^[^,:|]{2,45}:\s+\S/;
     if (G.filter(x => gl.test(x)).length > 1) d.sections.push(R.section('skills', { text: G.reduce((l, x) => { if (gl.test(x) || !l.length) l.push(x); else l[l.length - 1] += ' ' + x; return l; }, []).join('\n').replace(/\t/g, ' ') }));
-    else if (sec.skills) d.sections.push(R.section('skills', { text: sec.skills.map(x => x.replace(BULLET, '').replace(/^[\p{L} &\/-]{2,24}:\s*/u, '')).join(',').replace(/[•·▪●\t|;\n]/g, ',').split(',').map(x => x.trim()).filter(Boolean).join(', ') }));
+    else if (sec.skills) d.sections.push(R.section('skills', { text: sec.skills.map(x => x.replace(/[●○•◦★☆■□▪▫█░▓|]{3,}/g, ',').replace(BULLET, '').replace(/^[\p{L} &\/-]{2,24}:\s*/u, '')).join(',').replace(/[•·▪●\t|;\n]/g, ',').split(',').map(x => x.trim()).filter(Boolean).join(', ') }));
     if (sec.langs) {
       const LV = /^(native|fluent|basic|beginner|intermediate|advanced|professional|conversational|mother tongue|muttersprache|fließend|gut|sehr gut|grundkenntnisse|verhandlungssicher|[abc][12])\b.*$/i, out = [];
       for (const x of sec.langs.filter(l => /\p{L}{2}|\b[ABC][12]\b/u.test(l)).flatMap(l => l.replace(BULLET, '').split(/[,;•|\t]/)).map(x => x.trim()).filter(Boolean)) {
@@ -300,6 +339,7 @@ const Importer = (() => {
     }
     for (const k of ['interests', 'refs']) if (sec[k]) d.sections.push(R.section(k, { text: sec[k].join('\n') }));
     for (const k of ['work', 'edu', 'skills']) if (!d.sections.some(s => s.kind === k)) d.sections.push(R.section(k));
+    if (!p.role) { const w = d.sections.find(s => s.kind === 'work')?.items[0]; if (w?.role && isRole(w.role) && w.role.length < 60) p.role = w.role; }
     // Same order as in the uploaded file, for the sections it named itself
     const at = s => { const i = seq.indexOf(s.kind); return i < 0 ? 99 : i; }, inOrder = d.sections.filter(s => seq.includes(s.kind)).sort((a, b) => at(a) - at(b)); d.sections = d.sections.map(s => seq.includes(s.kind) ? inOrder.shift() : s);
     return { ...R.clean(d), id: d.id };

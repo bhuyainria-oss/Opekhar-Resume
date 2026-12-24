@@ -24,10 +24,11 @@ const Spell = (() => {
       seen.add(w); let fix = Rewrite.TYPO.get(w) || ''; if (!fix) { if (!common || w.length < 5 || known(w)) continue; fix = near(w); } if (!fix) continue;
       out.push({ word: raw, fix: raw === w ? fix : fix[0].toUpperCase() + fix.slice(1) });
     }
+    for (const x of Proof.grammar(text)) if (!out.some(y => x.word.includes(y.word))) out.push(x);
     for (const m of text.matchAll(/\b([a-z]{2,}) \1\b/gi)) if (!/^(had|that)$/i.test(m[1])) out.push({ word: m[0], fix: m[1] });
     return out;
   }
-  const mend = (text, l) => l.reduce((t, x) => t.replace(new RegExp(`(^|[^A-Za-z])${x.word}(?![A-Za-z])`, 'g'), (m, a) => a + x.fix), text);
+  const mend = (text, l) => Proof.mend(l.filter(x => !x.raw).reduce((t, x) => t.replace(new RegExp(`(^|[^A-Za-z])${x.word}(?![A-Za-z])`, 'g'), (m, a) => a + x.fix), text), l.filter(x => x.raw));
   return { load, use, check, mend, get ready() { return !!common; } };
 })();
 
@@ -74,7 +75,7 @@ const Score = (() => {
     }
     if (d.summary.trim() || pts.length) {
       const cl = [d.summary, ...pts.map(x => x.t)].find(t => CLICHE.test(t)), typos = de ? [] : slips(d);
-      add('words', 5, typos.length ? .4 - typos.length * .1 : 1, Spell.ready ? 'No spelling mistakes found' : 'No common spelling mistakes found', { title: typos.length === 1 ? `Spelling: "${typos[0].word}"` : `${typos.length} words to check`, why: typos.slice(0, 5).map(x => `${x.word} → ${x.fix}`).join(', '), quote: typos[0]?.line, hit: typos[0]?.word, at: typos[0]?.at, auto: 1 });
+      add('words', 5, typos.length ? .4 - typos.length * .1 : 1, Spell.ready ? 'No spelling mistakes found' : 'No common spelling mistakes found', { title: typos.length === 1 ? typos[0].raw ? `Grammar: "${typos[0].word.trim()}"` : `Spelling: "${typos[0].word}"` : `${typos.length} slips in spelling or grammar`, why: typos.slice(0, 5).map(x => x.raw && x.why ? `${x.why}: ${x.word.trim()} → ${x.fix.trim() || '(nothing)'}` : `${x.word} → ${x.fix}`).join(', '), quote: typos[0]?.line, hit: typos[0]?.word, at: typos[0]?.at, auto: 1 });
       add('words', 3, cl ? 0 : 1, 'No empty phrases', { title: `"${cl?.match(CLICHE)[0]}" says little`, why: 'Everybody writes it. Show it with something you did.', quote: cl, hit: cl?.match(CLICHE)[0], at: cl === d.summary ? 'summary' : pts.find(x => x.t === cl)?.at });
       add('full', 5, holes.length ? 0 : 1, 'No unfinished [brackets]', { title: `${holes.length} [bracket${holes.length > 1 ? 's' : ''}] still to fill in`, why: 'Never send it with brackets in it.', quote: R.lines(text).find(t => /\[[^\]]+\]/.test(t)), at: find(d, /\[[^\]]+\]/) });
     }
@@ -89,6 +90,7 @@ const Score = (() => {
       if (lone) add('look', 2, 0, '', { title: `The bold heading "${lone}" is there twice`, why: 'Give each point in a job its own.', at: pts.find(x => Meaning.split(x.t).lead?.toLowerCase() === lone.toLowerCase())?.at });
       const twice = skills.filter((x, i) => skills.findIndex(y => y.toLowerCase() === x.toLowerCase()) < i); if (twice.length) add('look', 2, 0, '', { title: `Listed twice: ${twice[0]}`, auto: 1, at: at('skills', 'text') });
     }
+    for (const x of Proof.extra(d, { points: pts, jobs, edu, skills, path, find, at, W, german: de })) add(x.area, x.max, 0, '', x);
     const top = { full: 47, words: old ? 59 : 51, look: 18 }, sum = L.reduce((s, x) => s + x.got, 0), all = Math.max(L.reduce((s, x) => s + x.max, 0), Object.values(top).reduce((a, b) => a + b)), of = a => { const l = L.filter(x => x.area === a); return l.length ? Math.round(l.reduce((s, x) => s + x.got, 0) / Math.max(l.reduce((s, x) => s + x.max, 0), top[a] * .8) * 100) : 0; };
     const score = Math.round(sum / all * 100), started = pts.length > 1, fixes = L.filter(x => x.got < x.max - .01).map(x => ({ ...x, gain: Math.max(1, Math.round((x.max - x.got) / all * 100)) })).sort((a, b) => started ? b.gain - a.gain : (a.first || 50) - (b.first || 50) || b.gain - a.gain);
     return { score, areas: AREAS.map(([id, name]) => ({ id, name, pct: Math.min(100, of(id)) })), fixes, good: L.filter(x => x.got >= x.max - .01 && x.good).map(x => x.good) };
@@ -99,17 +101,21 @@ const Score = (() => {
   function slips(d) {
     const keep = new Set(R.text({ ...d, summary: '', sections: d.sections.map(s => R.KINDS[s.kind].form === 'tags' || R.KINDS[s.kind].form === 'levels' ? s : { ...s, items: s.items.map(i => ({ ...i, text: '' })), text: '' }) }).concat(' ', d.ad || '').toLowerCase().match(/[a-z]{3,}/g) || []), out = [];
     const look = (t, at) => Spell.check(R.bare(t), keep).forEach(x => out.push({ ...x, line: t, at })); R.lines(d.summary).forEach(t => look(t, 'summary')); points(d).forEach(x => look(x.t, x.at));
-    d.sections.forEach((s, a) => { if (!s.hidden && s.kind === 'edu') s.items.forEach((i, b) => R.lines(i.text).forEach(t => look(t, `sections.${a}.items.${b}.text`))); }); return out;
+    d.sections.forEach((s, a) => { if (!s.hidden && s.kind === 'edu') s.items.forEach((i, b) => R.lines(i.text).forEach(t => look(t, `sections.${a}.items.${b}.text`))); });
+    // skills, titles and degrees: names of tools and firms live here, so only clear cases
+    const plain = (t, at, set) => { if (!t.trim()) return; const l = []; for (const m of t.matchAll(/(?<![\w@./-])([A-Za-z]{5,})(?![\w@/]|\.\w)/g)) { const w = m[1], k = w.toLowerCase(), alone = /^[A-Z]/.test(w) && !Rewrite.TYPO.get(k) && !/\s/.test((t.split(/[,;\n]/).find(x => x.includes(w)) || '').trim()); if (alone || /[a-z][A-Z]/.test(w) || w === w.toUpperCase() || out.some(o => o.word === w)) continue; const f = Spell.check(k)[0]; if (f && !f.raw && f.word === k && (Rewrite.TYPO.get(k) || k.length > 5)) l.push({ word: w, fix: /^[A-Z]/.test(w) ? f.fix[0].toUpperCase() + f.fix.slice(1) : f.fix }); } l.forEach(x => out.push({ ...x, line: t, at, set })); };
+    plain(d.p.role, 'p.role', 'p.role'); d.sections.forEach((s, a) => { if (s.hidden) return; if (s.kind === 'skills') plain(s.text, `sections.${a}.text`, `sections.${a}.text`); if (['work', 'edu', 'volunteer'].includes(s.kind)) s.items.forEach((i, b) => plain(i.role, `sections.${a}.items.${b}.role`, `sections.${a}.items.${b}.role`)); });
+    return out;
   }
   // Everything that can be put right without asking for new facts. Each entry shows before and after, and is applied only when ticked.
   function repairs(d) {
     const out = [], better = new Map(), text = R.text(d); if (german(text)) return out;
     const wrong = slips(d), pts = points(d); Improve.whole(d).forEach(x => better.set(x.it + ':' + x.n, x));
-    const stop = pts.filter(x => /[^.]\.$/.test(x.t.trim())).length, mixed = stop && stop < pts.length;
+    const stop = pts.filter(x => /[^.]\.$/.test(x.t.trim())).length, mixed = stop && stop < pts.length, small = pts.some(x => !/^[a-z][a-z]+ /.test(x.plain));
     for (const x of pts) {
       const b = better.get(x.it.id + ':' + x.n); let t = b?.after || x.t; const why = b ? [b.why] : [];
-      if (!b) { const s = wrong.filter(w => w.line === x.t); if (s.length) { t = Spell.mend(t, s); why.push('Spelling'); } if (!x.now && Improve.startsWithVerb(Improve.body(t)) && !t.includes('[')) { const { lead } = Meaning.split(t), y = Improve.tense(Improve.body(t), false); if (y.toLowerCase() !== Improve.body(t).toLowerCase()) { t = (lead ? `**${lead}:** ` : '') + y; why.push('Past tense for a past job'); } } }
-      else { const s = Spell.check(R.bare(t)).filter(w => wrong.some(q => q.word.toLowerCase() === w.word.toLowerCase())); if (s.length) t = Spell.mend(t, s); }
+      if (!b) { const s = wrong.filter(w => w.line === x.t); if (s.length) { t = Spell.mend(t, s); why.push(s.every(q => q.raw) ? 'Grammar' : 'Spelling'); } if (small && /^[a-z][a-z]+ /.test(t)) { t = t[0].toUpperCase() + t.slice(1); why.push('Capital letter at the start'); } if (!x.now && Improve.startsWithVerb(Improve.body(t)) && !t.includes('[')) { const { lead } = Meaning.split(t), y = Improve.tense(Improve.body(t), false); if (y.toLowerCase() !== Improve.body(t).toLowerCase()) { t = (lead ? `**${lead}:** ` : '') + y; why.push('Past tense for a past job'); } } }
+      else { const s = Spell.check(R.bare(t)).filter(w => w.raw || wrong.some(q => q.word.toLowerCase() === w.word.toLowerCase())); if (s.length) t = Spell.mend(t, s); }
       if (mixed && /[^.]\.$/.test(t.trim())) { t = t.trim().slice(0, -1); if (!why.length) why.push('No full stop at the end'); }
       if (t !== x.t) out.push({ before: x.t, after: t, why: why.join(', '), run: () => { const l = R.lines(x.it.text); l[x.n] = t; return [x.it, x.n, t]; }, it: x.it, n: x.n });
     }
@@ -117,10 +123,13 @@ const Score = (() => {
     const jobs = d.sections.filter(q => q.kind === 'work' && !q.hidden).flatMap(q => q.items), styles = new Set(jobs.flatMap(i => [i.from, i.to]).filter(q => /\d/.test(q)).map(q => /^\s*\p{L}{3,4}\.?\s/u.test(q) ? 'short' : /^\s*\p{L}/u.test(q) ? 'long' : /^\s*\d{4}\s*$/.test(q) ? 'year' : 'number'));
     if (d.dates === 'typed' && styles.size > 1) out.push({ before: [...new Set(jobs.flatMap(i => [i.from, i.to]).filter(q => /\d/.test(q)))].slice(0, 3).join(', '), after: 'All dates like "Mar 2022"', why: 'One date style', set: 'dates', to: 'short' });
     d.sections.forEach((q, a) => { if (q.kind !== 'skills' || q.hidden || R.grouped(q.text)) return; const l = R.tags(q.text), u = l.filter((v, i) => l.findIndex(y => y.toLowerCase() === v.toLowerCase()) === i); if (u.length < l.length) out.push({ before: q.text, after: u.join(', '), why: 'Skills listed twice', set: `sections.${a}.text` }); });
+    for (const k of new Set(wrong.filter(w => w.set).map(w => w.set))) { const l = wrong.filter(w => w.set === k), t = l[0].line; if (!out.some(o => o.set === k)) out.push({ before: t, after: Spell.mend(t, l), why: 'Spelling', set: k }); else { const o = out.find(o => o.set === k); o.after = Spell.mend(o.after, l); } }
+    const jb = d.sections.findIndex(s => s.kind === 'work' && !s.hidden), all = k => d.sections.filter(s => s.kind === k && !s.hidden).flatMap(s => s.items.filter(R.full));
+    for (const x of Proof.extra(d, { points: pts, jobs: all('work'), edu: all('edu'), path: () => '', find: () => '', at: () => '', W: jb })) if (x.auto && x.set && x.set !== 'caps') out.push(x.set === 'order' ? { before: all('work').map(i => i.role || i.org).join(', '), after: all('work').map(i => i.role || i.org).reverse().join(', '), why: 'Newest job first', set: 'order', at: jb } : { before: x.set.split('.').reduce((o, k) => o[k], d), after: x.after || '(taken out)', to: x.after, why: x.title, set: x.set });
     return out;
   }
   function apply(d, list) {
-    const by = new Map(); for (const x of list) { if (x.it) by.set(x.it, [...by.get(x.it) || [], x]); else { const k = x.set.split('.'), l = k.pop(); k.reduce((o, v) => o[v], d)[l] = x.to || x.after; } }
+    const by = new Map(); for (const x of list) { if (x.it) by.set(x.it, [...by.get(x.it) || [], x]); else if (x.set === 'order') d.sections[x.at].items.reverse(); else { const k = x.set.split('.'), l = k.pop(); k.reduce((o, v) => o[v], d)[l] = x.to ?? x.after; } }
     for (const [it, l] of by) { const t = R.lines(it.text); l.forEach(x => { t[x.n] = x.after; }); it.text = t.join('\n'); }
   }
   return { read, word, repairs, apply, slips, clip };
