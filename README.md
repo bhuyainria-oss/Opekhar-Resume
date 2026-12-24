@@ -101,4 +101,8 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=17`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=18`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+
+## Hosting
+
+The main address is https://opekhar-resume.vercel.app (Vercel project `opekhar-resume`). GitHub Pages serves a copy from `main`. The Vercel project fetches this repository when it is deployed, so after a push it needs a new deployment. To make that automatic, install Vercel's GitHub app for this account and connect the repository in the project's Git settings, then clear the build command and output directory there. `vercel.json` holds the headers.

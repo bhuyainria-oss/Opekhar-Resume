@@ -20,7 +20,7 @@ Needs a developer account at https://chrome.google.com/webstore/devconsole (Goog
 
 - Category: Workflow and planning
 - Single purpose: Fill in job application forms with the person's own resume
-- Privacy policy: https://bhuyainria-oss.github.io/Opekhar-Resume/privacy.html
+- Privacy policy: https://opekhar-resume.vercel.app/privacy.html
 - `activeTab`, `scripting`: read and fill the form in the open tab after a click
 - `storage`: keep the resumes and saved answers in the browser
 - Optional host access: asked for only when a form is built into the page from another site
