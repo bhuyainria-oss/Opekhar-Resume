@@ -1,0 +1,9 @@
+data/usual.bin holds counts only: how often groups of one to four words appear in about 76 million words of English text.
+No sentence and no text can be read back from it. The counts were made for Opekhar Resume from:
+
+- Simple English Wikipedia and sentences from the English Wikipedia (WikiSplit, SQuAD): text by Wikipedia authors, CC BY-SA 3.0/4.0
+- the Brown corpus, Project Gutenberg books, State of the Union addresses and other collections distributed with NLTK
+- public research collections of news sentences, essays and anonymous resume lines
+
+Groups that appear fewer than 8 times (two words), 15 times (three words) or 25 times (four words) are left out.
+No text written by an AI was used.

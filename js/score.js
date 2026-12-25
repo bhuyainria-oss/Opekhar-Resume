@@ -31,21 +31,56 @@ const Spell = (() => {
     far.set(w, out); return out;
   }
   const grammar = new Map(); const rules = t => { if (typeof Grammar === 'undefined' || !Grammar.ready) return []; if (!grammar.has(t)) { if (grammar.size > 400) grammar.clear(); let l = []; try { l = Grammar.check(t); } catch { /* a text it cannot read */ } grammar.set(t, l); } return grammar.get(t); };
+  // Words that are in no list: the most likely word by spelling, by how common it is and by the words around it
+  const odd = (text, keep, out) => {
+    if (!common || typeof Usual === 'undefined' || !Usual.ready) return []; const l = [];
+    for (const m of text.matchAll(/(?<![\p{L}\d_@./#+&'’-])([A-Za-z]+(?:['’][a-z]+)*)(?![\p{L}\d_@/#+&’'-]|\.[\p{L}\d])/gu)) {
+      const raw = m[1], w = raw.toLowerCase().replace(/’/g, "'"), start = !/[^\s"“(•*-]/.test(text.slice(0, m.index)) || /(?<!\b(?:[A-Z]|Mrs?|Ms|Dr|Prof|St|No|Inc|Co|Ltd))[.!?]["”)]?\s+["“(]?$/.test(text.slice(0, m.index)); if (w.length < 3 || keep.has(w) || raw !== w && !(start && raw.slice(1) === w.slice(1).replace(/'/g, raw.includes('’') ? '’' : "'")) || l.some(x => x.word === raw) || out.some(x => x.word === raw)) continue;
+      const f = Usual.fix(text, m.index, raw, w); if (f) l.push({ word: raw, fix: raw === w ? f : f[0].toUpperCase() + f.slice(1) });
+    }
+    return l;
+  };
+  // small "i", and a sentence that starts small
+  const caps = text => {
+    const l = []; for (const m of text.matchAll(/(?<![\w.'’\-/(])i ([a-z'’]+)/g)) if (!l.some(x => x.word === m[0])) l.push({ word: m[0], fix: 'I ' + m[1], raw: true, why: '"I" is always a capital letter' });
+    const m = /^\s*[a-z]+ .* .*[a-z)][.!?]["”]?\s*$/s.test(text) && !/^\s*(?:e|i)\b/.test(text) && text.match(/^\s*([a-z]+) (\S+)/); if (m) l.push({ word: `${m[1]} ${m[2]}`, fix: `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}`, raw: true, why: 'Capital letter at the start' });
+    return l;
+  };
+  const usual = (t, keep) => { try { return Usual.check(t, keep); } catch { return []; /* a text it cannot read */ } };
   // keep: words the person means, such as skills or names, in lower case
+  // Everything the check needs. The large table comes last, and not at all while the phone saves data, unless someone asks for a check
+  const all = asked => Promise.all([load(), typeof Grammar === 'undefined' ? 0 : Grammar.load()]).then(([ok]) => ok && typeof Usual !== 'undefined' && (asked || !navigator.connection?.saveData) ? Usual.load(list, known) : ok).then(() => !!common);
+  const list = () => common, seen = new Map();
   function check(text, keep = new Set()) {
+    const k = [text, keep.size, typeof Usual !== 'undefined' && Usual.ready, typeof Grammar !== 'undefined' && Grammar.ready].join('|'); if (!seen.has(k)) { if (seen.size > 600) seen.clear(); seen.set(k, look(text, keep)); } return seen.get(k).map(x => ({ ...x }));
+  }
+  // a longer text, sentence by sentence: how it is, how it should be, and why
+  function sentences(text, keep) {
+    const out = []; let i = 0;
+    for (const m of text.matchAll(/[^\n]+/g)) for (const s of m[0].split(/(?<=[.!?]["”)]?)\s+(?=["“(]?[A-Z]|[a-z]\w* [a-z])/)) {
+      const at = text.indexOf(s, i); if (at < 0 || !s.trim()) continue; i = at + s.length; const l = check(s, keep); if (!l.length) continue;
+      let after = mend(s, l), again = check(after, keep); if (again.length) { after = mend(after, again); l.push(...again); } if (after === s.trim()) continue;
+      out.push({ at, before: s, after, n: l.length, why: [...new Set(l.map(x => x.raw ? x.why || 'Grammar' : 'Spelling'))] });
+    }
+    return out;
+  }
+  function look(text, keep) {
     const out = [], seen = new Set(['lorem', 'ipsum', 'dolor', 'amet', 'consectetur', 'adipiscing', 'slurries', 'skidders', 'skidder', 'adzing', 'spackling', 'slitters', 'slitter', 'serging', 'viner', 'pointe', 'gasses', 'metrological', 'memoranda', 'ventilary', 'ventilatory', 'sightlines', 'keyholder', 'stocktakes', 'stocktake']);
     for (const m of text.matchAll(/(^|[\s(“"'/-])([A-Za-z]{3,})(?=$|[\s,.;:!?)”"/-]|['’](?!(?:t|re|ve|ll|d|m)\b))/gm)) {
       const raw = m[2], w = raw.toLowerCase(), at = m.index + m[1].length; if (seen.has(w) || keep.has(w)) continue;
       const start = !text.slice(0, at).trim() || /[.!?:\n]\s*(?:[-•*]\s*)?$/.test(text.slice(0, at)); if (raw !== w && !(start && raw.slice(1) === w.slice(1))) continue;     // names and short forms are left alone
-      seen.add(w); if (raw !== w && /^[^\S\n]+[A-Z][a-z]/.test(text.slice(at + raw.length))) continue; let fix = Rewrite.TYPO.get(w) || ''; if (!fix && raw === w && PROPER.has(w) && !EVERYDAY.test(w)) { out.push({ word: raw, fix: w[0].toUpperCase() + w.slice(1) }); continue; } if (!fix) { if (!common || w.length < 5) continue; fix = slip(w); if (!fix) { if (known(w)) continue; fix = near(w); for (const m of fix || w.length < 7 ? [] : w.matchAll(/(.)\1/g)) fix ||= near(w.slice(0, m.index) + w.slice(m.index + 1)); fix ||= twice(w); } } if (!fix) continue;
+      seen.add(w); if (raw !== w && /^[^\S\n]+[A-Z][a-z]/.test(text.slice(at + raw.length))) continue; let fix = !/^(?:complains?|learnt|practise[ds]?)$/.test(w) && Rewrite.TYPO.get(w) || (typeof Usual !== 'undefined' && Usual.ready && !/-/.test(text[at - 1] || '') ? Usual.fix(text, at, raw, w) : ''); if (!fix && raw === w && PROPER.has(w) && !EVERYDAY.test(w)) { out.push({ word: raw, fix: w[0].toUpperCase() + w.slice(1) }); continue; } if (!fix) { if (!common || w.length < 5 || typeof Usual !== 'undefined' && Usual.ready) continue; fix = slip(w); if (!fix) { if (known(w)) continue; fix = near(w); for (const m of fix || w.length < 7 ? [] : w.matchAll(/(.)\1/g)) fix ||= near(w.slice(0, m.index) + w.slice(m.index + 1)); fix ||= twice(w); } } if (!fix) continue;
       out.push({ word: raw, fix: raw === w ? fix : fix[0].toUpperCase() + fix.slice(1) });
     }
-    for (const x of [...Proof.grammar(text), ...rules(text)]) if (!out.some(y => x.word.includes(y.word) || y.word.includes(x.word))) out.push(x);
+    // spelling first, then grammar on the corrected text
+    out.push(...odd(text, keep, out)); if (typeof Usual !== 'undefined' && Usual.ready) out.push(...caps(mend(text, out))); if (typeof Learner !== 'undefined') out.push(...Learner.check(mend(text, out))); const now = out.length ? mend(text, out) : text;
+    for (const x of [...Proof.grammar(now), ...rules(now)]) if (!out.some(y => x.word.includes(y.word) || y.word.includes(x.word))) out.push(x);
+    if (typeof Usual !== 'undefined' && Usual.ready) for (const x of usual(mend(text, out), keep)) if (!out.some(y => x.word === y.word)) out.push(x);
     for (const m of text.matchAll(/\b([a-z]{2,}) \1\b/gi)) if (!/^(had|that)$/i.test(m[1])) out.push({ word: m[0], fix: m[1] });
     return out;
   }
   const mend = (text, l) => Proof.mend(l.filter(x => !x.raw).reduce((t, x) => t.replace(new RegExp(`(^|[^A-Za-z])${x.word}(?![A-Za-z])`, 'g'), (m, a) => a + x.fix), text), l.filter(x => x.raw));
-  return { load, use, check, mend, get ready() { return !!common; } };
+  return { load, use, check, mend, known: w => known(w), list, all, sentences, get ready() { return !!common; } };
 })();
 
 // One honest score with the most useful fix first. Every rule is visible in this file. It judges the document, not the person.
@@ -115,9 +150,10 @@ const Score = (() => {
   }
   const word = s => s >= 90 ? 'Excellent' : s >= 75 ? 'Good' : s >= 50 ? 'Getting there' : s >= 20 ? 'A start' : 'Just begun';
   const find = (d, re) => { if (re.test(d.summary)) return 'summary'; for (const k of Object.keys(d.p)) if (k !== 'photo' && re.test(d.p[k])) return 'p.' + k; for (let a = 0; a < d.sections.length; a++) { if (re.test(d.sections[a].text)) return `sections.${a}.text`; for (let b = 0; b < d.sections[a].items.length; b++) for (const f of ['role', 'org', 'place', 'from', 'to', 'text']) if (re.test(d.sections[a].items[b][f])) return `sections.${a}.items.${b}.${f}`; } return 'summary'; };
+  const names = d => new Set(R.text({ ...d, summary: '', sections: d.sections.map(s => R.KINDS[s.kind].form === 'tags' || R.KINDS[s.kind].form === 'levels' ? s : { ...s, items: s.items.map(i => ({ ...i, text: '' })), text: '' }) }).concat(' ', d.ad || '').toLowerCase().match(/[a-z]{3,}/g) || []);
   // Misspelled words with the line they sit in
   function slips(d) {
-    const keep = new Set(R.text({ ...d, summary: '', sections: d.sections.map(s => R.KINDS[s.kind].form === 'tags' || R.KINDS[s.kind].form === 'levels' ? s : { ...s, items: s.items.map(i => ({ ...i, text: '' })), text: '' }) }).concat(' ', d.ad || '').toLowerCase().match(/[a-z]{3,}/g) || []), out = [];
+    const keep = names(d), out = [];
     const look = (t, at) => Spell.check(R.bare(t), keep).forEach(x => out.push({ ...x, line: t, at })); R.lines(d.summary).forEach(t => look(t, 'summary')); points(d).forEach(x => look(x.t, x.at));
     d.sections.forEach((s, a) => { if (!s.hidden && s.kind === 'edu') s.items.forEach((i, b) => R.lines(i.text).forEach(t => look(t, `sections.${a}.items.${b}.text`))); });
     // skills, titles and degrees: names of tools and firms live here, so only clear cases
@@ -153,5 +189,5 @@ const Score = (() => {
     const by = new Map(); for (const x of list) { if (x.it) by.set(x.it, [...by.get(x.it) || [], x]); else if (x.set === 'order') d.sections[x.at].items.reverse(); else { const k = x.set.split('.'), l = k.pop(); k.reduce((o, v) => o[v], d)[l] = x.to ?? x.after; } }
     for (const [it, l] of by) { const t = R.lines(it.text); l.forEach(x => { t[x.n] = x.after; }); it.text = t.join('\n'); }
   }
-  return { read, word, repairs, apply, slips, clip };
+  return { read, word, repairs, apply, slips, clip, names };
 })();
