@@ -1,6 +1,6 @@
 // Spelling: a word list, no guessing. Flags a word only when it is unknown and one small slip away from a common word.
 const Spell = (() => {
-  let common = null, rare = null, wait = null; const src = new URL('../data/words.txt?v=28', document.currentScript?.src || 'http://localhost/js/score.js');
+  let common = null, rare = null, wait = null; const src = new URL('../data/words.txt?v=29', document.currentScript?.src || 'http://localhost/js/score.js');
   const open = s => { const o = new Set(); let p = ''; for (const m of s.matchAll(/([A-Z])([a-z]*)/g)) { p = p.slice(0, m[1].charCodeAt(0) - 65) + m[2]; o.add(p); } return o; };
   const use = t => { const [a, b] = t.split('\n'); common = open(a); rare = open(b); return true; };
   const load = () => common ? Promise.resolve(true) : wait ||= fetch(src).then(r => r.ok ? r.text() : Promise.reject()).then(use).catch(() => { wait = null; return false; });
@@ -93,6 +93,8 @@ const Score = (() => {
       const cl = [d.summary, ...pts.map(x => x.t)].find(t => CLICHE.test(t)), typos = de ? [] : slips(d);
       add('words', 5, typos.length ? .4 - typos.length * .1 : 1, Spell.ready ? 'No spelling mistakes found' : 'No common spelling mistakes found', { title: typos.length === 1 ? typos[0].raw ? `Grammar: "${typos[0].word.trim()}"` : `Spelling: "${typos[0].word}"` : `${typos.length} slips in spelling or grammar`, why: typos.slice(0, 5).map(x => x.raw && x.why ? `${x.why}: ${x.word.trim()} → ${x.fix.trim() || '(nothing)'}` : `${x.word} → ${x.fix}`).join(', '), quote: typos[0]?.line, hit: typos[0]?.word, at: typos[0]?.at, auto: 1 });
       add('words', 3, cl ? 0 : 1, 'No empty phrases', { title: `"${cl?.match(CLICHE)[0]}" says little`, why: 'Everybody writes it. Show it with something you did.', quote: cl, hit: cl?.match(CLICHE)[0], at: cl === d.summary ? 'summary' : pts.find(x => x.t === cl)?.at });
+      const texts = de ? [] : [{ t: d.summary, k: 'profile' }, ...pts.map(x => ({ t: x.t, k: 'point' }))].filter(x => x.t.trim()).map(x => ({ ...x, s: Human.signs(x.t, x.k) })), hum = texts.reduce((a, x) => a + x.s.n, 0), hw = texts.reduce((a, x) => a + x.s.words, 0), stiff = texts.filter(x => x.s.n).sort((a, b) => b.s.n - a.s.n)[0], hp = hw ? hum / hw * 100 : 0;
+      if (!de) add('words', 3, hum < 3 ? 1 : 1 - (hp - .6) / 2.4, 'It sounds like a person wrote it', { title: `${hum} places sound like a machine wrote them`, why: 'Long words and empty add-ons. Plain wording is easier to believe.', quote: stiff?.t, act: 'human', do: 'Make it sound human' });
       add('full', 5, holes.length ? 0 : 1, 'No unfinished [brackets]', { title: `${holes.length} [bracket${holes.length > 1 ? 's' : ''}] still to fill in`, why: 'Never send it with brackets in it.', quote: R.lines(text).find(t => /\[[^\]]+\]/.test(t)), at: find(d, /\[[^\]]+\]/) });
     }
     // ---- easy to read ----

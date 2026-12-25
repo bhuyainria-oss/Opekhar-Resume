@@ -142,6 +142,7 @@ improve,change,optimise,make better,speed up,reorganise,simplify ; process,proce
 look after,take care of,maintain ; machines ; maintain #
 fix,repair,service ; machines ; ~ # ; Maintenance
 watch,monitor,control ; machines ; monitor # ; Machine operation
+use,work with ; tool,tools,printer,printers ; use #
 operate,run,use,work on,work with,set ; machines ; operate # ; Machine operation
 fix,repair,maintain,service ; cars ; repair # ; Vehicle repair
 build,make,assemble,put together,produce ; furniture,parts,products,machines,goods ; assemble # ; Production
@@ -442,6 +443,7 @@ research,look up,read about,find out about ; * ; research # ; Research`.trim().s
     const f = (t.match(/^[a-z]+/i) || [''])[0].toLowerCase(), v0 = V.get(f), same = v0 && past(v0) === v0, pastForm = v0 && f === past(v0) && f !== v0, out = []; let at = 0;
     for (const m of t.matchAll(/(,\s+(?:and\s+)?|\s+and\s+(?:then\s+|also\s+)?)([a-z]+)\b(?=\s+\S|$)/gi)) {
       const w = m[2].toLowerCase(), v = V.get(w); if (!v || /ing$/.test(w)) continue; const ok = same ? w === past(v) && w !== v || w === v && Improve.AFTER.test(t.slice(m.index + m[1].length)) : pastForm ? w === past(v) && (w !== v || Improve.AFTER.test(t.slice(m.index + m[1].length))) : w === v && (!Improve.BOTH.test(w) || Improve.AFTER.test(t.slice(m.index + m[1].length)));
+      if (/^(?:analys[ie]s|reviews?|metrics|quality|coverage|maintenance|management|inspections?)\b/i.test(t.slice(m.index + m[0].length).trim())) continue;
       if (!ok || t.slice(at, m.index).trim().split(' ').length < 2) continue; out.push(t.slice(at, m.index)); at = m.index + m[0].length - m[2].length;
     }
     out.push(t.slice(at)); return out;

@@ -92,5 +92,6 @@ dialog.wide{width:min(1040px,calc(100vw - 24px));height:92vh;max-height:92vh}.wi
 .adder{display:none}@media(max-width:560px){.adder{display:inline-flex}.thead .btn{flex:1;padding-inline:10px}.thead .subs button{flex:1}.addjob:not(.open){display:none}.thead,.addjob,.tools{margin-bottom:10px}}
 
 .top a.wide{color:inherit;display:grid;place-items:center}@media(max-width:1000px){.top a.wide{display:none}}
+.hum{border:2px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;gap:2px;margin:0 0 14px;font-size:15px}.hum[data-l="2"],.hum[data-l="3"]{border-color:var(--sun)}.hum b{font-size:17px}#hum h3{margin:22px 0 6px}
 .spoken{border:2px solid var(--sun);border-radius:12px;padding:10px 14px}.num{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;display:grid;gap:10px}.num legend{font-weight:600;padding:0 6px;float:left;width:100%;margin-bottom:2px}.num legend+*{clear:both}.more summary{font-weight:700;padding:14px 0;cursor:pointer;border-top:1px solid var(--line)}
 .numq{display:flex;gap:10px}.numq input{flex:1;min-width:0}.numq select{width:auto;flex:none;max-width:50%}

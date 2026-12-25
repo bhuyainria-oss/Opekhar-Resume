@@ -75,6 +75,7 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `supabase/migrations/` | Database tables and access rules |
 | `supabase/functions/join/` | Server function that creates an invited account or sets a new password |
 | `js/meaning.js` | Dictionary of everyday work: what a sentence means and how it is said professionally, without AI |
+| `js/human.js` | Finds machine-sounding wording and proposes a plain version. Fixed rules, no AI. Numbers and names stay |
 | `js/sense.js` | Reads a whole sentence: action, amount, purpose, result and what is only talk, then puts it together again |
 | `js/work.js`, `data/work.json` | Official task descriptions and job titles from the O*NET 24.1 Database, USDOL/ETA, CC BY 4.0, shortened and changed. Loaded only when wording help is opened |
 | `js/interview.js` | Interview questions from the ad and the resume, feedback by rules, short messages |
@@ -113,7 +114,7 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=28`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=29`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
 
 ## Hosting
 

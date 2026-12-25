@@ -133,9 +133,9 @@ const Improve = (() => {
     if (GERMAN.test(t)) return { src, german: true, notes, options: [] };
     const bold = /\*\*/.test(t); t = t.replace(/\*\*/g, '');
     t = Meaning.before(t); const ok = Rewrite.correct(t); if (ok !== t) { t = ok; note('Spelling or grammar corrected'); }
-    const h1 = Meaning.human(t), hu = typeof Human === 'undefined' ? h1 : Human.fix(h1, 'point').after || h1; if (hu !== t) { t = cap(hu); note('Stiff, machine-like words replaced'); }
+    const hu = Meaning.human(typeof Human === 'undefined' ? t : Human.fix(t, 'point').after || t); if (hu !== t) { t = cap(hu); note('Stiff, machine-like words replaced'); }
     // "Strong leadership skills", "Expertise in debugging": a skill, not something done
-    if (SKILLISH.test(t)) { notes.push('This names a skill, not what you did. Put it in your skills list, or write where you used it'); return { src, notes, options: [...(cap(t) !== src ? [{ text: cap(t).replace(/[.\s]+$/, ''), why: 'Tidied' }] : []), ...Rewrite.ideas(t, role, [...have, src]).map(text => ({ text, why: 'Idea from the job library, only if true', idea: true }))], weak: true, strength: { n: 1, miss: ['say what you did'] } }; }
+    if (SKILLISH.test(t) || /^[A-Z][a-z]+(?: (?:and|&|of|for|[A-Z][A-Za-z-]+))+$/.test(t) && / [A-Z][a-z]+$/.test(t) && !V.has(t.split(' ')[0].toLowerCase()) && t.split(' ').length < 7) { notes.push('This names a skill, not what you did. Put it in your skills list, or write where you used it'); return { src, notes, options: [...(cap(t) !== src ? [{ text: cap(t).replace(/[.\s]+$/, ''), why: 'Tidied' }] : []), ...Rewrite.ideas(t, role, [...have, src]).map(text => ({ text, why: 'Idea from the job library, only if true', idea: true }))], weak: true, strength: { n: 1, miss: ['say what you did'] } }; }
     const isWeakNow = WEAK.test(t), s = Rewrite.shape(t, now); let set = false, stuck = false;
     if (s) { t = s.t; note(s.why); set = !s.part; }
     const f = t.replace(SETTING, '').replace(/^(provid|deliver|offer)(e|ed|ing|es|s)? (?:\w+ )?(?:and \w+ )?(?:customer |client |guest )?service to (?:all |our |the )*(?=[a-z\d])/i, (m, a, b) => ({ e: 'serve ', ed: 'served ', ing: 'serving ', es: 'serves ', s: 'serves ' })[(b || (a.toLowerCase() === 'provid' ? 'e' : 'e')).toLowerCase()]).replace(FILL, '').replace(/^\s+/, ''); if (f !== t) { t = f.trim(); note('Filler words removed'); }
