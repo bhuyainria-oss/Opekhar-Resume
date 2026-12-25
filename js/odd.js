@@ -23,6 +23,7 @@ const Odd = (() => {
 <get> THE?(colleagues|team|staff|employees|workers|people|customers|clients) to (?:use|try|accept|adopt|switch to) THE?(new .+|software.*|system.*|app.*|machine.*) > win $1 over to the $2
 <ask> (WHO) how they (?:liked|like|found|find) THE?(.+) > ask $1 for feedback on the $2
 ~<have> to say no to … > turn away $1
+<say> no to ((?:people|guests|customers|visitors|kids|children|teenagers) (?:who|that) (?:were|was|had) (?:too |already )?(?:drunk|young|small|loud|aggressive).*) > refuse entry to $1
 ~<say> no to … > turn away $1
 <fix> holes in … > mend holes in $1
 <deal> with (?:a |an |the )?((?:customer|guest|client|patient|person|man|passenger|tenant)s? who (?:refused|shouted|stole|complained|did not|didn't|was|were|would not|wouldn't) .+) > handle a €s$1
