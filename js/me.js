@@ -32,7 +32,7 @@
   async function savePdf() {
     const b = $('pdf'), t = b.textContent; b.disabled = true; b.textContent = 'Making the PDF…';
     try {
-      if (!window.PdfReady) { await Promise.all([need('link', { rel: 'stylesheet', href: '../css/resume.css?v=27' }), need('script', { src: '../js/pdf.js?v=27' })]); window.PdfReady = true; }
+      if (!window.PdfReady) { await Promise.all([need('link', { rel: 'stylesheet', href: '../css/resume.css?v=28' }), need('script', { src: '../js/pdf.js?v=28' })]); window.PdfReady = true; }
       const d = { ...doc, sections: doc.sections.filter(s => !(look.skip || ['refs']).includes(s.kind)), p: { ...doc.p, ...(look.photo ? {} : { photo: '' }), ...(look.email ? {} : { email: '' }), ...(look.phone ? {} : { phone: '' }), ...(look.city ? {} : { city: '' }) } };
       const u = URL.createObjectURL(await Pdf.make(d)), a = document.createElement('a'); a.href = u; a.download = (doc.p.name || 'Resume').replace(/[^\p{L}\p{M}\p{N} ._-]/gu, '').trim().replace(/\s+/g, '_') + '_Resume.pdf'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); b.textContent = t; if (!draft) count(true);
     } catch (x) { console.warn(x); b.textContent = 'That did not work'; }

@@ -1,6 +1,6 @@
 // Spelling: a word list, no guessing. Flags a word only when it is unknown and one small slip away from a common word.
 const Spell = (() => {
-  let common = null, rare = null, wait = null; const src = new URL('../data/words.txt?v=27', document.currentScript?.src || 'http://localhost/js/score.js');
+  let common = null, rare = null, wait = null; const src = new URL('../data/words.txt?v=28', document.currentScript?.src || 'http://localhost/js/score.js');
   const open = s => { const o = new Set(); let p = ''; for (const m of s.matchAll(/([A-Z])([a-z]*)/g)) { p = p.slice(0, m[1].charCodeAt(0) - 65) + m[2]; o.add(p); } return o; };
   const use = t => { const [a, b] = t.split('\n'); common = open(a); rare = open(b); return true; };
   const load = () => common ? Promise.resolve(true) : wait ||= fetch(src).then(r => r.ok ? r.text() : Promise.reject()).then(use).catch(() => { wait = null; return false; });
