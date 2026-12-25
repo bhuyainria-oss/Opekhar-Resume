@@ -341,6 +341,7 @@ const Importer = (() => {
     const out = () => { for (const l of L) if (flat.has(l.t.trim()) && l.head) flat.delete(l.t.trim()); return L.map(l => l.t); }; if (L.length < 5 || !L.some(l => l.i?.st && !l.i.st.startsWith('undefined'))) return out();
     const key = l => l.i.st, size = l => +l.i.st.split('|')[1], caps = t => t === t.toUpperCase() && /\p{L}{2}/u.test(t);
     // 0. Page footers, and the name: the largest letters at the top of the first page
+    { const pg = Math.max(...L.map(l => l.i.page)); if (pg > 1) { const foot = {}; for (let k = 1; k <= pg; k++) for (const l of L.filter(l => l.i.page === k).sort((a, b) => a.i.y - b.i.y).slice(0, 5)) { const s = l.t.replace(/\s*\b\d{1,2}\s*\/\s*\d{1,2}\s*$/, '').trim(); if (s.length > 5 && !isHead(s) && !RANGE.test(s)) (foot[s] ||= []).push(l); } const twice = Object.values(foot).filter(v => new Set(v.map(l => l.i.page)).size > 1 && new Set(v.map(l => l.i.page)).size >= Math.min(pg, 3) - 0), ys = twice.length > 1 && twice.some(v => MAIL.test(v[0].t) || TEL.test(v[0].t)); if (ys) { const gone = new Set(twice.flat()), keep = twice.map(v => v.find(l => l.i.page === 1) || v[0]).filter(l => !L.some(q => !gone.has(q) && q.t === l.t)).sort((a, b) => b.i.y - a.i.y), n = Math.max(1, Math.min(3, L.findIndex(l => isHead(l.t)))); L = L.filter(l => !gone.has(l)); for (const l of keep) l.t = l.t.replace(/\s*\b\d{1,2}\s*\/\s*\d{1,2}\s*$/, ''); L.splice(n, 0, ...keep); } } }
     { const edge = {}, bare0 = t => (/\b(?:page|seite|p\.)\s*\d|\d\s*(?:\/|of|von)\s*\d|^\s*\d{1,2}\b|\b\d{1,2}\s*$/i.test(t) ? t.replace(/\d+/g, '#') : t).trim(); for (const l of L) (edge[bare0(l.t)] ||= new Set()).add(l.i.page); const ys = {}; for (const l of L) { const q = ys[l.i.page] ||= [1e9, -1e9]; q[0] = Math.min(q[0], l.i.y); q[1] = Math.max(q[1], l.i.y); }
       const low = l => l.i.y < ys[l.i.page][0] + 2 || l.i.page > 1 && l.i.y > ys[l.i.page][1] - 2, foot = l => /(?:[-–—·•|]|page|seite|r[ée]sum[ée]|curriculum vitae|\bcv)\s*\d{1,2}(?:\s*(?:\/|of|von)\s*\d{1,2})?\s*$/iu.test(l.t) && l.t.length < 110 && !RANGE.test(l.t);
       L = L.filter(l => !(low(l) && (foot(l) || edge[bare0(l.t)].size > 1 && !isHead(l.t) && !RANGE.test(l.t) && /\p{L}{3}/u.test(l.t))) && !/^(?:powered by|generated (?:by|with|using)|created (?:with|using|in)|made with|built with|theme by|last updated|theme for|this (?:resume|cv|page) (?:was|is) (?:built|made|created|generated|rendered)|copyright|original design by)\b.{2,}$/i.test(l.t.trim()) && !/^.{0,40}(?:©|copyright ?\d{4}|all rights reserved)/i.test(l.t) && !/^(?:print this page|print|download (?:my )?(?:cv|resume|pdf)|hire me|back to top|menu|home|view (?:more|project)|get in touch!?|more about me|let me introduce myself\.?|more of my credentials\.?|scroll down)$/i.test(l.t.trim())); }
@@ -483,7 +484,7 @@ const Importer = (() => {
   const isHead = x => { x = unglue(bare(x)); if (flat.has(x.trim())) return false; const k = plain(x); return k.length < 45 && x.length < 50 && !/[\d@]/.test(x) && (isOther(k) || !!headKind(k)); };
   const MON = '(?<!\\p{L})(?:spring|summer|autumn|fall|winter|jan(?:uary?|uar)?|feb(?:ruary?|ruar)?|mar(?:ch)?|märz?|mrz|apr(?:il)?|may|mai|june?|juni|july?|juli|aug(?:ust)?|sept?(?:ember)?|o[kc]t(?:ober)?|nov(?:ember)?|de[cz](?:ember)?)\\.?,?\\s+(?:of )?', D = `(?:${MON}|\\d{1,2}[./]\\s?)?(?:19|20)\\d{2}`;
   const RANGE = new RegExp(`\\(?(${D})\\s*(?:[-–—]|to|until|bis)\\s*(${D}|present|now|today|current(?:ly)?|heute|ongoing|to date|date|jetzt)\\)?`, 'iu'), ONE = new RegExp(`(?:^|[\\t|,(])\\s*(${D})\\)?\\s*$`, 'iu');
-  const BULLET = /^\s*[•·▪●○◦‣■□➢✓✔➤►▸›»>*–—-]\s+/, MAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/, TEL = /(?:\(?\+|\(?\d)[\d\s()/.-]{6,}\d/, URL_ = /(?:https?:\/\/|www\.)\S+|\b(?:linkedin\.com|github\.com|xing\.com)\/\S+|\b(?:[\w-]+\.)+(?:com|dev|de|net|org|io|me|eu|co|app|ai|tech|info|at|ch|fr|nl|it|es|uk|us|ca|in|be|se|no|dk|fi|pl|pt|page|site|online|xyz|top)(?![\w-])(?:\/\S*)?/i;
+  const BULLET = /^\s*[∠◈✦➔➜⇒•·▪●○◦‣■□➢✓✔➤►▸›»>*–—-]\s+/, MAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/, TEL = /(?:\(?\+|\(?\d)[\d\s()/.-]{6,}\d/, URL_ = /(?:https?:\/\/|www\.)\S+|\b(?:linkedin\.com|github\.com|xing\.com)\/\S+|\b(?:[\w-]+\.)+(?:com|dev|de|net|org|io|me|eu|co|app|ai|tech|info|at|ch|fr|nl|it|es|uk|us|ca|in|be|se|no|dk|fi|pl|pt|page|site|online|xyz|top)(?![\w-])(?:\/\S*)?/i;
   // Old LaTeX files write an accent and its letter one after the other: "G¨ung¨or"
   const MARK = { '¨': '\u0308', '´': '\u0301', '`': '\u0300', 'ˆ': '\u0302', '˜': '\u0303', '˘': '\u0306', '˙': '\u0307', '¸': '\u0327', 'ˇ': '\u030c', '˝': '\u030b', '˚': '\u030a', '¯': '\u0304', '˛': '\u0328' };
   const accents = t => /[¨´`ˆ˜˘˙¸ˇ˝˚¯˛]/.test(t) ? t.replace(/( ?)([¨´`ˆ˜˘˙¸ˇ˝˚¯˛]) ?(\p{L})/gu, (m, s, a, l, at) => { if ((a === '`' || a === '´') && !(at && /\p{L}/u.test(t[at - 1]) && !s)) return m; const c = ((l === 'ı' ? 'i' : l) + MARK[a]).normalize('NFC'); return [...c].length === 1 ? (s && /^\p{Lu}$/u.test(l) ? s : s && at && /\p{Ll}/u.test(t[at - 1]) && /\p{Ll}/u.test(l) ? '' : s) + c : m; }) : t;
@@ -549,7 +550,7 @@ const Importer = (() => {
       { const j = t.match(/^(?:position|job title|current role|profession|occupation|beruf|title)\s*[:\t]\s*(.{3,60})$/i); if (j) { p.role ||= trim(j[1]); continue; } }
       if (lab === 'name' && /:|\t/.test(t)) { p.name = trim(t.replace(LABEL, '')); named = true; continue; }
       const before = t, mail = t.match(MAIL); if (mail) t = t.replace(mail[0], '\t');
-      const tel = !RANGE.test(t) && t.match(TEL); if (tel) { const n = tel[0].replace(/\D/g, '').length; if (n > 8 || (n > 6 && /^[+(0]/.test(tel[0]))) { p.phone ||= tel[0].trim().replace(/\s+/g, ' '); t = t.replace(tel[0], '\t'); } }
+      const tel = !RANGE.test(t) && t.match(TEL); if (tel && !/\((?:19|20)\d\d$/.test(tel[0])) { const n = tel[0].replace(/\D/g, '').length; if (n > 8 || (n > 6 && /^[+(0]/.test(tel[0]))) { p.phone ||= tel[0].trim().replace(/\s+/g, ' '); t = t.replace(tel[0], '\t'); } }
       for (let u; (u = t.match(URL_));) { const x = u[0].replace(/[|,;)]+$/, ''); if (!p.link1) p.link1 = x; else if (!p.link2 && x !== p.link1) p.link2 = x; t = t.replace(u[0], '\t'); }
       const bits = t.split('\t'); for (let [n, q] of bits.entries()) { if (n && p.city && trim(bits[n - 1]) === p.city && !p.city.includes(',') && /^\s*\p{Lu}[\p{L}. -]{2,24}\s*$/u.test(q) && !isRole(q) && !same(trim(q), p.name)) { p.city += ', ' + trim(q); continue; }
         q = trim(q.replace(LABEL, '')); if ((q.match(/\p{L}/gu) || []).length < 2 || same(q, p.name) || /^(?:cv|resume|résumé|curriculum vitae|lebenslauf)$/i.test(q)) continue;
@@ -565,13 +566,14 @@ const Importer = (() => {
         else if ((!p.city || loose) && p.role && (p.email || p.phone) && /^\p{Lu}[\p{L}.-]+(?: (?:\p{Lu}[\p{L}.-]*|am|an|der|im|bei|ob)){0,3}$/u.test(q) && !TITLE.test(q)) { if (loose) { p.role = loose; loose = ''; } p.city = q; }           // or on its own line below them
         else if (/^[a-z0-9_.-]{4,}(?:@(?:linkedin|github|twitter|x|xing))?$/i.test(q) && (/@/.test(q) || q === q.toLowerCase()) && (/@/.test(q) || [p.link1, p.link2, ...found].some(u => (u || '').toLowerCase().includes(q))) || p.name && q.toLowerCase().replace(/[^a-z]/g, '') === p.name.toLowerCase().replace(/[^a-z]/g, '')) continue;
         else if (p.name && !p.city && !lab && spot.test(q) && q.split(' ').length < 4 && !isRole(q) && new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ',(?:$|\\t)').test(t.trim())) p.city = q;
-        else if (!p.role && !/^@|^[a-z]{2,8}\/\w/.test(q) && !/^(?:I|My|We) /.test(q) && !/ (?:in|of|for|with|and|to|the|a)$/.test(q) && q.length < 60 && !/[.!?]$/.test(q) && (TITLE.test(q) || !/\d/.test(q) && q.split(' ').length < 7)) p.role = nice(q) ? q[0] + q.slice(1).toLowerCase() : q;
+        else if (!p.role && !/@|^[a-z]{2,8}\/\w/.test(q) && !/^(?:I|My|We) /.test(q) && !/ (?:in|of|for|with|and|to|the|a)$/.test(q) && q.length < 60 && !/[.!?]$/.test(q) && (TITLE.test(q) || !/\d/.test(q) && q.split(' ').length < 7)) p.role = nice(q) ? q[0] + q.slice(1).toLowerCase() : q;
         else rest.push(q);
       }
     }
     p.city = p.city.replace(/ present$/i, ''); if (/^\d+\w? \p{Lu}|\p{L} \d+\w?$/u.test(p.city) && !/,/.test(p.city) && rest[0] && rest[0].length < 32 && spot.test(rest[0]) && !isRole(rest[0])) p.city += ', ' + rest.shift();
     if (!named && p.name && !p.role && TITLE.test(p.name)) { p.role = p.name; p.name = ''; }
     if (!p.city) { const k = rest.findIndex(x => /^\p{Lu}[\p{L}. '-]{2,24}(?:, \p{Lu}[\p{L}. '-]{1,30}){1,3}$/u.test(x) && !isRole(x)); if (k > -1) p.city = rest.splice(k, 1)[0]; }
+    for (let k = rest.length - 1; k >= 0; k--) { if (/^\S+@\S+$/.test(rest[k]) || new RegExp(`^(?:\\d{1,2}\\.? )?${MON}(?:19|20)\\d\\d, \\p{Lu}[^.!?]{2,60}$`, 'iu').test(rest[k])) { rest.splice(k, 1); continue; } const c = rest[k].split(/, /); if (!p.city && c.length > 2 && c.length < 8 && rest[k].length < 100 && WHERE.test(c.at(-1).replace(/\.$/, '')) && /\d/.test(c[0]) && c.slice(1).every(x => /^\p{Lu}/u.test(x) && x.split(' ').length < 4)) { p.city = c.slice(-Math.min(3, c.length - 1)).join(', '); rest.splice(k, 1); } }
     d.summary = [...(sec.summary || []), ...rest].join(' ').replace(/\s*\t\s*/g, ' ').trim();
 
     // ----- jobs, schools and the like -----
@@ -585,7 +587,7 @@ const Importer = (() => {
       if (m && lone(m[2]) && !lone(i.role) && !DEGREE.test(i.role)) { deg = m[2]; i.org = m[1]; } else if (lone(i.place) && !lone(i.role) && !DEGREE.test(i.role)) { deg = i.place; i.place = ''; }
       if (deg) i.role = i.role ? `${deg}, ${i.role}` : deg;
       else if (lone(i.role) && i.place && !SPOT.test(i.place) && !WHERE.test(i.place) && FIELD.test(i.place) && i.place.split(' ').length < 8) { i.role += ', ' + i.place; i.place = ''; }
-      if (/^expected$/i.test(i.place || '')) i.place = ''; i.role = i.role.replace(/, \(expected\)(?=,|$)/i, '');
+      if (/^expected$/i.test(i.place || '')) i.place = ''; i.role = i.role.replace(/, \(expected\)(?=,|$)/i, ''); i.text = i.text.replace(/^\(expected\)\s*/i, '');
       const x = [i.org, ...i.text.split('\n')].filter(Boolean), y = !SCHOOL.test((i.org || '').split(',')[0]) && DEGREE.test(i.role) && x[0]?.match(/^(?:major(?:ing|ed)? in )?([^,]{3,70}), ([^,]{2,60})(?:, (.{2,50}?))?\.?$/i); if (y && !/^(?:the )?(?:department|dept|faculty|school|institute|college|division)\b/i.test(y[1]) && SCHOOL.test(y[2]) && !SCHOOL.test(y[1]) && (i.org || x.length === 1)) { i.role += ', ' + y[1]; i.org = y[2]; if (y[3]) i.place ||= y[3]; i.text = x.slice(1).join('\n'); }
       if (/^minor in /i.test(i.org || '')) { i.text = [[i.org, /^minor in /i.test(i.place || '') ? i.place : ''].filter(Boolean).join(', '), i.text].filter(Boolean).join('\n'); if (/^minor in /i.test(i.place || '')) i.place = ''; i.org = all?.[n - 1]?.org || ''; }
     }
@@ -600,6 +602,8 @@ const Importer = (() => {
     }
     let order = 0;                                          // do the jobs start with the employer? Then the schools probably do too
     function entries(kind, list, title) {
+      if (list.some(x => new RegExp(`^${RANGE.source}(?:\\t| (?=\\p{Lu}))`, 'iu').test(x))) list = list.map(x => x.replace(/^(?:• )?((?:19|20)\d\d) (?=\p{Lu}[\p{L}.]+ .{8})/u, '$1\t'));
+      { const q = new RegExp(`^(${MON}(?:19|20)\\d\\d) (?=\\p{Lu}|\\d)`, 'iu'), n = kind === 'work' || kind === 'edu' ? 0 : list.filter(x => q.test(x)).length; if (n > 1) list = list.map(x => x.replace(q, '$1\t')); }
       if (kind !== 'work' && kind !== 'edu' && list.filter(x => /^(?:19|20)\d\d \p{Lu}/u.test(x)).length > list.length * .5) list = list.map(x => x.replace(/^((?:19|20)\d\d) (?=\p{Lu}|\d)/u, '$1\t'));
       const long = Math.max(...list.map(l => l.length)), L = [];
       const dated = x => x !== undefined && !BULLET.test(x) && x.length < 130 && (x = x.replace(DROP, ' ').trim(), RANGE.test(x) || LIST.test(x) || FRONT.test(x)), lead = Math.min(2, Math.max(0, list.findIndex(dated)));
@@ -626,7 +630,7 @@ const Importer = (() => {
       else if (first < 0) items.push(...L.map(x => R.item({ role: trim(x.t) })));
       else {
         // How many lines stand above the first date is how many stand above every date in this section
-        const spots = L.map((x, i) => x.m ? i : -1).filter(i => i >= 0), three = kind === 'edu' && first === 3 && spots.length > 1 && spots.every((i, n) => i - (n ? spots[n - 1] : -1) >= 4 && ![1, 2, 3].some(k => L[i - k].bul || L[i - k].t.length > 80)); const above = three ? 3 : kind === 'edu' && first === 3 && L.filter(x => x.m).length === 1 && !L.slice(0, 3).some(x => x.bul) && SCHOOL.test(L[0].t) ? 3 : first <= 3 && !L.slice(0, first).some(x => x.bul) ? Math.min(first, 2) : 0, starts = [];
+        const spots = L.map((x, i) => x.m ? i : -1).filter(i => i >= 0), three = kind === 'edu' && first === 3 && spots.length > 1 && spots.every((i, n) => i - (n ? spots[n - 1] : -1) >= 4 && ![1, 2, 3].some(k => L[i - k].bul || L[i - k].t.length > 80)); const above0 = three ? 3 : kind === 'edu' && first === 3 && L.filter(x => x.m).length === 1 && !L.slice(0, 3).some(x => x.bul) && SCHOOL.test(L[0].t) ? 3 : first <= 3 && !L.slice(0, first).some(x => x.bul) ? Math.min(first, 2) : 0, whole = kind === 'work' && spots.length > 1 && spots.every(i => { const c = L[i].head.split(/, | at | [–—|] /); return c.length > 1 && isRole(c[0]) && !isFirm(c[0]) && c.slice(1).some(x => isFirm(x) || SCHOOL.test(x)); }), above = whole ? 0 : above0, starts = [];
         L.forEach((x, i) => { if (!x.m) return; let k = i; while (i - k < above && k > 0 && !L[k - 1].m && !L[k - 1].bul && !starts.some(s => s.at >= k - 1)) k--; starts.push({ at: i, from: k }); });
         starts.forEach((s, n) => {
           let place0 = ''; const x = L[s.at], aside = t => { const q = kind === 'work' && !place0 && t.match(/^(.+?)\t(.+)$/); if (q && spot.test(q[2]) && !isRole(q[2]) && !isFirm(q[2])) { place0 = q[2]; return q[1]; } return t; }, heads = [...L.slice(s.from, s.at).map(y => trim(aside(y.t))), x.head].filter(Boolean), body = L.slice(s.at + 1, starts[n + 1]?.from ?? L.length);
@@ -672,7 +676,7 @@ const Importer = (() => {
         }
         if (kind === 'edu') items.forEach(school);
         if (kind === 'certs') for (const i of items) if (i.org && /\b(?:certificate|certified|certification|diploma|licen[sc]e)\b/i.test(i.org) && !/\b(?:certif\w+|diploma|licen[sc]e|professional|course)\b/i.test(i.role) && (isFirm(i.role) || SCHOOL.test(i.role) || i.role.split(' ').length < 5 && /\b(?:certificate|certification|diploma)$/i.test(i.org))) [i.role, i.org] = [i.org, i.role];
-        const before = L.slice(0, starts[0].from); if (before.length) items.unshift(...before.map(x => R.item({ role: trim(x.t) })));
+        const before = L.slice(0, starts[0].from).filter(x => !(whole && x.t.split(' ').length < 5 && !isRole(x.t))); if (whole) for (const i of items) i.text = i.text.split('\n').filter(x => !isHead(x)).join('\n'); if (before.length) items.unshift(...before.map(x => R.item({ role: trim(x.t) })));
       }
       for (const i of items) for (const k of ['role', 'org', 'place', 'text']) if (i[k]) i[k] = i[k].replaceAll(GLUE, ', ').replaceAll(START, '').split('\n').filter(x => /[\p{L}\d]/u.test(x)).join('\n');
       if (kind === 'edu') items.forEach((i, n) => subject(i, n, items));
