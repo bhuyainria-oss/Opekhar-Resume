@@ -120,8 +120,9 @@ const Rewrite = (() => {
     if (h) {
       const rest = t.slice(h[0].length), p = parts(rest), one = x => gerund(x) || phrase(x) || ((w, v) => v && w !== v && w === past(v) ? v + x.trim().slice(w.length) : null)(...(w => [w, V.get(w)])((x.trim().match(/^[a-z]+/i) || [''])[0].toLowerCase()));
       if (p.every(one)) return { t: `${conj('help', now)} ${glue(p.map(one))}${tail}`, why: why || 'Shorter and clearer' };
+      if (/^[a-z]+ing, /i.test(rest) && !/^(?:part|take|took|t)/i.test(h[0].trim())) return { t: `${conj('help', now)} with ${rest}${tail}`, why: why || 'Shorter and clearer' };
       const w = one(rest) || (() => { const d = duties(rest, true); return d; })(); if (w) return { t: `${conj('help', now)} ${w}${tail}`, why: why || 'Shorter and clearer' };
-      if (/part/i.test(h[0])) return { t: `${conj('join', now)} ${rest}${tail}`, why: why || 'Shorter and clearer' };
+      if (/part/i.test(h[0])) return { t: `${/\b(?:cycle|process|development|design|implementation|testing|planning|creation|preparation|phase|review|evaluation|analysis|work)\b/i.test(rest.split(/,| (?:of|for|with) /)[0]) ? conj('take', now) + ' part in' : /\b(?:workshops?|courses?|trainings?|seminars?|conferences?|webinars?|class|classes|fairs?|lectures?|meetings?)$/i.test(rest.split(/,| (?:of|for|with|about|on|at|in) /)[0]) ? conj('attend', now) : conj('join', now)} ${rest}${tail}`, why: why || 'Shorter and clearer' };
       if (/^(assist|help|support|contribut|work)/i.test(h[0])) return why || tail ? { t: t + tail, why, part: true } : null;
       return { t: `${conj('help', now)} with ${rest}${tail}`, why: why || 'Shorter and clearer' };
     }

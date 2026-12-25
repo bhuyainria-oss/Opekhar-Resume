@@ -30,7 +30,7 @@ const Grammar = (() => {
     const is = (t, ...k) => !!t && k.some(x => t.k.has(x));
     // the marked piece takes its neighbour along, so that only this place is changed
     const say = (i, j, fix, why) => { let a = i, b = j, word = text.slice(T[i].p, T[j].e); if (fix === word) return; if (text.split(word).length > 2 || word.length < 5) { if (T[i - 1] && !T[i - 1].stop) { a = i - 1; fix = text.slice(T[a].p, T[i].p) + fix; } else if (T[j + 1] && !T[j].stop) { b = j + 1; fix += text.slice(T[j].e, T[b].e); } word = text.slice(T[a].p, T[b].e); } if (!out.some(x => x.a <= T[b].e && x.b >= T[a].p)) out.push({ word, fix: fix.replace(/ {2,}/g, ' ').trim(), why, raw: 1, a: T[a].p, b: T[b].e }); };
-    const noun = t => is(t, 'Singular') && !is(t, 'ProperNoun', 'Acronym', 'Uncountable', 'Pronoun', 'Gerund', 'Abbreviation') && /^[a-z][a-z-]*$/.test(t.w) && !MASS.has(t.l) && !/(?:ing|ed|ness|ity|ism|ics|ance|ence|ship|hood|dom|wear|ware|work|ure|age)$/.test(t.l) && t.l.length > 2;
+    const noun = t => is(t, 'Singular') && !is(t, 'ProperNoun', 'Acronym', 'Uncountable', 'Pronoun', 'Gerund', 'Abbreviation') && /^[a-z][a-z-]*$/.test(t.w) && !MASS.has(t.l) && !/^(?:have|has|do|does|be|are|were|can|will)$/.test(t.l) && !/(?:ing|ed|ness|ity|ism|ics|ance|ence|ship|hood|dom|wear|ware|work|ure|age)$/.test(t.l) && t.l.length > 2;
     const ends = i => !T[i + 1] || T[i].stop || is(T[i + 1], 'Preposition', 'Conjunction', 'Copula', 'Auxiliary', 'Modal') || /^(?:who|that|which|every|each|per|a|an|the|when|while|after|before|from|to|daily|weekly|is|are|was|were|has|have|and|or|but|in|on|at|for|with|of|by|during|within)$/.test(T[i + 1].l);
     for (let i = 0; i < T.length; i++) {
       const t = T[i], n = T[i + 1], m = T[i + 2], b = T[i - 1], bb = T[i - 2];
