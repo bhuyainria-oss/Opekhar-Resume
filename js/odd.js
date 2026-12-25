@@ -8,6 +8,94 @@ const Odd = (() => {
   const THE = '(?:the |our |my |all |all the |all of the )?', WHO = '(?:(?:the |our |my |all |all the |new |other |some |many )?(?:new |old |young |sick |elderly |foreign |difficult |angry )?(?:people|customers|guests|clients|visitors|patients|parents|kids|children|tourists|passengers|residents|colleagues|students|pupils|old people|elderly people|seniors|new people|new colleagues|new ones|newcomers|beginners|interns|trainees|apprentices|refugees|families|drivers|members|tenants|users|staff|workers|volunteers|neighbours|teachers|doctors|nurses|suppliers|colleague|customer|guest|patient|child|chef|manager|owner|owners|farmers|team|class|group|dog|dogs|animals|horses)|someone|everyone|everybody|them)';
   // everyday phrase > wording for a resume, in the simple form; the first line that fits wins. "~" = only when the older parts find nothing
   const LINES_SRC = `
+<write> (?:the )?code for (?:an? |the )?(.+? (?:software|apps?|websites?|programs?|systems?|games?)) > develop $1
+<give> THE?(horses|cows|dogs|cats|animals|pigs|sheep|goats|chickens|birds) (?:their )?(?:food|water|food and water|water and food)(.*) > feed and water the $1$2
+<take> ((?:a |an |the )?(?:.+ )?(?:course|class|training|workshop|seminar|courses|classes)) (in|on|for|about) (.+?) and <teach> it to (.+) > complete $1 $2 $3 and ^train $4 in it
+<take> ((?:a |an |the )?(?:.+ )?(?:course|class|training|workshop|seminar|courses|classes)) (in|on|for|about) … > complete $1 $2 $3
+<put> (.+?) into (English|German|French|Spanish|Italian|Polish|Turkish|Arabic|Russian|Dutch) > translate $1 into $2
+<put> ((?:the )?(?:data|numbers|figures|results)) (?:on|in|into) (graphs|charts|tables|diagrams|slides)(.*) > present $1 in $2$3
+<take> the (?:cash|money|takings) to the (safe|bank)(.*) > deposit the takings at the $1$2
+<tell> THEboss that … > report to the manager that $1
+<put> out THE?(chairs|tables|chairs and tables|signs|cones)(.*) > set out the $1$2
+<put> in (?:the )?new … > install new $1
+<put> (WHO) in touch with … > connect $1 with $2
+<get> (?:the |a )?(best|better|good|fair|lower) (prices?|deals?|rates?|terms|conditions) (for|from|on) … > secure the $1 $2 $3 $4
+<get> THE?(colleagues|team|staff|employees|workers|people|customers|clients) to (?:use|try|accept|adopt|switch to) THE?(new .+|software.*|system.*|app.*|machine.*) > win $1 over to the $2
+<ask> (WHO) how they (?:liked|like|found|find) THE?(.+) > ask $1 for feedback on the $2
+~<have> to say no to … > turn away $1
+~<say> no to … > turn away $1
+<fix> holes in … > mend holes in $1
+<deal> with (?:a |an |the )?((?:customer|guest|client|patient|person|man|passenger|tenant)s? who (?:refused|shouted|stole|complained|did not|didn't|was|were|would not|wouldn't) .+) > handle a €s$1
+<make> copies of keys(.*) > cut spare keys$1
+<make> THE?((?:.+ )?(?:machines?|printers?|computers?|lights?|heating|lift|elevator|car|cars|engine|radio|system|app|website)) work(?: again)?(.*) > get the $1 working again$2
+<make> a deal with … > negotiate an agreement with $1
+<give> the new (?:guy|girl|one|man|woman|person) a tour of … > show a new colleague around $1
+<give> (?:THE?)(WHO|visitors|guests) a tour (?:of|around|through) … > guide $1 through $2
+<do> THE?lights (?:at|for|in) … > operate the lighting at $1
+<get> THE?(children|kids|residents|patients) dressed(.*) > help $1 get dressed$2
+<bring> THE?((?:[a-z]+ )?(?:driver|drivers|cook|cooks|mechanic|mechanics|nurse|nurses|doctor|doctors|chef|fitters?|welders?|electricians?)) THE?(?!and )… > supply the $1 with the $2
+<do> the ironing(.*) > iron clothes and linen$1
+<do> the talking when (WHO|people) only (?:spoke|speak) (.+) > interpret for $1 who only spoke $2
+<do> the shopping for … > shop for $1
+<get> (?:the |a |an )?(permission|permits?|approval|licen[cs]es?) (from|for) … > obtain $1 $2 $3
+<keep> an? (diary|log|logbook|journal|record) of … > keep a $1 of $2
+<put> (?:an? )?(?:ads?|adverts?|advertisements?) in … > place ads in $1
+<bring> (lunch|breakfast|dinner|meals|hot meals|food) to (?:the )?(?:old|elderly) people who (?:live|lived) alone(.*) > deliver $1 to elderly people living alone$2
+<bring> (lunch|breakfast|dinner|meals|hot meals|food) to THE?(WHO)(.*) > serve $1 to $2$3
+<get> THE?(machines?|line|computers?|website|system|programs?|app) to run (?:faster|quicker|better|more smoothly)(.*) > speed up the $1$2
+<take> apart THE?(.+) > dismantle the $1
+<tell> (?:WHO|people) off for smoking(.*) > enforce the smoking ban$1
+<tell> (WHO|people) off for … > speak to $1 about $2
+<go> up ladders? to … > work on ladders to $1
+<make> the (?:music|sound|volume) (?:louder|quieter)(?: (?:or|and) (?:louder|quieter))?(.*) > adjust the volume$1
+~<ask> (?:my |our )?(colleagues|the team|staff|WHO) what (?:they|people) (?:needed|need|wanted|want)(.*) > ask $1 about their needs$2
+<make> THE?(shop|store|window|room|place|entrance|office|restaurant|hall|table|tables) look (?:nice|good|pretty|beautiful|festive)(.*) > decorate the $1$2
+<listen> to people with problems and (?:gave|give) advice > listen to people in difficult situations and ^advise them
+<deal> with (?:a |the )?broken (.+) > arrange the repair of the $1
+<make> deliveries(.*) > carry out deliveries$1
+<make> THE?beds(.*) > make beds$1
+~<get> THE?(.+?) ready for THE?(.+) > prepare the $1 for the $2
+<put> a new (roof|door|window|floor|fence|engine|kitchen|bathroom|boiler|lock|battery|screen|tyre)(?: on| in| into)?( .+)? > fit a new $1 to$2
+<ask> every (guest|customer|patient|client|visitor) if they (?:had|have) (.+) > ask every $1 about $2
+<take> the blood pressure of (WHO|patients) and (?:told|tell) the doctor if it was (?:high|low|too high|too low|wrong) > measure the blood pressure of $1 and ^alert the doctor to unusual values
+<tell> parents how their (?:children|kids|child) (?:were|was|are|is) doing(.*) > keep parents informed about their children's progress$1
+<write> the prices on (?:the |a )?board(.*) > update the price board$1
+<check> that (?:the |all )?(doors?|windows?|doors and windows) (?:were|was|are|is) locked(.*) > check that the $1 were locked$2
+<make> friends with the neighbours of (.+?) so (?:that )?(?:nobody|no one) complained > build good relationships with the neighbours of $1 and ^avoid complaints
+<wash> THE?dishes and … > wash the dishes and $1
+<show> (?:new |young )?(WHO|people|drivers|colleagues|starters|staff) (?:to )?(?:their|the) seats(.*) > show $1 to their seats$2
+<show> (new (?:drivers|colleagues|staff|employees|starters|people|workers|nurses|waiters|trainees|apprentices)) (?:the |our )?(route|routes|customers|machines|system|tools|kitchen|warehouse|building|office|ropes|job|work|shop|ward)(.*) > familiarise $1 with the $2$3
+<ask> (?:people|strangers|passers-by|passersby)(?: in the street| on the street| in town)? (?:to donate|for donations|for money)(.*) > collect donations in the street$1
+<ask> (WHO|people) to (donate|sign|wait|leave|pay|come back|move)(.*) > ask $1 to $2$3
+<watch> over THE?(exams?|tests?)(.*) and <collect> the papers > supervise the $1$2 and ^collect the papers
+<watch> over THE?(exams?|tests?)(.*) > supervise the $1$2
+<look> after THE?(servers?|systems?|network|website|computers|it) when (?:it|they) (?:was|were|is|are) (?:down|broken|slow)(.*) > restore the $1 after failures$2
+<take> over the (shop|store|bar|office|restaurant|kitchen|ward|desk) (?:alone|by myself|on my own)(.*) > run the $1 alone$2
+<make> keys(.*) > cut keys$1
+<write> down THE?(temperatures?) of … > record the $1 of $2
+<ask> (WHO) (?:about|for) (?:their |the )?(satisfaction|opinion|opinions|feedback)(.*) > survey $1 about their $2$3
+<drive> … when (?:the other (?:guy|one|driver|man|colleague)|somebody|someone|a colleague) was (?:on holiday|ill|sick|away|off) > cover for absent colleagues, driving $1
+<stand> (?:at|by|in front of) the (door|entrance|gate) and (?:decided|decide) who (?:can|could|may|might) (?:come|go|get) in > control admission at the $1
+<keep> THE?((?:.+ )?(?:kids|children)) busy (?:when|while|so) (?:their |the )?parents (?:were |could |went )?(shopping|working|eating|talking)(.*) > look after $1 while their parents were $2$3
+<bring> the food to the tables and (?:took|take) the money > serve food at the tables and ^take payments
+<get> new (customers|clients|members|subscribers) by going (?:from )?door to door > win new $1 through door-to-door sales
+<go> to schools and (?:talked|talk) about (?:the|my|our) (?:job|work|profession) > present the profession in schools
+<make> a list of … > list $1
+<call> (?:the |all |up )?(?:people|customers|clients|those) who (?:had not|hadn't|did not|didn't|have not|haven't|do not|don't) (?:pay|paid) (?:their |the |our )?(?:bills?|invoices?|rent|fees?)(.*) > contact customers with overdue payments$1
+<help> (?:my |an? )?(?:uncle|aunt|father|mother|brother|sister|parents|cousin) (?:in|with|at) (?:his|her|their|the) (garage|shop|store|restaurant|farm|bakery|business|company|workshop|bar|kitchen|cafe|café)(.*) > help run a family $1$2
+<learn> the new (till|system|software|program|machine) in (.+?) and (?:showed|show|taught) it to (?:the others|others|my colleagues|the team|everyone|everybody) > learn the new $1 in $2 and ^train the team on it
+<take> care that (?:nobody|no one) (?:gets|got|is|was) (?:hurt|injured)(.*) > prevent accidents$1
+<make> sure (?:that )?(?:nobody|no one) (?:gets|got|is|was) (?:hurt|injured)(.*) > prevent accidents$1
+<make> sure (?:that )?(?:nobody|no one) (?:goes|went|gets|got|comes|came) (?:into|in) (?:the |our )?(.+?) without (.+) > admit nobody to the $1 without $2
+<be> responsible (?:that|for that) (?:the )?(?:medicine|medication|pills|drugs) (?:is|are|was|were) given (?:on time|at the right time|correctly)(.*) > make sure medication was given on time$1
+<turn> (?:customers'|the customers'|people's|clients') ideas into drawings(.*) > turn customers' ideas into drawings$1
+<clear> the tables (?:fast|quickly) so (?:that )?(?:new )?(?:guests|people|customers) (?:could|can) sit(?: down)? > clear tables quickly for the next guests
+<swap> shifts with (?:others|colleagues|other people) so (?:that )?(?:everything|all shifts|every shift) (?:was|were|is|are) covered > swap shifts with colleagues to keep every shift covered
+<make> sure THE?(.+?) never (?:ran|run|runs) out of (.+) > keep $1 supplied with $2
+<clean> THE?(machines?|tools|equipment|ovens?|engines?) so (?:that )?they (?:last|lasted|would last|live|work|run|ran|worked) (?:longer|better|well) > clean $1 to extend service life
+<check> (?:if|whether|that) THE?(.+?) (?:still )?(?:work|works|worked)(?: properly)?(.*) > check that $1 were in working order$2
+<take> (?:old |broken |used )?(computers?|machines?|cars?|bikes?|phones?|devices?) apart and (?:saved|kept|reused|used) the (?:good|working|usable) parts > dismantle old $1 and ^recover usable parts
+<be> not afraid (?:of|to) … > take on $1
 <make> (?:some )?(?:room|space) in (.+?) for … > make room for $2 in $1
 <make> (?:some )?(?:room|space) for … > make room for $1
 <make> (?:people|passengers|guests|customers|patients|children) feel safe(.*) > give people a sense of safety$1
@@ -38,7 +126,7 @@ const Odd = (() => {
 <let> (WHO) (?:taste|try) (.+?) and (?:sold|sell) (?:it|them) to them > sell $2 by offering $1 samples
 <answer> the door(.*) > welcome visitors at the door$1
 <spend> my days (\\w+ing) … > spend working days $1 $2
-<run> up and down the stairs(.*) > work on my feet across several floors$1
+<run> up and down the stairs(.*) > cover several floors on foot$1
 <ask> for feedback and (?:changed|improved|adjusted) … (?:after|because of|based on|with) (?:it|that) > improve $1 based on feedback
 <bring> them to the (?:bin|dump|trash|container|recycling) > dispose of them
 <take> dirty (?:plates|dishes|glasses) (?:back )?to the kitchen(.*) > clear tables$1
@@ -107,7 +195,7 @@ const Odd = (() => {
 <write> THEboss's (?:emails|e-mails|letters|mail)(.*) > handle the manager's correspondence$1
 <get> (WHO|the drunk .+?|drunk .+?) (?:into|in) (?:a |the )?(?:taxis?|cabs?)(.*) > arrange taxis for $1$2
 <buy> … (?:at|on|from) the market(.*) > buy $1 at the market$2
-<say> no to ((?:people|guests|customers|visitors)) who (were|are) (.+?) to come in > refuse entry to $1 who $2 $3
+~<say> no to ((?:people|guests|customers|visitors)) who (were|are) (.+?) to come in > refuse entry to $1 who $2 $3
 <light> (?:the )?fireworks(.*) > set off fireworks$1
 <be> sent to (?:every|any|different|all) (shops?|branch(?:es)?|stores?|offices?|schools?|places?) where (?:somebody|someone|people|staff) (?:was|were) missing > stand in at different branches when staff were missing
 <make> (?:a |the )?maps? of … > map $1
@@ -264,8 +352,8 @@ const Odd = (() => {
 ~<write> to WHOwho … > write to $1 who $2
 <let> (.+?) in and out > control access for $1
 ~<let> (WHO|cars|trucks|delivery trucks|suppliers) in > admit $1
-<say> no to (WHO|the .+?|drunk .+?)(?: who (?:were|are|was|is) (?:too )?(drunk|young|aggressive|loud).*)? (?:to come in|at the door) > refuse entry to $1
-<say> no to (WHO) who (were|are) (.+?) > refuse service to $1 who $2 $3
+~<say> no to (WHO|the .+?|drunk .+?)(?: who (?:were|are|was|is) (?:too )?(drunk|young|aggressive|loud).*)? (?:to come in|at the door) > refuse entry to $1
+~<say> no to (WHO) who (were|are) (.+?) > refuse service to $1 who $2 $3
 ~<say> sorry to … > apologise to $1
 <tell> (WHO) the (?:story|stories|history) (?:of|about|behind) … > tell $1 the story of $2
 ~<tell> (WHO) what to do … > instruct $1 $2
@@ -522,7 +610,7 @@ const Odd = (() => {
   const START = /^(?:(?:i|we) (?:also |often |always |usually |sometimes |even |just )?|my (?:job|task|duty|work|role) (?:was|is) (?:also )?to |i (?:had|have) to |i (?:was|am) (?:the one|responsible) (?:who|for) )/i;
   const clean = t => t.replace(/\b(?:the )?old folks\b/gi, 'elderly people').replace(/\bold people\b/gi, 'elderly people').replace(/\bfolks\b/gi, 'people').replace(/\bkids\b/gi, 'children').replace(/\bmy boss\b/gi, 'the manager').replace(/\b(?:the|our) boss\b/gi, 'the manager').replace(/\bmy (?=colleagues\b)/gi, '').replace(/\bmy colleague\b/gi, 'a colleague').replace(/\bguys\b/gi, 'colleagues').replace(/\b(?:stuff|things)\b/gi, 'items').replace(/\bwalkie talkie\b/gi, 'radio').replace(/ {2,}/g, ' ').trim();
   // one part of the sentence, in the simple form; '' when no line fits
-  function part(t, all, whole) { for (const [re, to, soft, joint] of LINES) { const m = (all || !soft) && (joint || !whole) && t.match(re); if (m) return to.replace(/€p\$(\d)/g, (_, n) => /s$/.test(m[n]) || /^(?:insurance)$/.test(m[n]) ? m[n] : m[n] + 's').replace(/€i(\w+) ?\$|€i\$(\d)/g, (_, a, n) => ing(m[n].replace(/^get /i, '').trim())).replace(/€(\d)/g, (_, n) => V.get(m[n].toLowerCase()) || m[n].replace(/ing$/, '')).replace(/\$(\d)/g, (_, n) => m[n] ?? '').replace(/ for \s*$| in \s*$/, '').replace(/ {2,}/g, ' ').replace(/ ,/g, ',').trim(); } return ''; }
+  function part(t, all, whole) { for (const [re, to, soft, joint] of LINES) { const m = (all || !soft) && (joint || !whole) && t.match(re); if (m) return to.replace(/€p\$(\d)/g, (_, n) => /s$/.test(m[n]) || /^(?:insurance)$/.test(m[n]) ? m[n] : m[n] + 's').replace(/€i(\w+) ?\$|€i\$(\d)/g, (_, a, n) => ing(m[n].replace(/^get /i, '').trim())).replace(/€s\$(\d)/g, (_, n) => m[n].replace(/^(\w+?)s? (who)/, '$1 $2')).replace(/€(\d)/g, (_, n) => V.get(m[n].toLowerCase()) || m[n].replace(/ing$/, '')).replace(/\$(\d)/g, (_, n) => m[n] ?? '').replace(/ for \s*$| in \s*$/, '').replace(/ {2,}/g, ' ').replace(/ ,/g, ',').trim(); } return ''; }
   const isPast = w => { const b = base(w); return !!b && (past(b) === w.toLowerCase() || /ed$/i.test(w)); }, verb = (w, was) => { const b = base(w); return b && (was ? past(b) === w.toLowerCase() : b === w.toLowerCase()); };
   const verbs = (s, was) => s.replace(/^\w+|\^\w+/g, w => { w = w.replace('^', ''); const b = base(w) || w; return was ? b === 'be' ? 'was' : past(b) : w; });
   // the whole sentence; null when nothing in it is unusual
@@ -537,5 +625,68 @@ const Odd = (() => {
     x = clean(x).replace(/\b(german|english|french|spanish|arabic|turkish|italian|polish|russian)\b/g, cap) + time; x = x.replace(/,? and we sold (twice|three times) as (?:much|many) (\w+)$/i, (m, k, y) => `, ${k === 'twice' ? 'doubling' : 'tripling'} ${y.replace(/s$/, '')} sales`).replace(/\b(\w+), \1\b/g, '$1');
     return cap(x);
   }
-  return { line, part };
+
+  // ----- the last look at a sentence -----
+  // later verbs and loose words that still sound spoken, wherever they stand
+  const verbForms = (b, f = {}) => [b, f.p || past(b), third(b), ing(b)], swap = (from, to, tail, need = '') => { const A = verbForms(from[0], from[1]), B = verbForms(to[0], to[1]); return A.map((a, i) => i === 0 && A[1] === a ? null : [new RegExp(`(^|\\b(?:and|or|then|by|to) |, )${a}${tail}${need}`, 'gi'), (m, pre, ...r) => { const w = B[i] + (to[2] ? to[2](r.map(x => typeof x === 'string' ? x : '')) : ''); return pre + (pre ? w : cap(w)); }]).filter(Boolean); };
+  const POLISH = [
+    ...swap(['throw'], ['discard', {}, () => ' broken items'], ' away (?:the )?(?:broken|old|bad|damaged) ones'),
+    ...swap(['throw'], ['discard'], ' away', '(?= )'), ...swap(['throw'], ['discard'], ' out', '(?= (?:the |old |broken |expired |bad ))'),
+    ...swap(['write'], ['document'], ' down', '(?= (?:every|each|all|the) (?:\\w+ )?(?:bugs?|errors?|faults?|mistakes?|problems?|defects?|damages?|issues?|complaints?)\\b)'),
+    ...swap(['write'], ['record'], ' down', '(?= )'), ...swap(['give'], ['hand', {}, () => ' out'], ' out', '(?= )'),
+    ...swap(['put'], ['publish', {}, r => ` ${r[0]} online`], ' (it|them) online'), ...swap(['pick'], ['collect', {}, () => ''], ' up', '(?= (?!the phone|calls|speed|skills|a language))'),
+    ...swap(['cancel'], ['cancel', {}, () => ' those no longer needed'], ' the ones (?:that )?(?:we|they|i) (?:did not|didn\'t|do not|don\'t) need(?: anymore| any more)?'),
+    ...swap(['order'], ['reorder', {}, () => ' in time'], ' (?:a )?new ones?(?! )'), ...swap(['send'], ['circulate', {}, r => ` ${r[0]}`], ' (it|them) (?:around|round)'),
+    ...swap(['talk'], ['speak'], '', '(?= (?:with|to) )'), ...swap(['get'], ['obtain'], '', '(?= (?:the |a |all )?(?:permits?|permissions?|approvals?|licen[cs]es?|quotes?|documents) )'),
+    [/\b(?:when|if|whenever) the other (?:guy|one|man|girl|driver|colleague) was (?:on holiday|ill|sick|away|off)\b/gi, 'when a colleague was away'], [/\bthe other (?:guys?|ones)\b/gi, 'colleagues'],
+    [/\b(any|some|one|many|most|all|none) of them was\b/gi, '$1 of them were'], [/\bafter that\b(?=$|[.,])/gi, 'afterwards'], [/\ba lot of\b/gi, 'many'], [/\blots of\b/gi, 'many'], [/\bsmall (?:things|items) in the building\b/gi, 'minor defects in the building'],
+    [/\bgoes into the\b/g, 'entered the'], [/\bnobody gets\b/g, 'nobody got'], [/\bwhich (\w+) go (on|in|to)\b/g, 'which $1 went $2'], [/\bwho can (come|go|get) in\b/g, 'who could $1 in'],
+    [/\bcut fabric (.+?) after a pattern\b/gi, (m, a) => (m[0] === 'C' ? 'Cut' : 'cut') + ` fabric ${a} to a pattern`], [/\b(\w+ed) ([a-z]+) and \1 (?=[a-z]+\b)/gi, '$1 $2 and '], [/\blooked for damages\b/g, 'checked for damage'], [/\bdamages\b(?! claim)/g, 'damage'], [/\bthe right people\b/g, 'the right person'],
+    [/^(\w+ed that .+?) (are|is) /g, (m, a, b) => `${a} ${b === 'are' ? 'were' : 'was'} `], [/\btrained the replacement\b/gi, m => (m[0] === 'T' ? 'T' : 't') + 'rained a successor'], [/\b(T|t)rained (?:the )?(pupils|students|children|kids) to\b/g, (m, a, b) => `${a === 'T' ? 'T' : 't'}aught ${b} to`], [/ {2,}/g, ' ']
+  ];
+  const TWO = /^(Administer(?:ed)?|Provided?|Distributed?|Deliver(?:ed)?|Supplied|Supply|Explain(?:ed)?|Submit(?:ted)?|Describe?d?) ((?:the |our |new |young |all )*(?:children|patients|customers|guests|residents|colleagues|visitors|clients|students|pupils|people|staff|passengers|trainees|tourists|babies|animals|horses|dogs|cats)) (?:their|his|her|the|some|a|an) ([a-z ]+?)((?: (?:every|each|at|in|on|when|before|after|by|twice|daily|and)\b.*)?)$/;
+  const polish = (x, now, raw = '') => { if (/\n|\[/.test(x)) return x;
+    // "Kept van clean": "my" was taken away, "the" has to come back; "Decline people" in a job of the past
+    { const m = raw.match(/\bmy (?!own\b)([a-z]+)\b/i), n = m && !/s$|^(?:work|time|stuff|staff|team)$/i.test(m[1]) && x.match(new RegExp(`^(\\w+) (${m[1]})\\b(?! \\w+s\\b)`)); if (n) x = `${n[1]} the ${x.slice(n[1].length + 1)}`; }
+    { const r0 = raw.replace(/^i (?:also |often |always |usually )?/i, ''), m = r0.match(/^[a-z]+ (an?) ([a-z]+)\b/i), n = m && x.match(new RegExp(`^(\\w+) ${m[2]}\\b(?! \\w+s\\b)`)); if (n && !/s$/.test(m[2])) x = `${n[1]} ${m[1]} ${x.slice(n[1].length + 1)}`; }
+    if (/\bmy colleague\b(?!')/i.test(raw)) x = x.replace(/\bthe colleague\b/g, 'a colleague'); x = x.replace(/\b(soup|bread|soap|fish|cheese|tea)(?:e?s)\b/g, (m, a) => new RegExp(`\\b${a}\\b`, 'i').test(raw) && !new RegExp(`\\b${m}\\b`, 'i').test(raw) ? a : m);
+    if (!now) { const w = x.match(/^[A-Z][a-z]+(?!-)(?![a-z])/)?.[0].toLowerCase(), r = raw.toLowerCase().replace(/^i (?:also |often |always |usually )?/, '').match(/^[a-z]+/)?.[0] || ''; if (w && V.get(w) === w && past(w) !== w && /^(?:had|did|was|were|made|got|took|gave|went|put|kept|told)$|ed$/.test(r) && w !== r) x = cap(past(w)) + x.slice(w.length); } { const m = x.match(TWO); if (m) x = `${m[1]} ${m[3]} to ${m[2]}${m[4]}`; } { const m = raw.match(/\b(\w+) was\b/), n = m && x.match(new RegExp(`\\b${m[1]} (?:is|are|were)\\b`)); if (n && !now) x = x.replace(n[0], m[0]); } if (/\bwindows\b/.test(raw) && (/\b(?:new|old|shop|clean\w*|wash\w*|measur\w*|open\w*|clos\w*|broken|dirty|big|tall|glass|roof|the) windows\b/i.test(raw) || !/\b(?:install|updat|pc|computer|server|software|linux|mac|operating|system|laptop|administ|licen[cs]|version|\d\d)/i.test(raw))) x = x.replace(/(?!^)\bWindows\b/g, 'windows'); x = x.replace(/\bwho live independently\b/, /\balone\b/.test(raw) ? 'who live alone' : '$&'); const h = x.match(/^\*\*[^*]+\*\* /)?.[0] || ''; let t = x.slice(h.length); const many = /\b(?:a lot|lots) of (?:\w+ )?(?:\w+[^s\s]|work|time|money|experience|stress|patience|fun|water|data|traffic|noise)\b/i.test(t); for (const [re, to] of POLISH) { if (many && /lot/.test(re.source)) continue; if (now && /goes|gets|\bgo\b|can|are\|is/.test(re.source)) continue; t = t.replace(re, to); } return h + t; };
+  // A rewrite that broke something is worse than none
+  const FIT = /^(?:clear up|clear away|clean up|set up|lock up|follow up|hand out|hand over|carry out|sign in|check in|check out|close down|shut down|slow down|scale down|call back|pay back|bring back|give back|take over|help out|stand in|step in|fill in|warm up|back up|pick up|tidy up|build up|roll out|lay out|sort out|turn off|turn on|switch off|drop off|cut down|break down|cut off|print out|pack up|wrap up|top up|use up|mark down|write down|note down|wash down|lift out|move out|move in|move up|move around|guide around|show around|lead around|drive around|carry down|carry up|carry in|carry back|send back|send out|transport back|return back|work out|plan out|point out|speed up|stay up|stay back|look up|line up|hang up|put up|put away|put down|put back|look around|fly in|go out|lower down|keep out|hold back|drive back|drive in|let in|let out|escort out|escort in|escort back|accompany back|accompany down|accompany in)$/;
+  const MADE = /\b(?:systems?|process\w*|plans?|schedules?|rotas?|rosters?|reports?|web ?sites?|web ?pages?|pages?|content|designs?|databases?|templates?|documents?|documentation|presentations?|guides?|manuals?|programmes?|programs?|campaigns?|videos?|posters?|flyers?|graphics|models?|prototypes?|spaces?|lists?|spreadsheets?|dashboards?|logos?|brochures?|catalogues?|menus?|courses?|lessons?|materials?|recipes?|sculptures?|paintings?|artworks?|costumes?|decorations?|displays?|opportunit\w+|environments?|atmosphere|concepts?|strateg\w+|tools?|software|apps?|games?|stor(?:y|ies)|profiles?|accounts?|playlists?|newsletters?|maps?|drawings?|sketches|illustrations?|jewell?ery|candles|pottery|toys|bouquets?|arrangements?|animations?|slides?|charts?|graphs?|forms?|overviews?|summar\w+|checklists?|quiz\w*|exercises|worksheets?|tests?|scripts?|images?|photos?|films?|music|songs?|tracks?|patterns?|collections?|products?|jobs|posts?|channels?|accounts?|files?|folders?|labels?|signs?|invitations?|cards?|calendars?|timetables?|budgets?|forecasts?|statistics|surveys?|questionnaires?|backups?|quotes?|invoices?|offers?|proposals?|contracts?)\b/;
+  const SHOWN = /\b(?:results?|figures?|products?|plans?|proposals?|reports?|works?|findings?|flats?|houses?|propert\w+|apartments?|rooms?|homes?|models?|collections?|data|ideas?|designs?|goods|cars?|vehicles?|machines?|range|samples?|options?|numbers?|projects?|prototypes?|concepts?|drafts?|jewell?ery|furniture|kitchens?|art|paintings?|films?|solutions?|features?|software|app|demo|slides|offices?|venues?|yachts?|boats?|paperwork|menu|wines?)\b/;
+  const TIME = '(?:winter|summer|spring|autumn|(?:the )?(?:mornings?|evenings?|afternoons?|nights?|weekends?|season|holidays?)|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|january|february|march|april|may|june|july|august|september|october|november|december|christmas|easter)';
+  function broken(raw, x) {
+    const a = raw.toLowerCase(), b = x.toLowerCase().replace(/\*\*[^*]+\*\* /, ''); if (/\n|\[/.test(b)) return false;
+    if (/\bpayments (?:their|his|her|my|the|our|bills?)\b|\bkept tracks\b|\b(?:drafted|recorded|noted) down\b|\binterview\w* .{2,40} to (?!find|learn|fill|assess|understand|identify|select|determine|see|check|get|decide|choose)\w+|\bpresented (?:the |new |young |our )?(?:people|drivers|colleagues|customers|guests|visitors|children|students|staff|patients|clients|tourists|trainees|pupils) (?:the|their|a|how|around|where)\b|\bpresented their (?:seats|rooms|tables|places)\b|\b(the|a|an|of|to|for|with|and|in) \1\b/.test(b) && !/\bkept tracks\b/.test(a)) return true;
+    for (const m of a.matchAll(new RegExp(`\\b(in|on|at|before|after|during|until|over) (${TIME})\\b`, 'g'))) { const n = b.match(new RegExp(`\\b(\\w+) ${m[2]}\\b`)); if (n && n[1] !== m[1] && /^(?:from|of|to|with|for|by|into)$/.test(n[1])) return true; }
+    // everyday "make", "do", "show", "deal with" may only become a grander verb where the thing really goes with it
+    const v1 = b.match(/^[a-z]+/)?.[0] || '', v0 = a.replace(/^i (?:also |often |always |usually )?/, '').match(/^[a-z]+/)?.[0] || '', things = b.replace(/ (?:and|, then|which|that|for|by|in|on|at|with|before|after|when|while|so|to) .*/, ''), light = /^(?:ma[dk]e|did|do|got|get|gave|give|put|took|take|dealt|deal|showed|show|had|have)$/.test(v0);
+    if (/^creat/.test(v1) && light && !MADE.test(things)) return true;
+    if (/^operat/.test(v1) && /^(?:deal|dealt|fix|fixed|got|made|took)$/.test(v0)) return true;
+    if (/^present/.test(v1) && /^show/.test(v0) && !SHOWN.test(things)) return true;
+    if (/^(?:served?|serving) (?:the |our )?(?:horses?|dogs?|cats?|animals|cows?|pigs|chickens|plants|birds|fish(?! )|sheep|goats)\b/.test(b)) return true;
+    if (/^interview/.test(v1) && /^ask/.test(v0) && / (?:if|whether) /.test(b)) return true;
+    if (/^reshelv/.test(v1) && !/book|magazine|media|dvd|returns?|products?|goods|items|articles|clothes/.test(a)) return true;
+    if (/^pric/.test(v1) && /\bboards?\b/.test(b)) return true;
+    if (/emotional support/.test(b) && !/calm|comfort|scared|afraid|fear|sad|cry|cried|griev|died|dying|listen|worr|lonely|nervous|upset|hold|held|hand/.test(a)) return true;
+    // "brought the driver the pallets", "gave the guy a tour": two things after the verb, only a few verbs can carry that
+    if (/^(?:gave|give|brought|bring|sent|send|handed|offered|showed|show|told|tell|taught|got|get|made|make|bought)$/.test(v0) && v1 !== v0 && !/^(?:g[ai]ve|offer|send|sent|hand|show|told|tell|taught|teach|lent|paid|assign|grant|award|pour|cook|built|ask|remind|inform|help|serve)/.test(v1) && /^\w+ (?:(?:the|my|our|every|each|new|young|old|all) )*(?:[a-z]+ )?(?!for |over |after |under |or |per )(?:[a-z]+(?:er|ers|or|ors|guy|guys|man|men|woman|women|kids|children|people|patients?|guests?|customers?|clients?|nurses?|doctors?|cooks?|colleagues?|boss|staff|students?|pupils?|tourists?|visitors?|residents?|team|mechanics?|chef|crew|police|parents?)) (?:a|an|the|their|his|her|some|right|new)\b/.test(b)) return true;
+    if (/^(?:made|make|got|get|let|had)$/.test(v0) && v1 !== v0 && !/^(?:made|make|got|get|let|help|enabl|had|have|keep|kept|convinc|persuad|encourag)/.test(v1) && /^\w+ (?:[a-z]+ ){1,5}(?:work|run|look|feel|go|grow|shine|fit|stop|start|move|smile|laugh)(?: |$)/.test(a.replace(/^i /, '')) && /(?<! to)(?<! to [a-z]+) (?:work|run|look|feel|go|grow|shine|fit|stop|start|move|smile|laugh)\b(?! of)/.test(b)) return true;
+    if (/^accompan\w* (?:the |a |an )?(?:[a-z]+ )?(?:course|class|training|photo|picture|break|note|exam|test|order|call|measure\w*)s?\b|\ba \w+ an? \b|\bdocuments of (?!the (?:company|court|authority))/.test(b)) return true;
+    if (/^survey\w* .*\b(?:how|if|whether|why|where) /.test(b) || /^(?:install|fitt?|plac|mount)\w* in (?:new|a|an|the)\b/.test(b) || /^(?:plac|position)\w* .*\bin touch\b/.test(b) || /\bnew employees\b/.test(b) && !/\bhir|recruit|new (?:staff|employees|people|colleagues|workers)|find .*(?:staff|people|workers)/.test(a) || /^collect\w* .*\bprices?\b/.test(b)) return true;
+    if (/^restock/.test(v1) && !/shel(?:f|ves)|stock|fill|rack|fridge|cooler|vending/.test(a) || /\bpayments? to the\b/.test(b) || /^(?:kept|keep) .*\binformed that\b/.test(b) || /^plac\w* .* into (?:english|german|french|spanish)/.test(b)) return true;
+    if (/^support\w* .*\bwho (?:refus|shout|stole|complain|did not|would not|insult|was drunk|were drunk)/.test(b)) return true;
+    if (/\bfor (?:they|he|she|we|i|it (?:is|was))\b|\bthe apart\b|\bwash\w* (?:the )?ironing\b|\brose (?:the |a )?ladders?\b|\bto run$|\b(?:up|down|out|off)ing\b/.test(b) && !/\bto run$/.test(a)) return true;
+    if (/^creat\w* .*\b(?:louder|quieter|faster|slower|better|bigger|smaller|easier|nicer|cleaner|warmer|safer|stronger|cheaper|shorter|longer|nice|clean|happy|safe|ready)\b/.test(b)) return true;
+    // "told people off", "brought the horses in": the small word belongs to the old verb, not to the new one
+    if (v0 && v1 && v0 !== v1 && base(v0) !== base(v1)) { const small = /^(\S+) (?:(?!and |, )(?:\S+ )){0,4}?(apart|off|away|down|back|out|up(?! to \d)|over|around|in(?= (?:when|if|before|after|and)\b|$|,))(?= (?:when|for|by|if|before|after|every|and|at|on|to|until)\b|$|,)/, late = / to (?:\w+ly )?\w+ (?:apart|off|away|down|back|in|out|up|over|around)\b/, m = !late.test(a) && b.replace(/^i /, '').match(small), n = a.replace(/^i /, '').match(small); if (m && n && m[2] === n[2] && !FIT.test(`${base(v1) || v1} ${m[2]}`)) return true; }
+    if (/\btheir (?:needs|concerns) with\b/.test(b)) return true;
+    { const w = b.match(/\bthe ([a-z]{4,}) for the \1\b/); if (w) return true; }
+    if (!/\d/.test(b)) { const count = (s, w) => s.split(new RegExp(`\\b${w.replace(/e?s$/, '')}`)).length - 1; for (const w of new Set(b.match(/\b[a-z]{5,}\b/g) || [])) if (count(b, w) > Math.max(1, count(a, w)) && !/^(?:their|other|which|there|every|customers?|colleagues)$/.test(w)) return true; }
+    // an article that went lost before "... of the ..."
+    if (/\bthe (\w+) of the\b/.test(a)) { const w = a.match(/\bthe (\w+) of the\b/)[1]; if (new RegExp(`(?:^|[a-z]+ed )${w} of the\\b`).test(b) && !new RegExp(`the ${w} of the`).test(b)) return true; }
+    return false;
+  }
+  return { line, part, polish, broken };
 })();

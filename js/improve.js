@@ -95,6 +95,8 @@ const Improve = (() => {
     for (const x of p.options) if (x.why === 'Professional' && p.options.some(y => y !== x && y.why === 'Tidied' && y.text === x.text)) x.why = 'Tidied';
     // nothing found: everyday phrases that are not certain enough to come first
     const same = x => x.toLowerCase().replace(/^i |\W/g, ''), late = !odd && !(typeof Book !== 'undefined' && Book.own(t0)) && typeof Odd !== 'undefined' && !p.options.some(x => !x.idea && /^(?:Professional|Tidied|Other words)/.test(x.why) && same(x.text) !== same(raw)) && Odd.line(text, o.now, true); if (late && same(late) !== same(raw)) { p.options.unshift({ text: pre + late, why: 'Professional' }); p.weak = true; p.done = false; p.notes = p.notes.filter(x => x !== 'This one is already strong'); }
+    if (typeof Odd !== 'undefined' && !GERMAN.test(text)) { const now = !!o.now, sound = p.options.filter(x => x.idea || !Odd.broken(text, x.text)), lost = sound.length < p.options.length; p.options = sound.map(x => x.idea ? x : { ...x, text: Odd.polish(x.text, now, text) });
+      if (!p.options.some(x => !x.idea && /^(?:Professional|Tidied|Other words)/.test(x.why) && same(x.text) !== same(raw))) { const q = Odd.polish(lost ? Odd.line(text, o.now, true) || cap(t0) : cap(t0), now, text); if (!Odd.broken(text, q) && same(q) !== same(raw)) { p.options.unshift({ text: pre + q, why: 'Professional' }); p.weak = true; p.done = false; p.notes = p.notes.filter(x => x !== 'This one is already strong'); } } }
     p.options = p.options.filter((x, i, a) => x.text !== raw.trim() && a.findIndex(y => y.text === x.text) === i); return p;
   }
   function pointA(raw, o = {}) {
