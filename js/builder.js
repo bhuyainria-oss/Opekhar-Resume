@@ -95,7 +95,7 @@
   // Jobs outside the own library get their ideas from the official task list
   const suggest = it => { const r = ownJob(it.role); if (!it.role.trim()) return STARTERS; if (!Work.ready && (!r || !it.role.toLowerCase().includes(r.name.toLowerCase().split(' ').at(-1)))) { Work.load().then(ok => ok && ideasNow()); return r?.points || STARTERS; } if (r) return r.points; const d = Work.duties(it.role, 6, isNow(it)); return d.length > 2 ? d : STARTERS; };
   const myRole = () => R_.match(doc.p.role) || doc.sections.filter(s => s.kind === 'work').flatMap(s => s.items).map(i => R_.match(i.role)).find(Boolean);
-  let known = ['', null]; const rated = () => { const k = JSON.stringify(doc) + count + Spell.ready; if (known[0] !== k) known = [k, Score.read(doc, { pages: count })]; return known[1]; };
+  let known = ['', null]; const rated = () => { const k = JSON.stringify(doc) + count + Spell.ready + Grammar.ready; if (known[0] !== k) known = [k, Score.read(doc, { pages: count })]; return known[1]; };
   const meter = () => { const r = rated(), f = r.fixes[0]; return `<div class="meter"><b>Score ${r.score} of 100</b><div class="bar"><i style="width:${r.score}%"></i></div>${f ? `<button type="button" class="add next" data-a="goto" data-k="${f.at || ''}"><span class="gain">+${f.gain}</span> ${esc(f.title)}</button>` : '<span>Everything is in place.</span>'}</div>`; };
   // ---------- step by step: one part at a time for a new resume ----------
   const guiding = () => !!store.guide && store.guide.id === doc.id;
@@ -156,7 +156,7 @@
 
   // ---------- score: the most useful fix first ----------
   function scoreHTML() {
-    if (!Spell.ready) Spell.load().then(ok => { if (ok && $('score')) $('score').innerHTML = scoreHTML(); });
+    if (!Spell.ready || !Grammar.ready) Promise.all([Spell.load(), Grammar.load()]).then(([ok]) => { if (ok && $('score')) $('score').innerHTML = scoreHTML(); });
     const r = rated(), auto = Score.repairs(doc).length, mark = f => { const t = esc(Score.clip(f.quote)); return f.hit ? t.replace(new RegExp(f.hit.replace(/[^\w -]/g, '.'), 'i'), '<mark>$&</mark>') : t.replace(/\[[^\]]+\]/g, '<mark>$&</mark>'); };
     const btn = f => f.auto ? ['repair', '', 'Fix it for me'] : f.point ? ['point', `data-s="${f.point.at.split('.')[1]}" data-i="${f.point.at.split('.')[3]}" data-v="${f.point.n}"`, f.do] : f.act ? [f.act, '', f.do] : ['goto', `data-k="${f.at || ''}"`, 'Take me there'];
     return `<div class="score"><div class="ring" style="--p:${r.score}"><b>${r.score}</b></div><div><b class="big">${Score.word(r.score)}</b>${r.areas.map(a => `<div class="area"><span>${a.name}</span><div class="bar"><i style="width:${a.pct}%"></i></div><span>${a.pct}%</span></div>`).join('')}</div></div>${auto ? `<button type="button" class="btn" data-a="repair">Fix ${auto} thing${auto > 1 ? 's' : ''} for me</button><p class="hint">You see every change first and untick what you don't want.</p>` : ''}

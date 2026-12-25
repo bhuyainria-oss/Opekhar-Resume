@@ -51,6 +51,7 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `js/book.js` | Reads both: picks the verb, adds missing small words, sentence patterns, and one question for a number |
 | `js/answers.js` | Drafts for 35 kinds of open questions in application forms |
 | `js/skills.js` | About 1,800 tools, methods and certificates that job ads ask for, sorted by field |
+| `js/grammar.js`, `vendor/compromise-two-14.22.0.js` | Grammar rules that look at word kinds (noun, verb, number). The word kinds come from compromise (MIT licence, `vendor/LICENSE-compromise.txt`), a library of word lists and fixed rules; no AI. Loaded when the score opens |
 | `js/proof.js` | Grammar, punctuation, dates, contact details and things that do not belong on a resume |
 | `js/letter.js` | Cover letter draft from the resume, without AI |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and home screen install |

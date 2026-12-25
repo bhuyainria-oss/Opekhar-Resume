@@ -52,7 +52,7 @@ const Proof = (() => {
     [/\b(report(?:s|ed|ing)?|report(?:s|ed|ing)? directly|spoke|talked|sent|presented|handed over) to (?=(?:manager|boss|owner|director|supervisor|foreman|headteacher|doctor|team leader)(?:$|[,.]| (?:every|about|on|in|at|and|each|of|daily|weekly)\b))/gi, '$1 to the ', '"the" is missing'],
     [/\b(\d{1,2}(?:[:.]\d\d)?) ?(pm|p\.m\.) in the (?:evening|afternoon|night)\b|\b(\d{1,2}(?:[:.]\d\d)?) ?(am|a\.m\.) in the morning\b/gi, (m, a, b, c, d) => `${a || c} ${b || d}`, 'Said twice'],
     [/\b(made|make|makes) (?:a )?trainings?\b(?= (?:for|with|in|on|about)\b)/gi, (m, v) => ({ made: 'ran', make: 'run', makes: 'runs' }[v.toLowerCase()]) .replace(/^./, c => /^[A-Z]/.test(v) ? c.toUpperCase() : c) + ' training', 'You run training'], [/\b(did|do) (?:a |some |few |no )?(mistakes?|decisions?|appointments?|suggestions?|progress|photos?|profit)\b/gi, (m, v) => m.replace(/^did/, 'made').replace(/^Did/, 'Made').replace(/^do/, 'make').replace(/^Do/, 'Make'), 'You make these'], [/\b(made|make) (?:an? |my |the )?(homework|research|sports?|exercises|housework|the shopping|business)\b(?! (?:plan|report|kit|material))/gi, (m, v) => m.replace(/^made/, 'did').replace(/^Made/, 'Did').replace(/^make/, 'do').replace(/^Make/, 'Do'), 'You do these'],
-    [/\bneither ([\w ]{2,30}) or\b/gi, 'neither $1 nor', '"neither … nor"'], [/\bmyself and\b/gi, 'I and', 'Grammar'],
+    [/\bneither ([\w ]{2,30}) or\b/gi, 'neither $1 nor', '"neither … nor"'], [/(?<=^|[.!?]\s)myself and\b/gi, 'I and', 'Grammar'],
     [new RegExp(`\\b(for|by|of|without|after|before|while|in|with) ([a-z]+)(?= ${DET}\\b| (?:new|our|\\d+|two|three|four|five|many|all|them|it) )`, 'gi'), (m, p, v) => { const l = v.toLowerCase(), b = base(l); if (b !== l || /^(?:order|need|work|use|change|support|help|design|service|control|repair|research|test|charge|stock|contact|visit|call|view|plan|supply|demand|heat|light|record|report|transport|place|line|show|run|start|process|practice|access|purchase|search|request|review|return|transfer|install|damage|care|cost|like|over|store|house|sort|round|focus|time|water|food|total|model|paint|drive|cut|break|set|turn|benefit|update|release|command|lead|study|exchange|export|import|audit|balance|board|pack|post|market|staff|email|phone|mail|sport|travel|dance|play|sleep|rest|fire|load|share|trade|ship|book|cook|guide|coach|train|house|mix|fall|rain|snow|end|last|general|particular|addition|person|average|grade|class|file|stock|bulk|depth|part|house|store|form|note|sample|score|sound|space|state|step|style|trace|value|view|wash|watch|wave|wind|word|wire|power|plant|ground|group|head|hand|face|figure|gain|film|finance|voice|motion|question|quote|rank|rate|scale|screen|seal|shape|shift|signal|sign|sketch|stamp|start|stage|sponsor|tape|taste|thread|tie|tool|touch|tour|track|trap|trial|trim|triple|double|vacuum|volunteer|wage|waste|weld|worry|wrap)$/.test(l)) return m; return /^for$/i.test(p) ? `${p[0] === 'F' ? 'To' : 'to'} ${l}` : `${p} ${ing(l)}`; }, '-ing after this word'],
     [/^([A-Z][a-z]+) ((?:each|every) (?:single )?(?:day|week|month|year|morning|evening|night|quarter|shift|monday|tuesday|wednesday|thursday|friday|saturday|sunday)) ((?:a|an|the|all|our|my|about|up to|\d+|two|three|four|five|new) .{3,60}?)([.;]?)$/gi, (m, v, t, r, e) => base(v) ? `${v} ${r} ${t}${e}` : m, 'The time goes to the end'],
     [new RegExp(`\\bsince (${NUM}|a few|a couple of|over \\d+|more than \\d+|about \\d+|almost \\d+) (years|months|weeks|days|hours)\\b(?! ago)`, 'gi'), 'for $1 $2', '"for" with a length of time'],
@@ -122,8 +122,34 @@ const Proof = (() => {
 \bin (a|an|the) (\w+) kind\b(?! of) > in $1 $2 way > "way"
 \bin the near of\b > near
 \bin the last time\b > recently
-\bin the moment\b > at the moment
 \bby foot\b > on foot
+\b(will|would|should|may|might|must) able to\b > $1 be able to
+\bcan able to\b > can > "can" is enough
+\bmost of (people|customers|colleagues|companies|students|guests|patients|users|employees|clients|teams|products|tasks|orders|visitors|children|workers)\b > most $1 > No "of"
+\b(can|could|would|must|should|may|might|can't|cannot|couldn't) to(?= (?:be|do|go|work|help|use|make|take|see|get|have|learn|speak|write|manage|lead|start|find|support|improve|offer|bring|give|join|show|plan|handle)\b) > $1 > Without "to"
+\b(go|goes|went|going) for (shopping|swimming|skiing|fishing|cycling|climbing|camping)\b > $1 $2
+\b(today|yesterday|tomorrow)s(?= (?:world|market|meeting|society|job|work|business|life|standards|customers|orders|shift)\b) > $1's 
+\b(agree|agreed|disagree|disagreed) the\b > $1 with the
+\bexplain me\b > explain to me
+\b(discuss|discussed|discussing) about\b > $1 > Without "about"
+\b(mention|mentioned) about\b > $1 > Without "about"
+\breturn(ed|s)? back\b > return$1 > Without "back"
+\brepeat(ed|s)? again\b > repeat$1 > Without "again"
+\b(emphasi[sz]e|stress)(d|s|ed)? on\b > $1$2 > Without "on"
+\bcomprise(s|d)? of\b > consist$1 of
+\bapproach(ed|es)? to(?= (?:customers|clients|people|the customer|companies)) > approach$1 > Without "to"
+\binterested (?:on|for|to)(?= (?:\w+ing|the|your|this)\b) > interested in
+\b(good|bad) in(?= (?:maths|math|cooking|organi[sz]ing|solving|dealing|sales|listening|explaining|planning)\b) > $1 at 
+\bresponsible of\b > responsible for
+\bresponsible to (\w+ing)\b > responsible for $1
+\bcapable to (\w+)\b > able to $1
+\bdepend(s|ed)? of\b > depend$1 on
+\bmarried with\b > married to
+\bdivorced with\b > divorced from
+\bin (?:the )?age of (\d+)\b > at the age of $1
+\bon the age of\b > at the age of
+\b(i|I) am agree\b > I agree
+\b(i|I) am work\b > I work
 \bper (mail|e-mail|email|phone|telephone|post|whatsapp)\b > by $1 > "by"
 \b(?:in|on) internet\b > on the internet
 \bmore (better|easier|faster|bigger|higher|cheaper|quicker|safer|cleaner|stronger|larger|smaller|worse|closer|longer|shorter|lower)\b > $1 > "more" is already in the word
