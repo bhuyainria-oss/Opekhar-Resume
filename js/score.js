@@ -22,7 +22,7 @@ const Spell = (() => {
   // keep: words the person means, such as skills or names, in lower case
   function check(text, keep = new Set()) {
     const out = [], seen = new Set(['lorem', 'ipsum', 'dolor', 'amet', 'consectetur', 'adipiscing', 'slurries', 'skidders', 'skidder', 'adzing', 'spackling', 'slitters', 'slitter', 'serging', 'viner', 'pointe', 'gasses']);
-    for (const m of text.matchAll(/(^|[\s(“"'/-])([A-Za-z]{3,})(?=$|[\s,.;:!?)”"'/-])/gm)) {
+    for (const m of text.matchAll(/(^|[\s(“"'/-])([A-Za-z]{3,})(?=$|[\s,.;:!?)”"/-]|['’](?!(?:t|re|ve|ll|d|m)\b))/gm)) {
       const raw = m[2], w = raw.toLowerCase(), at = m.index + m[1].length; if (seen.has(w) || keep.has(w)) continue;
       const start = !text.slice(0, at).trim() || /[.!?:\n]\s*(?:[-•*]\s*)?$/.test(text.slice(0, at)); if (raw !== w && !(start && raw.slice(1) === w.slice(1))) continue;     // names and short forms are left alone
       seen.add(w); let fix = Rewrite.TYPO.get(w) || ''; if (!fix && raw === w && PROPER.has(w) && !EVERYDAY.test(w)) { out.push({ word: raw, fix: w[0].toUpperCase() + w.slice(1) }); continue; } if (!fix) { if (!common || w.length < 5) continue; fix = slip(w); if (!fix) { if (known(w)) continue; fix = near(w); for (const m of fix || w.length < 7 ? [] : w.matchAll(/(.)\1/g)) fix ||= near(w.slice(0, m.index) + w.slice(m.index + 1)); } } if (!fix) continue;
