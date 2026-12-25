@@ -2,7 +2,7 @@
 // data/usual.bin holds how often groups of one to four words appear in 76 million words of ordinary English text.
 // A rule or a small list proposes a change, and the table has to show clearly that English normally says it that way.
 const Usual = (() => {
-  const src = new URL('../data/usual.bin?v=29', document.currentScript?.src || 'http://localhost/js/usual.js'), N = 75887921, STARTS = 4100000;
+  const src = new URL('../data/usual.bin?v=30', document.currentScript?.src || 'http://localhost/js/usual.js'), N = 75887921, STARTS = 4100000;
   let T = null, words = [], known = () => true, wait = null;
   const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   const step = (h, w) => { h = Math.imul(h ^ w, 0x9E3779B1); h ^= h >>> 15; h = Math.imul(h, 0x85EBCA6B); h ^= h >>> 13; return h >>> 0; };

@@ -53,6 +53,8 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `js/skills.js` | About 1,800 tools, methods and certificates that job ads ask for, sorted by field |
 | `js/grammar.js`, `vendor/compromise-two-14.22.0.js` | Grammar rules that look at word kinds (noun, verb, number). The word kinds come from compromise (MIT licence, `vendor/LICENSE-compromise.txt`), a library of word lists and fixed rules; no AI. Loaded when the score opens |
 | `js/proof.js` | Grammar, punctuation, dates, contact details and things that do not belong on a resume |
+| `js/learner.js` | About 700 rules for the slips people make when English is not their first language |
+| `js/usual.js`, `data/usual.bin` | A table of how often groups of one to four words occur in ordinary English. It ranks corrections and confirms rules. Counts only, no AI and no AI-written text; sources in `data/LICENSE-usual.txt` |
 | `js/letter.js` | Cover letter draft from the resume, without AI |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and home screen install |
 | `js/pdf.js`, `fonts/pdf/` | PDF export: copies the browser's layout, embeds the fonts, no library |
@@ -63,13 +65,14 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `js/score.js`, `data/words.txt` | Score, fixes and spelling. The word list is built from SCOWL (free licence, see `data/LICENSE-words.txt`) |
 | `me/index.html`, `js/me.js`, `css/me.css` | Personal website made from a resume. Switched off until the database part is in place |
 | `supabase/functions/job-ad/` | Server function that reads the job ad behind a link |
-| `js/import.js` | Reads uploaded resumes |
+| `js/import.js` | Reads uploaded resumes: PDF, Word, text and pictures. For a photo it finds the sheet, pulls it straight, removes the shadow, reads it several times and repairs typical misreadings with the word list |
 | `js/roles.js`, `js/roles-more.js` | 176 jobs: phrases, skills and up to three finished examples each. All invented |
 | `js/rewrite.js` | Sentence rules: spelling, nouns to verbs, passive to active, cause and result, splitting, similar points. No AI |
 | `js/adapt.js` | Reads a job ad, scores the match and proposes changes to the resume |
 | `examples.html`, `js/examples.js` | Example gallery |
 | `impressum.html`, `privacy.html`, `js/legal.js` | Legal pages |
 | `js/improve.js` | Rewrites points and writes a profile by fixed rules, without AI |
+| `js/odd.js` | About 470 everyday phrases for unusual work, each part of a sentence read on its own |
 | `js/cloud.js`, `js/config.js` | Accounts, syncing and share links |
 | `view.html`, `js/view.js` | Page behind a share link |
 | `supabase/migrations/` | Database tables and access rules |
@@ -114,7 +117,7 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=29`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=30`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
 
 ## Hosting
 
