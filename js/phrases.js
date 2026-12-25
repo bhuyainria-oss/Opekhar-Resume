@@ -1,6 +1,30 @@
 // Fixed phrases: what people say > what belongs on a resume. Written by hand, no AI.
-// (a|b) = one of these, (a|b|) = may be missing, * = any words, kept as they are. Verbs in the basic form; ^ marks a second verb.
+// >! = also when the line starts with a good verb. (a|b) = one of these, (a|b|) = may be missing, * = any words, kept as they are. Verbs in the basic form; ^ marks a second verb.
 const PHRASES = `
+(assist|help|support|be involved) (in|with|) development of *>!help develop *
+(assist|help|support|be involved) (in|with|) design of *>!help design *
+(assist|help|support|be involved) (in|with|) planning of *>!help plan *
+(assist|help|support|be involved) (in|with|) testing of *>!help test *
+(assist|help|support|be involved) (in|with|) preparation of *>!help prepare *
+(assist|help|support|be involved) (in|with|) organisation of *>!help organise *
+(assist|help|support|be involved) (in|with|) organization of *>!help organise *
+(assist|help|support|be involved) (in|with|) installation of *>!help install *
+(assist|help|support|be involved) (in|with|) maintenance of *>!help maintain *
+(assist|help|support|be involved) (in|with|) production of *>!help produce *
+(assist|help|support|be involved) (in|with|) implementation of *>!help introduce *
+(assist|help|support|be involved) (in|with|) introduction of *>!help introduce *
+(assist|help|support|be involved) (in|with|) creation of *>!help create *
+(assist|help|support|be involved) (in|with|) recruitment of *>!help recruit *
+(assist|help|support|be involved) (in|with|) training of *>!help train *
+(handle|manage|do|operate|work|work on|work at|be responsible for|be in charge of|take care of) (cash register|register|cash desk)>!operate the cash register
+(handle|manage|do|work|work on|work at|be responsible for|be in charge of|take care of) till>!operate the till
+(check|checking) (people|customers|shoppers) out>!serve customers at the checkout
+(be responsible for|be in charge of|do) (checking|check) (people|customers|shoppers) out>!serve customers at the checkout
+(work|do|man) front desk>!staff the front desk
+(work|do|man) (reception|reception desk)>!staff the reception desk
+improve efficiency (in|of) * process>!improve the * process
+(file) (document|documents|paperwork|record|records|report|reports|invoice|invoices|correspondence|paper|papers)>!file $2
+(run|do|have) lawn service>!run a lawn care service
 (do|make|carry out|handle|take care of|be responsible for|be in charge of) design of *>design *
 (do|make|carry out|handle|take care of|be responsible for|be in charge of) translation of *>translate *
 (do|make|carry out|handle|take care of|be responsible for|be in charge of) repair of *>repair *
