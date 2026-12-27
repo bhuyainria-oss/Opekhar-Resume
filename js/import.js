@@ -218,10 +218,14 @@ const Importer = (() => {
     const bytes = await file.arrayBuffer(), task = lib.getDocument({ data: bytes.slice(0), isEvalSupported: false }), doc = await task.promise, pages = []; found = [];
     for (let n = 1; n <= Math.min(doc.numPages, 8); n++) {
       const page = await doc.getPage(n), W = page.view[2];
-      if (n === 1) { found = (await page.getAnnotations().catch(() => [])).map(a => a.url || '').filter(u => /^https?:/.test(u)); }
+      let marks = []; if (n === 1) { marks = (await page.getAnnotations().catch(() => [])).filter(a => /^https?:/.test(a.url || '') && a.rect && !/^https?:\/\/(?:maps\.|goo\.gl\/maps|(?:www\.)?(?:google\.[a-z.]+\/maps|openstreetmap\.))/i.test(a.url)); found = marks.map(a => a.url); words4 = new Map(); }
       pages.push({ W, items: async () => {
       const items = glue((await words(page)).filter(i => !i.transform || Math.abs(i.transform[1]) < Math.abs(i.transform[0]) + .01)).filter(i => i.str?.trim())
         .map(i => ({ s: spaced(i.str, Math.hypot(i.transform[2], i.transform[3])), x: i.transform[4], y: i.transform[5], w: i.width, h: Math.hypot(i.transform[2], i.transform[3]) || 10, f: i.fontName, sp: /^\p{L}(?: \p{L}){2}/u.test(i.str.trim()) }));
+      const at = (x, y) => marks.find(a => x > a.rect[0] && x < a.rect[2] && y > a.rect[1] - 1 && y < a.rect[3] + 1), word4 = (a, s) => words4.set(a.url, `${words4.get(a.url) || ''} ${s.trim()}`.trim());
+      if (marks.length) for (const i of items) {
+        const y = i.y + i.h * .3; if (/[|•·]/.test(i.s)) { let n = 0; for (const q of i.s.split(/([|•·])/)) { const a = /\p{L}/u.test(q) && at(i.x + i.w * (n + q.length / 2) / i.s.length, y); if (a) word4(a, q); n += q.length; } continue; }
+        const a = at(i.x + i.w / 2, y); if (a) { if (i.y > page.view[3] * .6) i.lk = a; if (i.x > a.rect[0] - 4 && i.x + i.w < a.rect[2] + 4) word4(a, i.s); } }
       if (items.map(i => i.s).join('').replace(/[^\p{L}\d]/gu, '').length > (n > 1 ? 5 : 60)) { if (n === 1) photo = await pdfPhoto(lib, page).catch(() => ''); return items; }
       if (n > 4) return items; const v = page.getViewport({ scale: 2600 / page.view[3] }), c = document.createElement('canvas'); c.width = v.width; c.height = v.height; await page.render({ canvasContext: c.getContext('2d', { willReadFrequently: true }), viewport: v }).promise; const u = upright(c, true); return look(u.c, W, u.photo);
       } });
@@ -255,7 +259,7 @@ const Importer = (() => {
           r.i.sort((a, b) => a.x - b.x); const gaps = r.i.slice(1).map((i, n) => i.x - (r.i[n].x + r.i[n].w));
           // Design tools draw "S K I L L S" letter by letter. The usual gap is then between letters, a clearly wider one between words.
           const single = r.i.length > 3 && r.i.filter(i => i.s.trim().length === 1).length > r.i.length * .8, mid = [...gaps].sort((a, b) => a - b)[gaps.length >> 1];
-          return tag(r.i, W, n) + r.i.map((i, n) => { if (!n) return i.s; const g = gaps[n - 1], wide = g > i.h * 3; if (!single && i.h > r.i[n - 1].h * 1.3 && g > 3 && isHead(i.s) && !isHead(r.i[n - 1].s)) return '\n' + tag([i], W, n) + i.s; return (single ? (wide ? '\t' : g > Math.max(mid * 1.6, i.h * .2) ? ' ' : '') : g > i.h * (i.sp && r.i[n - 1].sp ? 3 : 1.6) ? '\t' : g > i.h * .12 ? ' ' : '') + i.s; }).join('');
+          return tag(r.i, W, n) + r.i.map((i, n) => { if (!n) return i.s; const g = gaps[n - 1], wide = g > i.h * 3; if (!single && i.h > r.i[n - 1].h * 1.3 && g > 3 && isHead(i.s) && !isHead(r.i[n - 1].s)) return '\n' + tag([i], W, n) + i.s; return (single ? (wide ? '\t' : g > Math.max(mid * 1.6, i.h * .2) ? ' ' : '') : g > i.h * (i.sp && r.i[n - 1].sp ? 3 : i.lk !== r.i[n - 1].lk && /\p{L}{2}/u.test((i.lk ? i : r.i[n - 1]).s) ? .7 : 1.6) ? '\t' : g > i.h * .12 ? ' ' : '') + i.s; }).join('');
         });
       };
       // Two columns: look for an upright gap that almost no text crosses, with plenty of lines on both sides.
@@ -412,14 +416,16 @@ const Importer = (() => {
     return out();
   }
 
+  // the words of such links as they stand on the page; an address is not such a word
+  let words4 = new Map(); const wordOf = u => { const w = (words4.get(u) || '').replace(/^[^\p{L}\d@]+|[^\p{L}\d)]+$/gu, '').replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').replace(/^(linkedin|github|xing): .*$/i, '$1').replace(/^(.{3,}?)(?: \1)+$/i, '$1').trim(); return w && w.length < 32 && w.replace(/\D/g, '').length < 6 && !/[@/]|\.\p{L}{2,}/u.test(w) ? w : ''; };
   let found = [];                                            // links behind words such as "LinkedIn"
   async function docx(file) {
     const buf = new Uint8Array(await file.arrayBuffer()), v = new DataView(buf.buffer); let e = buf.length - 22;
     while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
     if (e < 0) throw Error('zip');
-    let p = v.getUint32(e + 16, true); const large = { z: 0, t: '' }, heads = []; let main = null, total = 0;
+    let p = v.getUint32(e + 16, true); const large = { z: 0, t: '' }, heads = [], hy = {}, rels = {}; let paras = 0; found = []; words4 = new Map(); let main = null, total = 0;
     const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', kids = (n, name) => [...n.children].filter(c => c.localName === name && c.namespaceURI === W);
-    const para = q => { let t = q.getElementsByTagNameNS(W, 'numPr').length || /list|aufz/i.test(q.getElementsByTagNameNS(W, 'pStyle')[0]?.getAttributeNS(W, 'val') || '') ? '• ' : ''; for (const x of q.getElementsByTagNameNS(W, '*')) { if (x.closest('p') !== q && up(x, 'p') !== q) continue; t += x.localName === 't' ? x.textContent : x.localName === 'tab' && x.parentNode.localName === 'r' ? '\t' : x.localName === 'br' ? '\n' : ''; } return t.split('\n'); };
+    const para = q => { if (q.textContent.trim()) paras++; let t = q.getElementsByTagNameNS(W, 'numPr').length || /list|aufz/i.test(q.getElementsByTagNameNS(W, 'pStyle')[0]?.getAttributeNS(W, 'val') || '') ? '• ' : ''; for (const x of q.getElementsByTagNameNS(W, '*')) { if (x.closest('p') !== q && up(x, 'p') !== q) continue; if (x.localName === 'hyperlink') hy[x.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id')] ||= { t: x.textContent.trim(), n: paras }; t += x.localName === 't' ? (/^ {2,}$/.test(x.textContent) ? '\t' : x.textContent) : x.localName === 'tab' && x.parentNode.localName === 'r' ? '\t' : x.localName === 'br' ? '\n' : ''; } return t.split('\n'); };
     const up = (n, name) => { while ((n = n.parentNode) && n.localName !== name); return n; };
     const flow = n => [...n.children].flatMap(c => {
       if (c.localName === 'Fallback' || c.localName === 'sectPr') return [];       // Word stores text boxes twice
@@ -441,9 +447,11 @@ const Importer = (() => {
         const xml = v.getUint16(p + 10, true) ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(raw);
         const lines = flow(new DOMParser().parseFromString(xml, 'application/xml').documentElement); if (top) heads.push(...lines.filter(l => !heads.includes(l))); else main = lines;
       }
+      if (name === 'word/_rels/document.xml.rels') { const size = v.getUint32(p + 20, true), at = v.getUint32(p + 42, true), from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), raw = buf.subarray(from, from + size); if ((total += v.getUint32(p + 24, true)) > 3e7) throw Error('size'); const xml = v.getUint16(p + 10, true) ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(raw); for (const r of new DOMParser().parseFromString(xml, 'application/xml').getElementsByTagName('Relationship')) rels[r.getAttribute('Id')] = r.getAttribute('Target') || ''; }
       if (!photo && /^word\/media\/.*\.(jpe?g|png)$/i.test(name)) { const size = v.getUint32(p + 20, true), at = v.getUint32(p + 42, true), from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), raw = buf.subarray(from, from + size); try { const m = await createImageBitmap(new Blob([v.getUint16(p + 10, true) ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer() : raw])); if (portrait(m.width, m.height)) photo = await face(m, m.width, m.height); } catch {} }
       p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
     }
+    for (const [id, h] of Object.entries(hy)) { const u = rels[id] || ''; if (/^https?:/i.test(u) && (R.site(u) || h.n < 9)) { found.push(u); words4.set(u, h.t); } }
     if (main && large.t) { const l = [...heads, ...main], i = l.findIndex(x => x.trim() === large.t); if (i > 2) { const n = l[i + 1] && l[i + 1].trim().length < 60 && !isHead(l[i + 1]) && !BULLET.test(l[i + 1]) ? 2 : 1; return [...l.splice(i, n), ...l]; } return l; }
     if (main) return [...heads, ...main];
     throw Error('no text');
@@ -554,6 +562,7 @@ const Importer = (() => {
       for (let u; (u = t.match(URL_));) { const x = u[0].replace(/[|,;)]+$/, ''); if (!p.link1) p.link1 = x; else if (!p.link2 && x !== p.link1) p.link2 = x; t = t.replace(u[0], '\t'); }
       const bits = t.split('\t'); for (let [n, q] of bits.entries()) { if (n && p.city && trim(bits[n - 1]) === p.city && !p.city.includes(',') && /^\s*\p{Lu}[\p{L}. -]{2,24}\s*$/u.test(q) && !isRole(q) && !same(trim(q), p.name)) { p.city += ', ' + trim(q); continue; }
         q = trim(q.replace(LABEL, '')); if ((q.match(/\p{L}/gu) || []).length < 2 || same(q, p.name) || /^(?:cv|resume|résumé|curriculum vitae|lebenslauf)$/i.test(q)) continue;
+        if (found.some((u, n) => (n < 2 || R.site(u)) && wordOf(u) && same(wordOf(u), q)) && !(spot.test(q) && !p.city)) continue;
         if (/^(?:twitter|youtube(?: channel)?|instagram|facebook|linkedin|github|gitlab|codeberg|google scholar|scholar|orcid|website|web|portfolio|homepage|blog|medium|telegram|whatsapp|skype|discord|mastodon|bluesky|email|e-mail)$/i.test(q)) continue;
         if (WHERE.test(q) && !lab) { if (p.name && !(p.city || '').includes(q)) p.city = p.city ? p.city + ', ' + q : q; continue; }
         const only = !named && !p.name && /^\p{Lu}[\p{L}-]+$/u.test(q) && top.slice(0, 8).some(z => z !== l && /^\p{Lu}[\p{L}'’.-]+(?: (?:\p{Lu}[\p{L}'’.-]*|von|van|de|der|den|al|el|bin|da|dos|di))+$/u.test(z.trim()) && !TITLE.test(z) && !isHead(z));
@@ -778,7 +787,7 @@ const Importer = (() => {
   const CODE = { Norway: 47, Turkey: 90, Türkiye: 90, Germany: 49, Deutschland: 49, Austria: 43, Switzerland: 41, Netherlands: 31, Belgium: 32, France: 33, Spain: 34, Italy: 39, Portugal: 351, 'United Kingdom': 44, UK: 44, England: 44, Scotland: 44, Wales: 44, Ireland: 353, Denmark: 45, Sweden: 46, Finland: 358, Poland: 48, Greece: 30, Hungary: 36, Romania: 40, India: 91, Pakistan: 92, Bangladesh: 880, 'Sri Lanka': 94, Nepal: 977, China: 86, Japan: 81, Singapore: 65, Malaysia: 60, Indonesia: 62, Philippines: 63, Australia: 61, 'New Zealand': 64, 'South Africa': 27, Nigeria: 234, Kenya: 254, Ghana: 233, Egypt: 20, Brazil: 55, Mexico: 52, Ukraine: 380, UAE: 971 };
   function dial(q) { if (!q.phone || /^\+/.test(q.phone)) return; const c = String(CODE[Object.keys(CODE).find(k => new RegExp(`(?:^|, )${k}$`).test(q.city || ''))] || ''); if (!c) return; const m = q.phone.match(/^(\d+)( .*)$/); if (!m || q.phone.replace(/\D/g, '').length < 9) return; if (new RegExp(`^[04]${c}$`).test(m[1]) || m[1] === c || m[1].length < c.length && c.endsWith(m[1])) q.phone = '+' + c + m[2]; }
   function finish(l) {
-    const d = sort(l); for (const u of found) { const x = u.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); if (![d.p.link1, d.p.link2].some(y => y && (y.includes(x) || x.includes(y.replace(/^https?:\/\/(www\.)?/i, ''))))) { if (!d.p.link1) d.p.link1 = x; else if (!d.p.link2) d.p.link2 = x; } } found = [];
+    const d = sort(l); for (const u of [...new Set(found)]) { const x = u.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); if (![d.p.link1, d.p.link2].some(y => y && (y.includes(x) || x.includes(y.replace(/^https?:\/\/(www\.)?/i, ''))))) { const n = !d.p.link1 ? 1 : !d.p.link2 ? 2 : 0; if (n) { d.p['link' + n] = x; d.p['name' + n] = wordOf(u) && !u.toLowerCase().includes(wordOf(u).toLowerCase().replace(/^@/, '')) || /^(?:linkedin|github|website|portfolio)$/i.test(wordOf(u)) ? wordOf(u) : words4.get(u) && !wordOf(u) ? '' : R.site(x); } } } found = [];
     if (photo) d.p.photo = photo; photo = ''; return d;
   }
   const paste = t => { found = []; photo = ''; styled = new Set(); flat = new Set(); strong = new Set(); sure = false; return finish(t.replace(/\r/g, '').split('\n').map(dates)); };

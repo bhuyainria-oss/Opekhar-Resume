@@ -1,7 +1,7 @@
 // A personal page made from a resume. The address is me/#name. "me/#preview" shows the draft from the builder on this device.
 {
   const R = Resume, { esc } = R, $ = i => document.getElementById(i), slug = decodeURIComponent(location.hash.slice(1)).toLowerCase(), draft = slug === 'preview';
-  const STYLES = ['paper', 'night', 'bold', 'cards'], url = u => /^https?:\/\//i.test(u) ? u : 'https://' + u, show = u => u.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+  const STYLES = ['paper', 'night', 'bold', 'cards'];
   const rich = t => R.rich(t), ul = t => { const l = R.lines(t); return l.length > 1 ? `<ul>${l.map(x => `<li>${rich(x)}</li>`).join('')}</ul>` : l.map(x => `<p>${rich(x)}</p>`).join(''); };
   let doc = null, look = {};
 
@@ -14,7 +14,7 @@
   }
   function draw() {
     const p = doc.p, first = p.name.trim().split(' ')[0], secs = doc.sections.filter(s => !s.hidden && !(look.skip || ['refs']).includes(s.kind)).map(s => [s, part(s)]).filter(x => x[1]), intro = (look.intro || '').trim(), about = doc.summary.trim();
-    const links = [p.email && look.email && `<a class="main" href="mailto:${esc(p.email)}">Write to me</a>`, p.phone && look.phone && `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(p.phone)}</a>`, p.link1 && `<a href="${esc(url(p.link1))}" rel="noopener">${esc(show(p.link1))}</a>`, p.link2 && `<a href="${esc(url(p.link2))}" rel="noopener">${esc(show(p.link2))}</a>`, look.pdf !== false && '<button type="button" id="pdf">Resume as PDF</button>'].filter(Boolean).join('');
+    const links = [p.email && look.email && `<a class="main" href="mailto:${esc(p.email)}">Write to me</a>`, p.phone && look.phone && `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(p.phone)}</a>`, ...R.links(p).map(l => `<a href="${esc(l.url)}" rel="noopener">${esc(l.text)}</a>`), look.pdf !== false && '<button type="button" id="pdf">Resume as PDF</button>'].filter(Boolean).join('');
     document.documentElement.lang = doc.lang; document.title = [p.name, p.role].filter(Boolean).join(', ') || 'Personal page';
     document.body.className = 's-' + (STYLES.includes(look.style) ? look.style : 'paper'); document.body.style.cssText = `--c:${doc.color};--ink-c:${R.inkColor(doc.color)};--on:${R.onColor(doc.color)};--f:"${doc.font}";--h:"${doc.font2 || R.TEMPLATES.find(t => t.id === doc.tpl)?.k?.font2 || doc.font}"`;
     $('app').removeAttribute('role');
@@ -32,7 +32,7 @@
   async function savePdf() {
     const b = $('pdf'), t = b.textContent; b.disabled = true; b.textContent = 'Making the PDF…';
     try {
-      if (!window.PdfReady) { await Promise.all([need('link', { rel: 'stylesheet', href: '../css/resume.css?v=31' }), need('script', { src: '../js/pdf.js?v=31' })]); window.PdfReady = true; }
+      if (!window.PdfReady) { await Promise.all([need('link', { rel: 'stylesheet', href: '../css/resume.css?v=32' }), need('script', { src: '../js/pdf.js?v=32' })]); window.PdfReady = true; }
       const d = { ...doc, sections: doc.sections.filter(s => !(look.skip || ['refs']).includes(s.kind)), p: { ...doc.p, ...(look.photo ? {} : { photo: '' }), ...(look.email ? {} : { email: '' }), ...(look.phone ? {} : { phone: '' }), ...(look.city ? {} : { city: '' }) } };
       const u = URL.createObjectURL(await Pdf.make(d)), a = document.createElement('a'); a.href = u; a.download = (doc.p.name || 'Resume').replace(/[^\p{L}\p{M}\p{N} ._-]/gu, '').trim().replace(/\s+/g, '_') + '_Resume.pdf'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); b.textContent = t; if (!draft) count(true);
     } catch (x) { console.warn(x); b.textContent = 'That did not work'; }

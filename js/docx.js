@@ -20,7 +20,7 @@ const Docx = (() => {
   }
   const x = s => R.esc(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
   // o: b bold, c colour, z size in half points, f font, caps
-  const run = (t, o = {}) => `<w:r><w:rPr>${o.f ? `<w:rFonts w:ascii="${o.f}" w:hAnsi="${o.f}" w:cs="${o.f}"/>` : ''}${o.b ? '<w:b/>' : ''}${o.caps ? '<w:caps/>' : ''}${o.c ? `<w:color w:val="${o.c}"/>` : ''}${o.z ? `<w:sz w:val="${o.z}"/><w:szCs w:val="${o.z}"/>` : ''}${o.bg ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.bg}"/>` : ''}</w:rPr>${o.tab ? '<w:tab/>' : ''}<w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
+  const run = (t, o = {}) => `<w:r><w:rPr>${o.f ? `<w:rFonts w:ascii="${o.f}" w:hAnsi="${o.f}" w:cs="${o.f}"/>` : ''}${o.b ? '<w:b/>' : ''}${o.caps ? '<w:caps/>' : ''}${o.c ? `<w:color w:val="${o.c}"/>` : ''}${o.z ? `<w:sz w:val="${o.z}"/><w:szCs w:val="${o.z}"/>` : ''}${o.u ? '<w:u w:val="single"/>' : ''}${o.bg ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.bg}"/>` : ''}</w:rPr>${o.tab ? '<w:tab/>' : ''}<w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
   const runs = (t, o = {}) => t.split(/(\*\*\S(?:.*?\S)?\*\*)/).filter(Boolean).map(q => /^\*\*.+\*\*$/.test(q) ? run(q.slice(2, -2), { ...o, b: 1 }) : run(q, o)).join('');
   const par = (inner, pr = '') => `<w:p><w:pPr>${pr}</w:pPr>${inner}</w:p>`;
   const mix = (hex, k, to = 255) => [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k + to * (1 - k)).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -36,8 +36,7 @@ const Docx = (() => {
     const sd = side ? (k.sd ? { solid: 'solid', tint: 'tint', card: 'tint', grey: 'grey', line: 'line', box: 'line' }[k.sd] || '' : L.moved && !L.T.side ? '' : SIDE[d.tpl] || '') : '', bleed = ['solid', 'tint', 'grey'].includes(sd), fill = { solid: c, tint: mix(d.color, .12), grey: 'F1F0F3' }[sd];
     const sw = Math.round((L.top ? 60 : 62) * d.sw * (k.sw || 1)), links = [], hSize = 11.8 * d.hs * (k.hs || 1) * (caps ? .87 : 1);
     const link = (url, t, o) => { links.push(url); return `<w:hyperlink r:id="rIdL${links.length}">${run(t, o)}</w:hyperlink>`; };
-    const web = u => /^https?:\/\//i.test(u) ? u : 'https://' + u, show = u => u.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
-    const contact = o => [d.p.email && link('mailto:' + d.p.email, d.p.email, o), d.p.phone && run(d.p.phone, o), d.p.city && run(d.p.city, o), d.p.link1 && link(web(d.p.link1), show(d.p.link1), o), d.p.link2 && link(web(d.p.link2), show(d.p.link2), o)].filter(Boolean);
+    const contact = o => [d.p.email && link('mailto:' + d.p.email, d.p.email, o), d.p.phone && run(d.p.phone, o), d.p.city && run(d.p.city, o), ...R.links(d.p).map(l => link(l.url, l.text, l.name ? { ...o, u: 1 } : o))].filter(Boolean);
     const jc = a => a === 'left' ? '' : `<w:jc w:val="${a}"/>`, line = Math.round(240 * d.lh * (k.lh || 1) * .84), S = (b, a) => `<w:spacing w:before="${sp(b)}" w:after="${sp(a)}" w:line="${line}" w:lineRule="auto"/>`;
 
     // ---------- section titles ----------

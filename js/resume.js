@@ -183,7 +183,7 @@ const Resume = (() => {
   const section = (kind, o = {}) => ({ id: uid(), kind, title: '', hidden: false, col: '', items: KINDS[kind].form === 'entries' || KINDS[kind].form === 'levels' ? [item()] : [], text: '', ...o });
   const blank = () => ({
     id: uid(), title: 'My resume', tpl: 'clear', color: '#1f5f8b', font: 'Source Sans', size: 1, lh: 1.42, paper: 'a4', lang: 'en', showPhoto: true, margin: 1, gap: 1, font2: '', ns: 1, hs: 1, ps: 1, sw: 1, ...Object.fromEntries(Object.entries(PICK).map(([k, v]) => [k, v[0]])),
-    p: { name: '', role: '', email: '', phone: '', city: '', link1: '', link2: '', photo: '' }, summary: '',
+    p: { name: '', role: '', email: '', phone: '', city: '', link1: '', name1: '', link2: '', name2: '', photo: '' }, summary: '',
     sections: ['work', 'edu', 'skills', 'langs'].map(k => section(k)),
     letter: { to: '', date: '', subject: '', body: '', close: '' }, ad: '', job: { role: '', org: '', url: '' }, prep: {}
   });
@@ -274,12 +274,14 @@ const Resume = (() => {
   const span = (s, i, style = 'typed', lang = 'en') => dates(s.kind === 'work' && i.from.trim() && !i.to.trim() && s.items.find(full) === i ? { ...i, to: lang === 'de' ? 'heute' : 'Present' } : i, style, lang);
   const where = i => [i.org, i.place].map(x => x.trim()).filter(Boolean).join(', ');
   const full = i => i.role.trim() || i.org.trim() || i.text.trim() || dates(i);
-  function link(t) {
-    const u = /^https?:\/\//i.test(t) ? t : 'https://' + t;
-    return `<a href="${esc(u)}">${esc(t.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>`;
-  }
-  const contact = (p, T = {}, ic = false) => T.plain && !ic ? [[esc(p.city), esc(p.phone)], [p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`, p.link1 && link(p.link1), p.link2 && link(p.link2)]].map(l => l.filter(Boolean).join(' | ')).filter(Boolean).map(x => `<span>${x}</span>`).join('')
-    : [['mail', p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email).replace('@', '<wbr>@')}</a>`], ['phone', esc(p.phone)], ['pin', esc(p.city)], ['web', p.link1 && link(p.link1)], ['web', p.link2 && link(p.link2)]].filter(x => x[1]).map(([k, x]) => ic ? `<span class="wi">${icon(k)}<span>${x}</span></span>` : `<span>${x}</span>`).join('');
+  // A link shows its short address, or the word chosen for it: "LinkedIn", with the address behind
+  const web = u => /^https?:\/\//i.test(u.trim()) ? u.trim() : 'https://' + u.trim(), shown = u => u.trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+  const SITES = [['LinkedIn', /(?:^|\.)linkedin\.com$|^lnkd\.in$/], ['GitHub', /(?:^|\.)github\.com$|\.github\.io$/], ['GitLab', /(?:^|\.)gitlab\.com$/], ['Xing', /(?:^|\.)xing\.(?:com|to)$/], ['Behance', /(?:^|\.)behance\.net$/], ['Dribbble', /(?:^|\.)dribbble\.com$/], ['Stack Overflow', /(?:^|\.)stackoverflow\.com$/], ['Medium', /(?:^|\.)medium\.com$/], ['Kaggle', /(?:^|\.)kaggle\.com$/], ['ORCID', /(?:^|\.)orcid\.org$/], ['Google Scholar', /^scholar\.google\./], ['ResearchGate', /(?:^|\.)researchgate\.net$/], ['YouTube', /(?:^|\.)youtube\.com$|^youtu\.be$/], ['Instagram', /(?:^|\.)instagram\.com$/], ['Facebook', /(?:^|\.)facebook\.com$/], ['Vimeo', /(?:^|\.)vimeo\.com$/]];
+  const site = u => { const h = shown(u || '').split(/[/?#:]/)[0].toLowerCase(); return SITES.find(s => s[1].test(h))?.[0] || ''; };
+  const links = p => [1, 2].filter(n => (p['link' + n] || '').trim()).map(n => ({ url: web(p['link' + n]), name: (p['name' + n] || '').trim(), text: (p['name' + n] || '').trim() || shown(p['link' + n]) }));
+  const link = l => `<a href="${esc(l.url)}"${l.name ? ' class="nm"' : ''}>${esc(l.text)}</a>`;
+  const contact = (p, T = {}, ic = false) => T.plain && !ic ? [[esc(p.city), esc(p.phone)], [p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`, ...links(p).map(link)]].map(l => l.filter(Boolean).join(' | ')).filter(Boolean).map(x => `<span>${x}</span>`).join('')
+    : [['mail', p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email).replace('@', '<wbr>@')}</a>`], ['phone', esc(p.phone)], ['pin', esc(p.city)], ...links(p).map(l => ['web', link(l)])].filter(x => x[1]).map(([k, x]) => ic ? `<span class="wi">${icon(k)}<span>${x}</span></span>` : `<span>${x}</span>`).join('');
 
   // A section becomes small blocks, so long jobs can run over a page break.
   function blocks(s, lang, narrow, k, style, L) {
@@ -393,7 +395,7 @@ const Resume = (() => {
 
   // Plain text version, also used for the checks and the keyword match.
   function text(d) {
-    const W = WORDS[d.lang], p = d.p, o = [p.name, p.role, [p.email, p.phone, p.city, p.link1, p.link2].filter(Boolean).join(' | ')];
+    const W = WORDS[d.lang], p = d.p, o = [p.name, p.role, [p.email, p.phone, p.city, ...links(p).map(l => l.name ? `${l.name}: ${shown(l.url)}` : l.text)].filter(Boolean).join(' | ')];
     if (d.summary.trim()) o.push('', W.summary.toUpperCase(), d.summary.trim());
     for (const s of d.sections) {
       if (s.hidden) continue;
@@ -413,11 +415,11 @@ const Resume = (() => {
 
   // Loads the web fonts a resume uses before measuring, otherwise page breaks land in the wrong place.
   const wants = d => [...new Set([d.font, d.font2 || TEMPLATES.find(t => t.id === d.tpl)?.k?.font2, 'Figtree'].filter(Boolean))].flatMap(f => [400, 700].map(w => `${w} 16px "${f}"`));
-  const letters = d => [...new Set(JSON.stringify([d.p.name, d.p.role, d.p.city, d.summary, d.sections, d.letter]))].join('');
+  const letters = d => [...new Set(JSON.stringify([d.p.name, d.p.role, d.p.city, d.p.name1, d.p.name2, d.summary, d.sections, d.letter]))].join('');
   // Vietnamese, Cyrillic, Greek and signs such as → or ≥ come from a second style sheet, added when a text needs it
   const HERE = document.currentScript?.src, MORE = /[‰µĈĉĔĕĜĝĤĥĦħĨĩĬĭĴĵŊŋŎŏŜŝŢţŦŧŨũŴŵŶŷĊċĠġ\u01a0\u01a1\u01af\u01b0\u0300-\u1fff\u2032\u2033\u2070-\u20ab\u20ad-\u2121\u2123-\u27ff]/; let extra = null;
-  const extras = d => { if (extra || !HERE || !MORE.test(letters(d))) return extra; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/fonts-more.css?v=31', HERE); return extra = new Promise(ok => { l.onload = ok; l.onerror = () => { extra = null; l.remove(); ok(); }; document.head.append(l); }); };
+  const extras = d => { if (extra || !HERE || !MORE.test(letters(d))) return extra; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/fonts-more.css?v=32', HERE); return extra = new Promise(ok => { l.onload = ok; l.onerror = () => { extra = null; l.remove(); ok(); }; document.head.append(l); }); };
   const has = d => { const t = letters(d); if (!extra && MORE.test(t)) return false; return wants(d).every(f => document.fonts.check(f, t)); };
   const ready = async d => { d ||= blank(); await extras(d); await Promise.all(wants(d).map(f => document.fonts.load(f, letters(d)))).catch(() => {}); };
-  return { esc, uid, TEMPLATES, FILTERS, sameInWord, FONTS, WORD, COLORS, PICK, DIAL, PAPER, KINDS, ICONS, item, section, blank, sample, filledUp, clean, lines, tags, grouped, heading, dates, span, where, full, rich, bare, look, inSide, isShort, rank, onColor, inkColor, readOrder, pages, text, letterText, ready, has };
+  return { links, site, siteNames: SITES.map(s => s[0]), esc, uid, TEMPLATES, FILTERS, sameInWord, FONTS, WORD, COLORS, PICK, DIAL, PAPER, KINDS, ICONS, item, section, blank, sample, filledUp, clean, lines, tags, grouped, heading, dates, span, where, full, rich, bare, look, inSide, isShort, rank, onColor, inkColor, readOrder, pages, text, letterText, ready, has };
 })();

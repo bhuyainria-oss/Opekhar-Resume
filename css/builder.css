@@ -8,7 +8,7 @@ html,body,#app{height:100%}#app{display:flex;flex-direction:column}
 .pg{position:relative;overflow:hidden;background:#fff;box-shadow:0 2px 10px #0003}.pg .sheet{position:absolute;left:0;top:0;transform-origin:0 0}
 #form h2{font-size:24px;margin-bottom:12px}#form h3{font-size:19px}.hint{color:var(--soft);font-size:14.5px;margin:4px 0 12px;max-width:62ch}
 .note{background:var(--sun);color:var(--on-sun);padding:12px 14px;border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:20px}.note .btn{background:#231a35;color:#fff;border-color:#231a35}
-.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f .w{grid-column:1/-1}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f .w{grid-column:1/-1}.f.lk{grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:12px}
 label{display:grid;gap:4px;font-size:14.5px;font-weight:600;align-content:start}
 input:not([type=checkbox],[type=range],[type=color],[type=file]),select,textarea{width:100%;font-size:16px;font-weight:400;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}textarea{min-height:110px;line-height:1.5;resize:vertical}
 input[type=range]{width:100%;height:44px;accent-color:var(--hot)}input[type=color]{width:52px;height:44px;border:1.5px solid var(--line);border-radius:10px;padding:3px;background:none}input[type=checkbox]{width:22px;height:22px;accent-color:var(--hot)}.ck{display:flex;align-items:center;gap:10px;min-height:44px}

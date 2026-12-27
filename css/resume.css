@@ -4,7 +4,7 @@
 .sheet h1,.sheet h2,.sheet p,.sheet ul{margin:0;padding:0;font-family:inherit;text-wrap:wrap}
 .sheet h1{word-spacing:.08em;font-size:calc(2.5em*var(--ns,1));line-height:1.08;font-weight:700}
 .sheet .ro{font-size:1.18em;margin-top:.25em}
-.sheet a{color:inherit;text-decoration:none}
+.sheet a{color:inherit;text-decoration:none}.sheet a.nm{display:inline-block;max-width:100%;line-height:1.2;border-bottom:.06em solid}
 .sheet .ct{display:flex;flex-wrap:wrap;gap:.15em 1.3em;margin-top:.7em;font-size:.95em}
 .sheet header{padding:var(--pad) var(--pad) 0;flex:none;display:flex;gap:7mm;align-items:center}
 .sheet header>div{flex:1}

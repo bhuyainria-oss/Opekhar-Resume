@@ -101,7 +101,10 @@
   const guiding = () => !!store.guide && store.guide.id === doc.id;
   const steps = () => [['me', 'Your details'], ...doc.sections.map((x, i) => [i, R.heading(x, 'en'), x]).filter(x => !x[2].hidden), ['profile', 'Profile'], ['end', 'Finish']], atEnd = () => guiding() && store.guide.n >= steps().length - 1;
   const TIP = { me: 'Start with these. A link to LinkedIn or your own page is a plus.', work: 'Latest job first. Write what you did the way you would say it, one point per line. Then tap "Improve my wording".', edu: 'Latest first. Once you have a degree or a training, you can leave out your school years.', skills: 'Six to twelve are plenty: programs, machines, licences, methods.', langs: 'Name the level honestly, such as B2 or fluent. They may switch language in the interview.', profile: 'This is easier at the end: tap the button and choose a version built from what you wrote.' };
-  const details = () => `<div class="f n">${inp('Full name', 'p.name', { ac: 'name' })}${inp('Job title', 'p.role')}${inp('Email', 'p.email', { type: 'email', ac: 'email' })}${inp('Phone', 'p.phone', { type: 'tel', ac: 'tel' })}${inp('City', 'p.city')}${inp('Link', 'p.link1', { ph: 'linkedin.com/in/you' })}${inp('Second link', 'p.link2', { w: 1 })}</div>
+  const nameBtn = n => { const s = R.site(doc.p['link' + n]); return s && !(doc.p['name' + n] || '').trim() ? `<button type="button" class="add" data-a="linkname" data-n="${n}">Show only "${s}" instead of the address</button> ` : ''; };
+  const named = () => { $('linknames').innerHTML = nameBtn(1) + nameBtn(2); };
+  const details = () => `<div class="f n">${inp('Full name', 'p.name', { ac: 'name' })}${inp('Job title', 'p.role')}${inp('Email', 'p.email', { type: 'email', ac: 'email' })}${inp('Phone', 'p.phone', { type: 'tel', ac: 'tel' })}${inp('City', 'p.city')}</div>
+      <div class="f lk">${inp('Link', 'p.link1', { ph: 'linkedin.com/in/you' })}${inp('Text shown', 'p.name1', { ph: 'Such as LinkedIn' })}${inp('Second link', 'p.link2', { ph: 'your-website.com' })}${inp('Text shown', 'p.name2', { ph: 'Such as Portfolio' })}</div><div id="linknames">${nameBtn(1)}${nameBtn(2)}</div><p class="hint">Only the text is shown, and a click opens the link. Leave the text empty to show the address itself, which is better on paper.</p>
       <div class="photo" style="margin:14px 0 20px">${doc.p.photo ? `<img alt="Your photo" src="${esc(doc.p.photo)}">` : ''}<button type="button" class="btn alt" data-a="photo">${doc.p.photo ? 'Change photo' : 'Add photo'}</button>${doc.p.photo ? '<button type="button" class="add" data-a="nophoto">Remove</button>' : '<span class="hint" style="margin:0">Optional</span>'}</div>`;
   const profileBox = () => `${area('Profile: two or three sentences on what you do and what you are good at', 'summary')}<button type="button" class="btn alt" data-a="profile">Write my profile</button> <button type="button" class="add" data-a="humsum">Make it sound human</button>`;
   function guided() {
@@ -216,7 +219,11 @@
   $('form').addEventListener('input', e => {
     const t = e.target, p = t.dataset.p; if (!p) return;
     if (t.dataset.d) t.parentNode.querySelector('output').textContent = Math.round(t.value / t.dataset.d * 100) + '%';
-    set(p, t.type === 'checkbox' ? t.checked : 'num' in t.dataset ? Number(t.value) : t.value); changed();
+    const lk = p.match(/^p\.(link|name)([12])$/), was = lk && R.site(doc.p['link' + lk[2]]);
+    set(p, t.type === 'checkbox' ? t.checked : 'num' in t.dataset ? Number(t.value) : t.value);
+    // A known site gives its name as the text, until the user writes another one
+    if (lk) { const n = 'name' + lk[2], now = R.site(doc.p['link' + lk[2]]); if (lk[1] === 'link' && now !== was && [was, ''].includes((doc.p[n] || '').trim())) $('f-p-' + n).value = doc.p[n] = now; named(); }
+    changed();
     if (/\.(role|org)$/.test(p)) { const d = t.closest('.it'), i = p.split('.'); if (d) { const it = doc.sections[i[1]].items[i[3]]; d.querySelector('summary b').textContent = [it.role, it.org].filter(Boolean).join(', ') || 'New entry'; } }
     if (/^(ad|job\.)/.test(p)) { if (p === 'ad' && !doc.job.role.trim()) { const g = Adapt.guess(doc.ad); if (g) { doc.job.role = g; $('f-job-role').value = g; } } $('match').innerHTML = match(); }
   });
@@ -269,6 +276,7 @@
     if (a === 'spelllet') return proofread(parts().filter(x => x.kind === 'letter'), 'Write or paste your letter first. Then come back.');
     if (a === 'old') return begin();
     if (a === 'nophoto') doc.p.photo = '';
+    if (a === 'linkname') { const n = 'name' + b.dataset.n; doc.p[n] = R.site(doc.p['link' + b.dataset.n]); commit(); form(); preview(); $('form').scrollTop = keep; $('f-p-' + n).focus({ preventScroll: true }); return; }
     if (a === 'sup') swap(S, s, s - 1);
     if (a === 'sdown') swap(S, s, s + 1);
     if (a === 'sadd') { const n = R.section(k); S.push(n); n.items.forEach(x => open.add(x.id)); }
