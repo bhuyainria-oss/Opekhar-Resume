@@ -23,6 +23,9 @@ promotional|canva|email campaigns? > Marketing
 ^(?:proposed|suggested|came up with|recommended).*(?:layout|process|step|workflow|system|procedure|route|way) > Process optimisation
 ^cut .*hair\\b > Hair and beauty
 ^CUT (?:the )?time to (?:spot|respond|detect|find|answer|react) > Fast response
+^CUT .*(?:late |delays?|lateness) > Punctuality
+^(?:introduced?|set up|started|brought in) .*(?:barcode|scanners?|scanning|routine|picking|labels|checks?|system|sheet|method) > Process improvement
+^(?:handled?|did|do|carried out|made|make|ran|run|joined|managed?) .*(?:stock counts?|stocktak|inventory) > Inventory control
 ^CUT .*(?:accident|injur|incident) > Workplace safety
 ^CUT .*(?:fall|infection|pressure sore|unrest|bed ?sore|medication error) > Patient safety
 ^CUT .*(?:staff turnover|turnover of staff|sick (?:days|leave)|absence|resignation) > Staff retention
@@ -35,6 +38,8 @@ promotional|canva|email campaigns? > Marketing
 ^CUT .*(?:wait|queue|response|reply|answer|call time|handling time|delivery time|lead time|turnaround) > Faster service
 ^CUT .*(?:time|hours?|days?|weeks?|closing|steps?|paperwork|work(?:load)?|minutes?|clients? # hours) > Process improvement
 ^CUT > Efficiency
+^UP .*(?:employee|staff) satisf > Staff satisfaction
+^UP .*average sale > Sales growth
 ^UP .*(?:inspection|audit|hygiene) > Quality improvement
 ^UP .*(?:guest).*(?:rating|satisf|score|review) > Guest satisfaction
 ^UP .*(?:rating|satisf|score|review|recommend) > Customer satisfaction
@@ -83,7 +88,7 @@ payroll|wages > Payroll
 ^HEAD .*(?:projects?|programmes?|redesign|construction of|renovation|rollout|roll-out|move of|relocation|implementation|migration|conversion|tests?|studies|series|purchase of) > Project management
 ^HEAD .*(?:campaigns?|social media|newsletter|marketing) > Campaign management
 ^HEAD .*(?:tours?|excursions?|visitors? (?:through|around)|groups? of (?:tourists|visitors|guests)) > Guided tours
-^HEAD .*(?:events?|fairs?|festivals?|holiday camps?|camps?|conference|concerts?|wedding|parties) > Event management
+^HEAD .*(?:events?|fairs?\\b(?! shifts)|festivals?|holiday camps?|camps?|conference|concerts?|wedding|parties) > Event management
 (?:standards?|guidelines?|style guides?|house rules|rules for|clear rules) > Quality standards
 ^(?:lead|led|head(?:ed)?|guide|supervise[ds]?|manage[ds]?) (?:a |the |up to )?(?:team|group|crew|shift|department|staff|unit)\\b > Team leadership
 ^(?:lead|led|head(?:ed)?|guide|supervise[ds]?|manage[ds]?) # (?!.*(?:accounts|clients|calendars|databases|sites|shops|stores)) > Team leadership
@@ -223,11 +228,11 @@ solar > Installation and assembly
 (?:usability|user interviews?|\\bsurvey|field trips|excavat|thesis|journals|scientific|publications?|laborator) > Research
 ^(?:mapped|optimi[sz]ed?|streamlined?|simplif(?:y|ied)|redesigned .*(?:process|flow|ordering)|standardi[sz]ed?|automated?|digiti[sz]ed|reorgani[sz]ed?|moved .*(?:online|digital)|made .*(?:simpler|easier|faster)|rebuilt .*process) > Process optimisation
 ^(?:wrote|write|built|added|created) .*automatic tests? > Software testing
-^(?:found|report(?:ed)?|tested|test|wrote) .*(?:bugs?|releases|test cases|game|software) > Software testing
+^(?:found|tested|test) .*(?:bugs?|releases|test cases|game|software) > Software testing
 ^FIX .*(?:bugs?|links?|pages?|websites?|software) > Software maintenance
 ^(?:built|build|develop(?:ed)?|program(?:med)?|cod(?:ed|e)|design(?:ed)?|made|make|released?|launch(?:ed)?|rebuilt|rewrote|split|connected|added|published|set up|create[ds]?|shipped|deployed?) .*(?:apps?\\b|websites?|web shop|online shop|software|features?|games?\\b|apis?\\b|databases?|component librar|design system|scripts?|platform|servers? |services with|site with|dashboards?|tool\\b|trackers?|chatbot|plugins?|payment|sites work|system into|network for|networks for|data sources|booking flow) > Software development
 (?:servers?|cloud|networks?|backups?|backed up|database|firewall|network|computers?|laptops?|workplaces|user accounts|routers|it systems?|all systems|passwords) > IT support
-(?:code|deploy|programming|software|website|\\bapps?\\b) > Software development
+(?:\\bcode\\b|code base|deploy|programming|software|website|\\bapps?\\b) > Software development
 ^(?:photograph(?:ed)?|shot|shoot|took .*(?:photos?|pictures|portraits)|edited .*(?:portraits?|pictures?|photos?)|deliver edited) > Photography
 ^(?:filmed|record(?:ed)?|edited|edit|cut .*(?:videos?|films?)|subtitled?|made .*(?:videos?|films?)|produced? .*(?:videos?|films?|podcasts?|albums?)|mix(?:ed)? .*concerts?|add(?:ed)? subtitles) > Video and audio
 ^(?:translat(?:e|ed)|interpret(?:ed)?|proofread|corrected .*(?:text|manuals)|looked for mistakes) > Translation and proofreading
@@ -265,6 +270,8 @@ solar > Installation and assembly
 ^(?:identif(?:y|ied)|found out|investigated) (?:why|the cause|the reason) > Problem analysis
 ^(?:listed|made a list) > Documentation
 ^(?:sell|sold|specialised in) .*travel > Travel planning
+press releases? > Public relations
+^(?:pull(?:ed)?|laid) .*(?:cables?|wires?) > Installation and assembly
 ^weld(?:ed)? > Welding
 ^made .*(?:spare )?parts > Production
 ^MAKE .*tools? > Tool development
