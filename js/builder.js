@@ -80,7 +80,7 @@
     const K = R.KINDS[s.kind], at = `sections.${i}`; let body = '';
     if (K.form === 'entries') body = s.items.map((it, n) => {
       const q = `${at}.items.${n}`, x = `data-s="${i}" data-i="${n}"`;
-      return `<details class="it" data-id="${it.id}" ${open.has(it.id) ? 'open' : ''}><summary><b>${esc([it.role, it.org].filter(Boolean).join(', ') || 'New entry')}</b></summary><div class="f n">${inp(K.f[0], q + '.role')}${inp(K.f[1], q + '.org')}${inp('From', q + '.from', { ph: 'Mar 2022' })}${inp('To', q + '.to', { ph: doc.lang === 'de' ? 'heute' : 'Present' })}${inp('City', q + '.place', { w: 1 })}${area('What you did, one point per line', q + '.text')}${['work', 'projects', 'volunteer'].includes(s.kind) ? `<div class="w row2"><button type="button" class="btn alt" data-a="improve" ${x}>Improve my wording</button><button type="button" class="btn alt" data-a="wizard" ${x}>Write it for me</button></div>` : ''}<div class="w ends">${n ? `<button type="button" class="add" data-a="iup" ${x}>Move up</button>` : ''}<button type="button" class="add" data-a="idel" ${x}>Delete entry</button></div>${s.kind === 'work' ? `<div class="w"><p class="hint">${hintFor(it)}</p><div class="chips">${suggest(it).map((t, k) => `<button type="button" data-a="starter" ${x} data-k="${k}">${esc(t)}</button>`).join('')}</div></div>` : ''}</div></details>`;
+      return `<details class="it" data-id="${it.id}" ${open.has(it.id) ? 'open' : ''}><summary><b>${esc([it.role, it.org].filter(Boolean).join(', ') || 'New entry')}</b></summary><div class="f n">${inp(K.f[0], q + '.role')}${inp(K.f[1], q + '.org')}${inp('From', q + '.from', { ph: 'Mar 2022' })}${inp('To', q + '.to', { ph: doc.lang === 'de' ? 'heute' : 'Present' })}${inp('City', q + '.place', { w: 1 })}${area('What you did, one point per line', q + '.text')}${['work', 'projects', 'volunteer'].includes(s.kind) && R.look(doc).lead ? `<div class="w leadin"><p class="hint">Each point gets a fitting bold start in your resume. To choose your own, begin the line with it, such as "Inventory control: ".</p><button type="button" class="add" data-a="leadin" ${x}>Put the bold starts into my text</button></div>` : ''}${['work', 'projects', 'volunteer'].includes(s.kind) ? `<div class="w row2"><button type="button" class="btn alt" data-a="improve" ${x}>Improve my wording</button><button type="button" class="btn alt" data-a="wizard" ${x}>Write it for me</button></div>` : ''}<div class="w ends">${n ? `<button type="button" class="add" data-a="iup" ${x}>Move up</button>` : ''}<button type="button" class="add" data-a="idel" ${x}>Delete entry</button></div>${s.kind === 'work' ? `<div class="w"><p class="hint">${hintFor(it)}</p><div class="chips">${suggest(it).map((t, k) => `<button type="button" data-a="starter" ${x} data-k="${k}">${esc(t)}</button>`).join('')}</div></div>` : ''}</div></details>`;
     }).join('') + `<button type="button" class="add" data-a="iadd" data-s="${i}">+ Add entry</button>`;
     else if (K.form === 'levels') body = s.items.map((it, n) => `<div class="lvl"><input id="f-l-${i}-${n}" aria-label="Language" placeholder="Language" data-p="${at}.items.${n}.name" value="${esc(it.name)}"><input id="f-v-${i}-${n}" aria-label="Level" placeholder="Level, such as B2" data-p="${at}.items.${n}.level" value="${esc(it.level)}">${act('idel', 'Remove', '×', `data-s="${i}" data-i="${n}"`)}</div>`).join('') + `<button type="button" class="add" data-a="iadd" data-s="${i}">+ Add language</button>`;
     else body = area(K.form === 'tags' ? 'Separate with commas. Or one group per line, such as "MS Office: Excel, Word"' : 'Text', at + '.text', '', 3) + (s.kind === 'skills' && myRole() ? (l => l.length ? `<p class="hint" style="margin-top:10px">Common for ${esc(myRole().name.toLowerCase())}:</p><div class="chips">${l.map(x => `<button type="button" data-a="skill" data-s="${i}" data-k="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>` : '')(R.tags(myRole().skills).filter(x => !R.tags(s.text).some(y => y.toLowerCase() === x.toLowerCase()))) : '');
@@ -128,12 +128,13 @@
   // ---------- design controls ----------
   const pick = (label, key, opts) => `<div class="pick w" role="group" aria-label="${label}"><span>${label}</span><div>${opts.map(([v, n]) => `<button type="button" data-a="set" data-k="${key}" data-v="${v}" aria-pressed="${doc[key] === v}">${n}</button>`).join('')}</div></div>`;
   const dial = (label, key, lo, hi, step, d = 1) => `<label>${label} <output>${Math.round(doc[key] / d * 100)}%</output><input type="range" id="f-${key}" data-p="${key}" data-num data-d="${d}" min="${lo}" max="${hi}" step="${step}" value="${doc[key]}"></label>`;
+  let seek = ''; const seekBox = (id, v) => `<label class="seek">Search templates<input type="search" id="${id}" value="${esc(v)}" autocomplete="off" enterkeyhint="search" placeholder="Name, colour or style, such as Rhine or blue"></label>`, none = q => `<p class="hint">No template fits "${esc(q)}". Try a name such as Rhine, or a word such as blue, photo, simple or two columns.</p>`;
   const chipsOf = (on, a) => `<div class="chips tight" role="group" aria-label="Kinds of templates">${R.FILTERS.map(f => `<button type="button" data-${a}="${f.id}" aria-pressed="${f.id === on}">${f.name}</button>`).join('')}</div>`;
   const listOf = f => { const F = R.FILTERS.find(x => x.id === f); return R.TEMPLATES.filter(F.has); };
   const cards = (l, a) => l.map(t => `<button type="button" data-${a} data-k="${t.id}" aria-pressed="${t.id === doc.tpl}"><span class="slot" data-t="${t.id}"></span><b>${t.name}</b><small>${t.note}</small><span class="tagline">${t.colour || ''}${t.side ? 'Two columns' : 'One column'}${R.sameInWord(t) ? ' · same in Word' : ''}</span></button>`).join('');
-  const T0 = () => R.TEMPLATES.find(t => t.id === doc.tpl);
+  const countOf = n => `${n} template${n === 1 ? '' : 's'}`, T0 = () => R.TEMPLATES.find(t => t.id === doc.tpl);
   const LOOKS = {
-    tpl: () => { const l = listOf(filter); return `<h2>Templates</h2>${chipsOf(filter, 'f')}<label class="ck"><input type="checkbox" id="keep" ${store.keep ? 'checked' : ''}>Keep my colour, font and layout when I switch</label><p class="hint" id="tn" role="status">${l.length} template${l.length > 1 ? 's' : ''}</p><div class="tpls" id="tpls">${cards(l, 'a="tpl"')}</div>`; },
+    tpl: () => { const l = R.find(seek, listOf(filter)); return `<h2>Templates</h2>${seekBox('t-seek', seek)}${chipsOf(filter, 'f')}<label class="ck"><input type="checkbox" id="keep" ${store.keep ? 'checked' : ''}>Keep my colour, font and layout when I switch</label><p class="hint" id="tn" role="status">${countOf(l.length)}. Yours is ${T0().name}.</p><div class="tpls" id="tpls">${l.length ? cards(l, 'a="tpl"') : none(seek)}</div>`; },
     text: () => `<h2>Colour</h2><div class="sw">${R.COLORS.map(c => `<button type="button" data-a="color" data-k="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${c === doc.color}"></button>`).join('')}<input type="color" id="f-color" data-p="color" value="${esc(doc.color)}" aria-label="Any colour"></div>
       <h3>Font</h3><div class="fonts" role="group" aria-label="Font">${R.FONTS.map(f => `<button type="button" data-a="set" data-k="font" data-v="${f}" aria-pressed="${f === doc.font}" style="font-family:'${f}',sans-serif">${f}</button>`).join('')}</div>
       <div class="f n" style="margin-top:18px"><label class="w">Font of your name and the headings<select id="f-font2" data-p="font2"><option value="">${T0().k?.font2 ? `As in the template (${T0().k.font2})` : 'Same as the text'}</option>${R.FONTS.map(f => `<option ${f === doc.font2 ? 'selected' : ''}>${f}</option>`).join('')}</select></label>
@@ -150,6 +151,7 @@
       ${pick('Icons', 'icons', [['auto', 'As in the template'], ['none', 'None'], ['contact', 'Contact'], ['all', 'Contact and headings']])}
       ${pick('Skills', 'skills', [['auto', 'As in the template'], ['text', 'In a row'], ['chips', 'As labels'], ['grid', 'In columns']])}
       ${pick('Language levels', 'levels', [['auto', 'As in the template'], ['words', 'Words'], ['dots', 'Dots'], ['bars', 'Bars']])}
+      ${pick('Bold start of each point', 'lead', [['auto', 'As in the template'], ['on', 'On'], ['off', 'Off']])}
       ${pick('Bottom of the page', 'foot', [['auto', 'As in the template'], ['none', 'Empty'], ['num', 'Page number'], ['name', 'Name and page number']])}
       ${pick('Photo', 'shape', [['auto', 'As in the template'], ['round', 'Round'], ['soft', 'Soft corners'], ['square', 'Square']])}${dial('Photo size', 'ps', .6, 1.6, .05)}
       <label class="ck" style="display:flex"><input type="checkbox" id="f-ph" data-p="showPhoto" ${doc.showPhoto ? 'checked' : ''}>Show photo</label>
@@ -217,6 +219,7 @@
   // ---------- events ----------
   $('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { go(b.dataset.t); $('tab-' + b.dataset.t).focus(); } };
   $('form').addEventListener('input', e => {
+    if (e.target.id === 't-seek') { seek = e.target.value; filter = 'all'; const l = R.find(seek, listOf(filter)); $('tpls').innerHTML = l.length ? cards(l, 'a="tpl"') : none(seek); $('tn').textContent = `${countOf(l.length)}. Yours is ${T0().name}.`; $('form').querySelectorAll('.chips [data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === 'all')); thumbs(); return; }
     const t = e.target, p = t.dataset.p; if (!p) return;
     if (t.dataset.d) t.parentNode.querySelector('output').textContent = Math.round(t.value / t.dataset.d * 100) + '%';
     const lk = p.match(/^p\.(link|name)([12])$/), was = lk && R.site(doc.p['link' + lk[2]]);
@@ -237,7 +240,7 @@
   $('form').addEventListener('toggle', e => { const d = e.target; if (d.dataset.id) open[d.open ? 'add' : 'delete'](d.dataset.id); }, true);
   const swap = (l, a, b) => { [l[a], l[b]] = [l[b], l[a]]; };
   $('form').addEventListener('click', e => {
-    const fl = e.target.closest('[data-f]'); if (fl && tab === 'design') { filter = fl.dataset.f; form(); $('form').querySelector(`[data-f=${filter}]`).focus(); return; }
+    const fl = e.target.closest('[data-f]'); if (fl && tab === 'design') { filter = fl.dataset.f; seek = ''; form(); $('form').querySelector(`[data-f=${filter}]`).focus(); return; }
     const b = e.target.closest('[data-a]'); if (!b) return;
     const { a, k } = b.dataset, s = +b.dataset.s, i = +b.dataset.i, S = doc.sections; let keep = $('form').scrollTop;
     if (b.closest('summary')) e.preventDefault();
@@ -264,6 +267,7 @@
     if (a === 'draft') { const mine = doc.letter.body.trim(); if (mine && mine !== drafted && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Replace my letter? Tap again'; return; } doc.letter = { ...doc.letter, ...Letter.draft(doc, voice = $('l-style') ? +$('l-style').value : voice + 1) }; drafted = doc.letter.body.trim(); commit(); form(); preview(); return; }
     if (a === 'word') { addSkill(k); commit(); $('match').innerHTML = match(); preview(); return; }
     if (a === 'profile') return profile();
+    if (a === 'leadin') { const it = S[s].items[i], t = R.points(doc, S[s], it, true).join('\n'); if (t === R.lines(it.text).join('\n')) return track.snack('Every point has its bold start already'); it.text = t; commit(); form(); preview(); $('form').scrollTop = keep; return track.snack('Done. You can change the bold words now.'); }
     if (a === 'improve') return improve(S[s].items[i]);
     if (a === 'wizard') return wizard(S[s].items[i]);
     if (a === 'openq') return openQ();
@@ -291,7 +295,7 @@
       if (!ok) [doc.size, doc.lh] = was;
       setTimeout(() => { $('fitmsg').textContent = ok ? 'It fits on one page.' : 'Too much text for one readable page. Shorten it, or try the Compact template.'; }, 0);
     }
-    if (a === 'tpl') { const T = R.TEMPLATES.find(t => t.id === k); Object.assign(doc, store.keep ? { tpl: k } : styleOf(T)); Pdf.warm(doc); commit(); $('tpls').querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', x === b)); preview(); return; }
+    if (a === 'tpl') { const T = R.TEMPLATES.find(t => t.id === k); Object.assign(doc, store.keep ? { tpl: k } : styleOf(T)); Pdf.warm(doc); commit(); $('tn').textContent = `${countOf($('tpls').querySelectorAll('[data-k]').length)}. Yours is ${T.name}.`; $('tpls').querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', x === b)); preview(); return; }
     if (a === 'color') doc.color = k;
     commit(); form(); preview(); $('form').scrollTop = keep;
     if (a === 'sadd') $('form').querySelector(`[data-n="${S.length - 1}"]`).scrollIntoView({ block: 'center' });
@@ -504,7 +508,7 @@
   }
   // The whole resume in one go: a list of before and after, nothing changes without a tick
   function whole(heads) {
-    commit(); job = null; const styled = doc.sections.flatMap(s => s.items).some(i => /^\*\*[^*]+:\*\*/m.test(i.text)) || doc.tpl === 'rhine'; heads ??= styled;
+    commit(); job = null; const styled = doc.sections.flatMap(s => s.items).some(i => /^\*\*[^*]+:\*\*/m.test(i.text)) ; heads ??= styled && !R.look(doc).lead;
     const l = Improve.whole(doc, { heads }), mark = t => esc(R.bare(t)).replace(/\n/g, '<br>');
     show(`<h2>Improve all wording</h2><label class="chg"><input type="checkbox" id="w-heads" ${heads ? 'checked' : ''}><span><b>Start each point with a bold theme</b><small>Such as "Inventory control:" or "Customer service:"</small></span></label>${l.length ? `<p>${l.length} point${l.length > 1 ? 's' : ''} can be better. The facts and numbers stay yours. Untick what you don't want.</p><form id="plan">${l.map((x, i) => `<label class="chg"><input type="checkbox" value="${i}" checked><span><small>${esc(x.why)}</small><del>${mark(x.before)}</del><ins>${mark(x.after)}</ins></span></label>`).join('')}<div class="st" style="margin-top:14px"><button class="btn">Use the ticked ones</button><button type="button" class="btn alt" data-d="close">Cancel</button></div></form>` : '<p>Your points already read well. To make them stronger, open a job, tap "Improve my wording" and add numbers and results.</p><button class="btn" data-d="close">Done</button>'}`);
     $('w-heads').onchange = e => whole(e.target.checked);
@@ -600,10 +604,10 @@
   // First the look, then how to begin. Nothing is created until the second choice.
   const fresh1 = () => store.example && doc.title === 'Example resume';
   function begin() {
-    let f = 'all'; const draw = () => { const l = listOf(f); $('w-grid').innerHTML = cards(l, 'wt'); $('w-n').textContent = `${l.length} templates`; $('dbody').querySelectorAll('[data-wf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.wf === f)); thumbs($('w-grid'), true); D.scrollTop = 0; };
-    show(`<div class="whead"><div><h2>Choose a template</h2><p class="hint" style="margin:0">You can switch at any time. Your text stays.</p></div><button type="button" class="btn alt" id="w-skip">Skip</button></div>${chipsOf(f, 'wf')}<p class="hint" id="w-n" role="status"></p><div class="tpls" id="w-grid"></div>`, 'wide'); draw();
-    $('w-skip').onclick = () => { wish = null; how(); };
-    $('dbody').onclick = e => { const c = e.target.closest('[data-wf]'), t = e.target.closest('[data-wt]'); if (c) { f = c.dataset.wf; draw(); } else if (t && $('w-grid')) { wish = R.TEMPLATES.find(x => x.id === t.dataset.k); how(); } };
+    let f = 'all'; const draw = () => { const q = $('w-seek').value, l = R.find(q, listOf(f)); $('w-grid').innerHTML = l.length ? cards(l, 'wt') : none(q); $('w-n').textContent = countOf(l.length); $('dbody').querySelectorAll('[data-wf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.wf === f)); thumbs($('w-grid'), true); D.scrollTop = 0; };
+    show(`<div class="whead"><div><h2>Choose a template</h2><p class="hint" style="margin:0">You can switch at any time. Your text stays.</p></div><button type="button" class="btn alt" id="w-skip">Skip</button></div>${seekBox('w-seek', '')}${chipsOf(f, 'wf')}<p class="hint" id="w-n" role="status"></p><div class="tpls" id="w-grid"></div>`, 'wide'); draw();
+    $('w-skip').onclick = () => { wish = null; how(); }; $('w-seek').oninput = () => { f = 'all'; draw(); };
+    $('dbody').onclick = e => { const c = e.target.closest('[data-wf]'), t = e.target.closest('[data-wt]'); if (c) { f = c.dataset.wf; $('w-seek').value = ''; draw(); } else if (t && $('w-grid')) { wish = R.TEMPLATES.find(x => x.id === t.dataset.k); how(); } };
   }
   function how() {
     $('dbody').onclick = null; show(`<h2>How do you want to start?</h2>${wish ? `<div class="wish"><span class="slot" data-t="${wish.id}"></span><p>Your template: <b>${wish.name}</b><br><button type="button" class="add" data-d="new">Choose another</button></p></div>` : ''}<div class="ways"><button type="button" data-d="upload"><b>Upload my resume</b><span>PDF, Word, a scan or a photo. It is read on this device.</span></button><button type="button" data-d="guide"><b>Write it step by step</b><span>One part at a time, with help for the words.</span></button><button type="button" data-d="roles"><b>Start from a job example</b><span>Typical text for 176 jobs, ready to change.</span></button><button type="button" data-d="paste"><b>Paste it as text</b><span>From an old file, an email or LinkedIn.</span></button><button type="button" data-d="blank"><b>Open an empty form</b><span>Everything on one page, for people in a hurry.</span></button></div><button type="button" class="add" data-d="close">${fresh1() ? 'Look at the example first' : 'Cancel'}</button>`);

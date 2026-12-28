@@ -104,11 +104,11 @@ const Improve = (() => {
     if (C?.two) { const l = C.two.map(x => { const p = point(x, { ...o, heads: false }); return (p.options.find(q => q.why === 'Professional') || p.options.find(q => q.why === 'Tidied'))?.text || cap(x); }); return done({ src: raw.trim(), notes: ['Two things in one sentence: clearer as separate points'], options: [{ text: l.join('\n'), why: 'Professional' }], weak: true, theme: Meaning.themeOf(l[0]), strength: Rewrite.strength(raw) }); }
     if (C?.base) {                                          // the whole sentence is known: the wording is finished
       const t = cap(Craft.finish(C.base, !!o.now && !/^promote /.test(C.base))) + C.tail, theme = Meaning.themeOf(t), p = point0(t, o), ask4 = Meaning.ASK[theme] || [];
-      p.options = [{ text: t, why: 'Professional' }, ...p.options.filter(x => x.text !== t && x.why !== 'Professional' && x.why !== 'Tidied' && !(C.tail && /^(Strongest|Shows the)/.test(x.why)))]; p.src = raw.trim(); p.weak = true; p.theme ||= theme; p.strength = Rewrite.strength(raw); p.notes = p.notes.filter(x => x !== 'This one is already strong'); if (o.heads && theme) p.options = p.options.map(x => x.idea || x.text.startsWith('**') ? x : { ...x, text: `**${theme}:** ${x.text}` }); return done(p);
+      p.options = [{ text: t, why: 'Professional' }, ...p.options.filter(x => x.text !== t && x.why !== 'Professional' && x.why !== 'Tidied' && !(C.tail && /^(Strongest|Shows the)/.test(x.why)))]; p.src = raw.trim(); p.weak = true; p.theme ||= theme; p.strength = Rewrite.strength(raw); p.notes = p.notes.filter(x => x !== 'This one is already strong'); if (o.heads && theme) p.options = p.options.map(x => x.idea || x.text.startsWith('**') ? x : { ...x, text: `**${label(x.text, theme)}:** ${x.text}` }); return done(p);
     }
     if (C) {
       const p = point0(C.text, o), res = /\[/; p.src = raw.trim(); if (C.tail) p.options = p.options.filter(x => x.idea || !/^(Strongest|Shows|As two|Result first)/.test(x.why) && !res.test(x.text)).map(x => x.idea ? x : { ...x, text: x.text.replace(/[.,\s]+$/, '') + C.tail });
-      if (!p.options.some(x => x.why === 'Professional')) { const i = p.options.findIndex(x => x.why === 'Tidied'); if (i > -1) p.options[i] = { ...p.options[i], why: 'Professional' }; else p.options.unshift({ text: (o.heads && p.theme ? `**${p.theme}:** ` : '') + cap(C.text.replace(/^I /, '')) + C.tail, why: 'Professional' }); }
+      if (!p.options.some(x => x.why === 'Professional')) { const i = p.options.findIndex(x => x.why === 'Tidied'); if (i > -1) p.options[i] = { ...p.options[i], why: 'Professional' }; else p.options.unshift({ text: (o.heads && p.theme ? `**${label(C.text, p.theme)}:** ` : '') + cap(C.text.replace(/^I /, '')) + C.tail, why: 'Professional' }); }
       p.weak = true; p.notes = p.notes.filter(x => x !== 'This one is already strong'); p.strength = Rewrite.strength(raw); return done(p);
     }
     return done(point0(raw, o));
@@ -130,7 +130,7 @@ const Improve = (() => {
       if (sn.left.length) p.notes.push(`Left out, because it explains but does not sell: "${sn.left.join('", "')}"`);
     }
     if (lead) { p.src = raw.trim(); p.options = p.options.filter(x => x.text !== text).map(x => x.idea ? x : { ...x, text: pre + x.text }); } p.lead = lead;
-    if (o.heads && !lead && p.theme) p.options = p.options.map(x => x.idea ? x : { ...x, text: `**${x.theme || p.theme}:** ${x.text}` });
+    if (o.heads && !lead && p.theme) p.options = p.options.map(x => x.idea ? x : { ...x, text: `**${label(x.text, x.theme || p.theme)}:** ${x.text}` });
     return p;
   }
   const SKILLISH = /^(?:(?:(?:very |highly )?(?:strong|excellent|good|great|solid|deep|advanced|outstanding|exceptional|superb|sound|in-depth|effective|interpersonal|analytical|proven)\s+(?:[a-z-]+,? (?:and )?){0,5}(?:skills?|thinking|abilit(?:y|ies)|communicator|problem[- ]solv(?:er|ing)|expertise|command)\b)|(?:analytical|critical|creative|logical) thinking\b|expertise (?:in|with|on)\b|proficien(?:t|cy) (?:in|with)\b)(?![^.]* I )/i;
@@ -193,6 +193,7 @@ const Improve = (() => {
   const tidy = (t, o) => { const p = point(t, o), x = p.options.find(x => x.why === 'Tidied')?.text; return x || (startsWithVerb(p.src) ? p.src : p.options.find(x => x.why === 'Professional')?.text || p.src); };
   const body = t => Meaning.split(t).text.replace(/\*\*/g, '');
   // Every point of a resume at once. Points that are already good stay as they are.
+  const label = (t, theme) => typeof Lead !== 'undefined' && Lead.of(Resume.bare(t)) || theme;
   function whole(d, { heads = false } = {}) {
     const out = [];
     for (const s of d.sections) if (['work', 'projects', 'volunteer'].includes(s.kind) && !s.hidden) for (const it of s.items) {
@@ -200,7 +201,7 @@ const Improve = (() => {
       l.forEach((t, n) => {
         const p = point(t, { now, role: it.role, have: l, heads: heads && l.length > 1 }); if (p.german || !p.strength) return; const text = body(t), rough = p.weak || !startsWithVerb(text) || p.notes.some(x => /corrected|Stiff|Filler|Plainer|directly/.test(x)) || p.strength.n < 4 && !p.lead;
         if (p.done && !(heads && l.length > 1 && !p.lead && p.theme)) return;
-        const best = p.options.find(x => /^Professional/.test(x.why)) && rough ? p.options.find(x => /^Professional/.test(x.why)) : p.options.find(x => x.why === 'Tidied'), after = best?.text || (heads && l.length > 1 && !p.lead && p.theme ? `**${p.theme}:** ${t}` : '');
+        const best = p.options.find(x => /^Professional/.test(x.why)) && rough ? p.options.find(x => /^Professional/.test(x.why)) : p.options.find(x => x.why === 'Tidied'), after = best?.text || (heads && l.length > 1 && !p.lead && p.theme ? `**${label(t, p.theme)}:** ${t}` : '');
         if (after && after !== t) out.push({ it: it.id, n, before: t, after, why: heads && !p.lead && Resume.bare(after).endsWith(Resume.bare(t)) ? 'Bold heading' : best?.why === 'Tidied' ? 'Clearer' : 'Professional' });
       });
     }

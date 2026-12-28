@@ -22,17 +22,18 @@
   const grid = $('grid'); let filter = 'all', shown = 12;
   const see = new IntersectionObserver(l => l.forEach(e => { if (!e.isIntersecting) return; see.unobserve(e.target); const s = e.target, d = styled(base, T(s.dataset.t)); R.ready(d).then(() => { if (s.isConnected) s.replaceChildren(page(d, s.clientWidth)); }); }), { rootMargin: '300px' });
   const list = () => {
-    const l = R.TEMPLATES.filter(R.FILTERS.find(f => f.id === filter).has); see.disconnect();
+    const q = $('seek').value, l = R.find(q, R.TEMPLATES.filter(R.FILTERS.find(f => f.id === filter).has)); see.disconnect();
     grid.innerHTML = l.slice(0, shown).map(t => `<a href="builder.html#use-${t.id}"><div class="slot" data-t="${t.id}"></div><h3>${t.name}</h3><p>${t.note}</p></a>`).join('');
-    $('tn').textContent = `${l.length} templates`; $('all').parentNode.hidden = l.length <= shown; $('all').textContent = `Show ${Math.min(24, l.length - shown)} more`;
+    $('tn').textContent = l.length ? `${l.length} template${l.length === 1 ? '' : 's'}` : `No template fits "${q}". Try a name such as Rhine, or a word such as blue, photo, simple or two columns.`; $('all').parentNode.hidden = l.length <= shown; $('all').textContent = `Show ${Math.min(24, l.length - shown)} more`;
     grid.querySelectorAll('.slot').forEach(s => { s.style.minHeight = s.clientWidth * H / W + 'px'; see.observe(s); });
   };
   $('kinds').innerHTML = R.FILTERS.map(f => `<button type="button" data-f="${f.id}" aria-pressed="${f.id === filter}">${f.name}</button>`).join('');
-  $('kinds').onclick = e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; shown = 12; $('kinds').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); list(); };
+  $('kinds').onclick = e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; shown = 12; $('seek').value = ''; $('kinds').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); list(); };
+  $('seek').oninput = () => { filter = 'all'; shown = 12; $('kinds').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === 'all')); list(); };
   $('all').onclick = () => { const n = shown; shown += 24; list(); grid.children[n]?.focus(); };
 
   // ---------- try it: the real rewriter and the real job match, loaded when somebody gets near ----------
-  let wait = null; const load = () => wait ||= ['roles-more', 'roles', 'improve', 'rewrite', 'meaning', 'human', 'odd', 'sense', 'craft', 'fix', 'words', 'phrases', 'book', 'answers', 'work', 'skills', 'adapt'].reduce((p, f) => p.then(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/${f}.js?v=32`; s.onload = ok; s.onerror = no; document.head.append(s); })), Promise.resolve()).then(() => { rewrite(); match(); }).catch(() => { $('out').textContent = 'This part could not be loaded. Check your connection.'; });
+  let wait = null; const load = () => wait ||= ['roles-more', 'roles', 'improve', 'rewrite', 'meaning', 'human', 'odd', 'sense', 'craft', 'fix', 'words', 'phrases', 'book', 'answers', 'work', 'skills', 'adapt'].reduce((p, f) => p.then(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/${f}.js?v=33`; s.onload = ok; s.onerror = no; document.head.append(s); })), Promise.resolve()).then(() => { rewrite(); match(); }).catch(() => { $('out').textContent = 'This part could not be loaded. Check your connection.'; });
   new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: '600px' }).observe($('try'));
   function rewrite() {
     const t = $('say').value.trim(); if (!t || !window.Improve && typeof Improve === 'undefined') { $('out').innerHTML = '<p>Your new sentence appears here.</p>'; return; }

@@ -201,7 +201,7 @@
 .x:not(.tp) .side .ph{width:calc(36mm*var(--ps,1));height:calc(36mm*var(--ps,1));margin-bottom:6mm}.x .side .nm h1{font-size:calc(2.05em*var(--ns,1));line-height:1.12}.x .side .nm+.b{margin-top:calc(1.5em*var(--g,1))}
 .x.s-chips:is(.sd-tint,.sd-card) .side .tg li{background:#fff}
 .sheet.s-chips:is(.t-shoreline,.t-satchel,.t-marquee,.t-mezzanine) .side .tg li{background:#fff}
-.sheet .wi>span{display:inline!important;padding:0!important}.t-rhine .ct .wi{display:flex!important}.t-atelier header .ct .wi{display:flex!important}.t-atelier:not(.a-left,.a-center,.a-right) header .ct .wi{flex-direction:row-reverse}
+.sheet .wi>span{display:inline!important;padding:0!important}.t-rhine .ct .wi{display:flex!important}.t-rhine[style*="--c:#141414"] header a.nm,.t-rhine[style*="--c: #141414"] header a.nm{color:#0563c1;line-height:1.08}.t-atelier header .ct .wi{display:flex!important}.t-atelier:not(.a-left,.a-center,.a-right) header .ct .wi{flex-direction:row-reverse}
 .sheet:is(.t-awning,.t-marquee,.t-monolith) header .wi .ico,.t-ribbon header .wi .ico{color:inherit}.sheet .side .ph{max-width:100%}
 .sheet.o-left.t-timeline .main{padding-left:13mm}.sheet.o-left.t-spine .side{padding-left:15mm}
 .x.hd-accent.a-center header>div{width:fit-content;padding:0 6mm;border-left:2.2mm solid var(--c);border-right:2.2mm solid var(--c)}.x.hd-accent.a-right header>div{border-left:0;border-right:2.2mm solid var(--c);padding:0 5mm 0 0;flex:none;margin-left:auto}

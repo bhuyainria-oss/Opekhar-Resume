@@ -77,6 +77,7 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `view.html`, `js/view.js` | Page behind a share link |
 | `supabase/migrations/` | Database tables and access rules |
 | `supabase/functions/join/` | Server function that creates an invited account or sets a new password |
+| `js/lead.js` | The bold start of a point, such as "Staff training:", found by fixed rules |
 | `js/meaning.js` | Dictionary of everyday work: what a sentence means and how it is said professionally, without AI |
 | `js/human.js` | Finds machine-sounding wording and proposes a plain version. Fixed rules, no AI. Numbers and names stay |
 | `js/sense.js` | Reads a whole sentence: action, amount, purpose, result and what is only talk, then puts it together again |
@@ -117,7 +118,7 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=32`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=33`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
 
 ## Hosting
 

@@ -6,7 +6,7 @@ const Resume = (() => {
   // side: which column short sections go to. head: where the name sits.
   const TEMPLATES = [
     { id: 'clear', name: 'Clear', note: 'One quiet column. Safest for screening software.', font: 'Source Sans', color: '#1f5f8b', g: 's' },
-    { id: 'rhine', name: 'Rhine', note: 'Compact and formal, with a bold lead-in on every point.', font: 'Carlito', color: '#141414', plain: true, g: 'f' },
+    { id: 'rhine', name: 'Rhine', note: 'Compact and formal. Every point starts with a bold label.', font: 'Carlito', color: '#141414', plain: true, g: 'f' },
     { id: 'awning', name: 'Awning', note: 'A bold colour field with a scalloped edge.', font: 'Figtree', color: '#b3321f', g: 'c' },
     { id: 'ledger', name: 'Ledger', note: 'Dates in the margin, easy to scan.', font: 'Source Serif', color: '#231a35', g: 'f' },
     { id: 'shoreline', name: 'Shoreline', note: 'Soft tinted column on the left.', font: 'Figtree', color: '#0f6e78', side: true, g: 'm', ph: true, pos: 'left' },
@@ -159,7 +159,7 @@ const Resume = (() => {
     'Source Serif': 'Cambria', 'IBM Plex Serif': 'Cambria', 'PT Serif': 'Georgia', Merriweather: 'Georgia', Lora: 'Georgia', 'EB Garamond': 'Garamond', 'Libre Baskerville': 'Book Antiqua', 'Playfair Display': 'Georgia', 'Crimson Pro': 'Garamond', 'Roboto Slab': 'Rockwell', 'Cormorant Garamond': 'Garamond', Tinos: 'Times New Roman' };
   const FONTS = Object.keys(WORD);
   // What a person can change on top of any template. The first value always means "as in the template".
-  const PICK = { cols: ['auto', 'one', 'left', 'right', 'mix'], align: ['auto', 'left', 'center', 'right'], icons: ['auto', 'none', 'contact', 'all'], skills: ['auto', 'text', 'chips', 'grid'], levels: ['auto', 'words', 'dots', 'bars'], when: ['auto', 'right', 'left', 'under'], first: ['auto', 'role', 'org'], shape: ['auto', 'round', 'soft', 'square'], foot: ['auto', 'none', 'num', 'name'], heads: ['auto', 'plain', 'line', 'bar', 'caps', 'above', 'solid', 'tint', 'pill', 'short'], dates: ['typed', 'short', 'long', 'number'] };
+  const PICK = { cols: ['auto', 'one', 'left', 'right', 'mix'], align: ['auto', 'left', 'center', 'right'], icons: ['auto', 'none', 'contact', 'all'], skills: ['auto', 'text', 'chips', 'grid'], levels: ['auto', 'words', 'dots', 'bars'], when: ['auto', 'right', 'left', 'under'], first: ['auto', 'role', 'org'], shape: ['auto', 'round', 'soft', 'square'], foot: ['auto', 'none', 'num', 'name'], lead: ['auto', 'on', 'off'], heads: ['auto', 'plain', 'line', 'bar', 'caps', 'above', 'solid', 'tint', 'pill', 'short'], dates: ['typed', 'short', 'long', 'number'] };
   const DIAL = { size: [.8, 1.25], lh: [1.1, 1.8, 1.42], margin: [.6, 1.4], gap: [.5, 1.6], ns: [.6, 1.5], hs: [.75, 1.5], ps: [.6, 1.6], sw: [.75, 1.3] };
   const COLORS = ['#231a35', '#1f5f8b', '#0f6e78', '#4a2545', '#b3321f', '#7a4a12', '#8c1d4f', '#34406e', '#2f6b3a', '#5b5f66', '#c98a1b', '#e07a5f', '#1b3a5c', '#6b4fa0', '#141414'];
   const PAPER = { a4: ['210mm', '297mm'], letter: ['215.9mm', '279.4mm'] };
@@ -229,7 +229,7 @@ const Resume = (() => {
     let side = !!T.side, top = !!T.top, pos = own; const cols = d.cols === 'auto' ? k.cols || '' : d.cols;
     if (cols === 'one' || cols === 'mix') side = false;
     if (cols === 'left' || cols === 'right') { if (!side) side = top = true; pos = cols; }
-    return { T, k, side, top, pos, moved: side && (pos !== own || !T.side), flat: !!T.side && !side, mix: cols === 'mix', align: v('align', ''), icons: v('icons', 'none'), skills: v('skills', 'text'), levels: v('levels', 'words'), when: (w => w === 'left' && NO_LEFT.includes(T.id) ? '' : w)(v('when', T.id === 'ledger' ? '' : 'right')), first: v('first', 'role'), shape: v('shape', ''), foot: v('foot', 'none'),
+    return { T, k, side, top, pos, moved: side && (pos !== own || !T.side), flat: !!T.side && !side, mix: cols === 'mix', align: v('align', ''), icons: v('icons', 'none'), skills: v('skills', 'text'), levels: v('levels', 'words'), when: (w => w === 'left' && NO_LEFT.includes(T.id) ? '' : w)(v('when', T.id === 'ledger' ? '' : 'right')), first: v('first', 'role'), shape: v('shape', ''), foot: v('foot', 'none'), lead: v('lead', T.id === 'rhine' ? 'on' : 'off') === 'on',
       heads: d.heads === 'auto' || d.heads === 'caps' ? k.h || 'auto' : d.heads, caps: d.heads === 'caps' || (d.heads === 'auto' && !!k.caps) };
   }
   const isShort = s => (s.col || (KINDS[s.kind].side ? 'side' : 'main')) === 'side';
@@ -280,15 +280,32 @@ const Resume = (() => {
   const site = u => { const h = shown(u || '').split(/[/?#:]/)[0].toLowerCase(); return SITES.find(s => s[1].test(h))?.[0] || ''; };
   const links = p => [1, 2].filter(n => (p['link' + n] || '').trim()).map(n => ({ url: web(p['link' + n]), name: (p['name' + n] || '').trim(), text: (p['name' + n] || '').trim() || shown(p['link' + n]) }));
   const link = l => `<a href="${esc(l.url)}"${l.name ? ' class="nm"' : ''}>${esc(l.text)}</a>`;
-  const contact = (p, T = {}, ic = false) => T.plain && !ic ? [[esc(p.city), esc(p.phone)], [p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`, ...links(p).map(link)]].map(l => l.filter(Boolean).join(' | ')).filter(Boolean).map(x => `<span>${x}</span>`).join('')
+  const contact = (p, T = {}, ic = false) => T.plain && !ic ? [[esc(p.city), esc(p.phone)], [p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`, ...links(p).map(link)]].map(l => l.filter(Boolean).join('\u00a0 | \u00a0')).filter(Boolean).map(x => `<span>${x}</span>`).join('')
     : [['mail', p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email).replace('@', '<wbr>@')}</a>`], ['phone', esc(p.phone)], ['pin', esc(p.city)], ...links(p).map(l => ['web', link(l)])].filter(x => x[1]).map(([k, x]) => ic ? `<span class="wi">${icon(k)}<span>${x}</span></span>` : `<span>${x}</span>`).join('');
+
+  // The points of an entry as they are shown. With "bold starts" on, a label typed before a colon is bold, and a point without one gets a fitting label.
+  const TYPED = /^\s*(?:\*\*)?(?!https?:)([\p{L}\d][^:*.|[\]]{1,42}):(?:\*\*)?\s+(?=\S)/u;
+  function points(d, s, i, on = look(d).lead) {
+    const l = lines(i.text); if (!on || !['work', 'projects', 'volunteer'].includes(s.kind)) return l;
+    const used = new Set(l.map(x => x.match(TYPED)?.[1].toLowerCase()).filter(Boolean)), auto = typeof Lead !== 'undefined' && (l.length > 1 || s.kind === 'work');
+    return l.map(x => { const m = x.match(TYPED); if (m) return `**${m[1].trim()}:** ${x.slice(m[0].length)}`; if (!auto || /^\s*\*\*/.test(x) || l.length === 1 && x.length > 220) return x; const h = Lead.of(bare(x), used); if (!h) return x; used.add(h.toLowerCase()); return `**${h}:** ${x}`; });
+  }
+  const find = (q, l = TEMPLATES) => {
+    const flat = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), words = flat(q).split(/[^a-z\d]+/).filter(w => w && !/^(?:the|a|an|with|for|and|in|of|template|templates|design|style|cv|resume|like|my)$/.test(w)); if (!words.length) return l;
+    const near = (a, b) => { if (Math.abs(a.length - b.length) > 1 || a.length < 4) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i); return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y || x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2); };
+    const hue = c => { const [r, g, b] = rgb(c), M = Math.max(r, g, b), m = Math.min(r, g, b), s = M - m, h = !s ? 0 : ((M === r ? (g - b) / s : M === g ? 2 + (b - r) / s : 4 + (r - g) / s) * 60 + 360) % 360; return M < 48 || s < 22 ? (M < 90 ? 'black dark' : 'grey gray') : h < 15 || h >= 345 ? 'red' : h < 45 ? (M < 150 ? 'brown' : 'orange') : h < 70 ? 'yellow gold' : h < 165 ? 'green' : h < 195 ? 'teal turquoise green' : h < 250 ? 'blue' + (M < 90 ? ' navy' : '') : h < 295 ? 'purple violet' : 'pink purple'; };
+    const say = { s: 'simple clean plain minimal minimalist basic', m: 'modern fresh', c: 'creative colourful colorful bold playful', f: 'formal classic professional serious traditional elegant' };
+    const info = t => flat([t.note, t.font, t.k?.font2 || '', hue(t.color), say[t.g] || '', t.side ? 'two 2 columns column sidebar side' : 'one 1 single column ats safe', t.ph ? 'photo picture image' : '', sameInWord(t) ? 'word docx' : '', t.id === 'compact' || t.id === 'rhine' || t.k?.tight ? 'compact dense fits a lot small tight' : '', t.id === 'rhine' ? 'bold points bullet bullets label labels lead' : ''].join(' ')).split(/[^a-z\d]+/);
+    const rate = t => { const n = flat(t.name).split(/[^a-z\d]+/), all = info(t); let sum = 0; for (const w of words) { const s = n.some(x => x === w) ? 9 : n.some(x => x.startsWith(w)) ? 7 : w.length > 2 && n.some(x => x.includes(w)) ? 5 : all.some(x => x === w) ? 3 : w.length > 2 && all.some(x => x.startsWith(w) || w.length > 4 && w.startsWith(x) && x.length > 3) ? 2 : n.some(x => near(w, x)) ? 2.5 : all.some(x => near(w, x)) ? 1 : 0; if (!s) return 0; sum += s; } return sum; };
+    const r = l.map((t, i) => ({ t, i, n: rate(t) })).filter(x => x.n).sort((a, b) => b.n - a.n || a.i - b.i), top = r[0]?.n || 0; return (top >= 5 * words.length ? r.filter(x => x.n >= 5 * words.length) : top < 3 * words.length ? r.filter(x => x.n === top) : r).map(x => x.t);
+  };
 
   // A section becomes small blocks, so long jobs can run over a page break.
   function blocks(s, lang, narrow, k, style, L) {
     const out = [], form = KINDS[s.kind].form, T = L.T, chips = L.skills === 'chips' || L.skills === 'grid';
     const list = (t, comma) => `<ul class="tg">${t.map((x, n) => `<li>${esc(x)}${!comma || n === t.length - 1 ? '' : ','}</li>`).join('')}</ul>`;
     if (form === 'entries') for (const i of s.items.filter(full)) {
-      const q = `${k}.items.${s.items.indexOf(i)}`, l = lines(i.text), li = l.map((x, n) => at(q + '.text', l.length > 1 ? `<ul><li>${rich(x)}</li></ul>` : `<p>${rich(x)}</p>`, n));
+      const q = `${k}.items.${s.items.indexOf(i)}`, l = L.lead ? points(null, s, i, true) : lines(i.text), li = l.map((x, n) => at(q + '.text', l.length > 1 ? `<ul><li>${rich(x)}</li></ul>` : `<p>${rich(x)}</p>`, n));
       const swap = L.first === 'org' && i.org.trim() && i.role.trim(), a = swap ? i.org : i.role || i.org, o = swap ? [i.role, i.place] : i.role ? [i.org, i.place] : [i.place], under = o.map(x => x.trim()).filter(Boolean).join(T.plain ? ' | ' : ', ');
       out.push(['', `<div class="eh" data-f="${q}.role"><span class="r">${esc(a)}</span>${dates(i) ? `<span class="d">${esc(span(s, i, style, lang))}</span>` : ''}${under ? `<span class="o">${esc(under)}</span>` : ''}</div>${li[0] || ''}`]);
       li.slice(1).forEach(x => out.push(['c', x]));
@@ -400,7 +417,7 @@ const Resume = (() => {
     for (const s of d.sections) {
       if (s.hidden) continue;
       const f = KINDS[s.kind].form, r = [];
-      if (f === 'entries') s.items.filter(full).forEach(i => r.push([i.role, where(i), span(s, i, d.dates, d.lang)].filter(Boolean).join(' | '), ...lines(i.text).map(x => '- ' + x), ''));
+      if (f === 'entries') s.items.filter(full).forEach(i => r.push([i.role, where(i), span(s, i, d.dates, d.lang)].filter(Boolean).join(' | '), ...points(d, s, i).map(x => '- ' + x), ''));
       else if (f === 'tags' && grouped(s.text)) r.push(...lines(s.text));
       else if (f === 'tags') r.push(tags(s.text).join(', '));
       else if (f === 'levels') r.push(s.items.filter(i => i.name.trim()).map(i => i.name + (i.level ? ` (${i.level})` : '')).join(', '));
@@ -418,8 +435,8 @@ const Resume = (() => {
   const letters = d => [...new Set(JSON.stringify([d.p.name, d.p.role, d.p.city, d.p.name1, d.p.name2, d.summary, d.sections, d.letter]))].join('');
   // Vietnamese, Cyrillic, Greek and signs such as → or ≥ come from a second style sheet, added when a text needs it
   const HERE = document.currentScript?.src, MORE = /[‰µĈĉĔĕĜĝĤĥĦħĨĩĬĭĴĵŊŋŎŏŜŝŢţŦŧŨũŴŵŶŷĊċĠġ\u01a0\u01a1\u01af\u01b0\u0300-\u1fff\u2032\u2033\u2070-\u20ab\u20ad-\u2121\u2123-\u27ff]/; let extra = null;
-  const extras = d => { if (extra || !HERE || !MORE.test(letters(d))) return extra; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/fonts-more.css?v=32', HERE); return extra = new Promise(ok => { l.onload = ok; l.onerror = () => { extra = null; l.remove(); ok(); }; document.head.append(l); }); };
+  const extras = d => { if (extra || !HERE || !MORE.test(letters(d))) return extra; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/fonts-more.css?v=33', HERE); return extra = new Promise(ok => { l.onload = ok; l.onerror = () => { extra = null; l.remove(); ok(); }; document.head.append(l); }); };
   const has = d => { const t = letters(d); if (!extra && MORE.test(t)) return false; return wants(d).every(f => document.fonts.check(f, t)); };
   const ready = async d => { d ||= blank(); await extras(d); await Promise.all(wants(d).map(f => document.fonts.load(f, letters(d)))).catch(() => {}); };
-  return { links, site, siteNames: SITES.map(s => s[0]), esc, uid, TEMPLATES, FILTERS, sameInWord, FONTS, WORD, COLORS, PICK, DIAL, PAPER, KINDS, ICONS, item, section, blank, sample, filledUp, clean, lines, tags, grouped, heading, dates, span, where, full, rich, bare, look, inSide, isShort, rank, onColor, inkColor, readOrder, pages, text, letterText, ready, has };
+  return { points, find, links, site, siteNames: SITES.map(s => s[0]), esc, uid, TEMPLATES, FILTERS, sameInWord, FONTS, WORD, COLORS, PICK, DIAL, PAPER, KINDS, ICONS, item, section, blank, sample, filledUp, clean, lines, tags, grouped, heading, dates, span, where, full, rich, bare, look, inSide, isShort, rank, onColor, inkColor, readOrder, pages, text, letterText, ready, has };
 })();
