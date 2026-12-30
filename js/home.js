@@ -33,7 +33,7 @@
   $('all').onclick = () => { const n = shown; shown += 24; list(); grid.children[n]?.focus(); };
 
   // ---------- try it: the real rewriter and the real job match, loaded when somebody gets near ----------
-  let wait = null; const load = () => wait ||= ['roles-more', 'roles', 'improve', 'rewrite', 'meaning', 'human', 'odd', 'sense', 'craft', 'fix', 'words', 'phrases', 'book', 'answers', 'work', 'skills', 'adapt'].reduce((p, f) => p.then(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/${f}.js?v=33`; s.onload = ok; s.onerror = no; document.head.append(s); })), Promise.resolve()).then(() => { rewrite(); match(); }).catch(() => { $('out').textContent = 'This part could not be loaded. Check your connection.'; });
+  let wait = null; const load = () => wait ||= ['roles-more', 'roles', 'improve', 'rewrite', 'meaning', 'human', 'odd', 'sense', 'craft', 'fix', 'words', 'phrases', 'book', 'answers', 'work', 'skills', 'adapt', 'fit'].reduce((p, f) => p.then(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/${f}.js?v=34`; s.onload = ok; s.onerror = no; document.head.append(s); })), Promise.resolve()).then(() => { rewrite(); match(); }).catch(() => { $('out').textContent = 'This part could not be loaded. Check your connection.'; });
   new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: '600px' }).observe($('try'));
   function rewrite() {
     const t = $('say').value.trim(); if (!t || !window.Improve && typeof Improve === 'undefined') { $('out').innerHTML = '<p>Your new sentence appears here.</p>'; return; }
@@ -44,8 +44,8 @@
   $('ex').onclick = e => { const b = e.target.closest('button'); if (b) { $('say').value = b.textContent; load().then(rewrite); } };
   function match() {
     const A = Adapt.read($('ad').value, { role: '', org: '' }); if (!A.enough) { $('mres').innerHTML = '<p>Paste a bit more of the ad.</p>'; return; }
-    const s = Adapt.score(base, A), l = Adapt.map(base, A), n = { yes: 'Shown', part: 'Close', no: 'Missing', soft: 'For the letter' };
-    $('mres').innerHTML = `<p class="pct"><b>${s.pct}%</b> of what this ad asks for is in the example resume</p><div class="bar"><i style="width:${s.pct}%"></i></div><ul class="need">${l.slice(0, 7).map(x => `<li class="${x.state}"><span>${n[x.state]}</span>${esc(x.need)}${x.by ? `<small>${esc(x.by)}</small>` : ''}</li>`).join('')}</ul>`;
+    const s = Fit.score(base, A), l = Adapt.map(base, A), n = { yes: 'Shown', part: 'In part', no: 'Missing', soft: 'For the letter' };
+    $('mres').innerHTML = `<p class="pct"><b>${s.pct}%</b> match with the example resume. ${Fit.verdict(s.pct)[0]}.</p><div class="bar"><i style="width:${s.pct}%"></i></div><ul class="need">${l.slice(0, 7).map(x => `<li class="${x.state}"><span>${n[x.state]}</span>${esc(x.need)}${x.by ? `<small>${esc(x.by)}</small>` : ''}</li>`).join('')}</ul>`;
   }
   $('ad').oninput = () => { if (typeof Adapt !== 'undefined') match(); };
 

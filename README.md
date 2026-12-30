@@ -19,7 +19,8 @@ A free resume and cover letter builder. It works without an account. Signing in 
 - Several resumes, with copy, backup and restore
 - Resume check and job ad word match
 - Application tracker: board with drag and drop, sortable list, search, filters, and statistics by week, resume and job site
-- Browser extension that fills in application forms and notes sent applications in the tracker, and a copy list for phones
+- Browser extension that fills in whole applications page by page, stops before the last button and notes sent ones in the tracker. Several saved jobs in a row. A copy list for phones
+- Job match: every resume scored against the ad, with the reasons
 - One-tap PDF with real text, links and headings for screen readers, plus plain text and a Word file that keeps the template's look
 - Section headings in English or German
 - Optional accounts, by invitation only: sync between devices, earlier versions, share links that can be turned off, password links, account deletion
@@ -60,6 +61,8 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 | `js/pdf.js`, `fonts/pdf/` | PDF export: copies the browser's layout, embeds the fonts, no library |
 | `js/docx.js` | Word export: header bands, side columns, headings and photo as in the template |
 | `js/track.js` | Tracker: stages with dates, board, list, search, statistics, CSV |
+| `js/fit.js` | How well a resume fits a job ad: kind of work, points shown, skills, years, musts |
+| `js/apply.js` | The windows for applying: details to copy, saved answers, all resumes, several jobs in a row |
 | `js/fields.js` | Turns a resume into form answers, for the copy list and the extension |
 | `autofill.html`, `extension/` | Browser extension that fills in forms. `extension/README.md` says how to build and publish it |
 | `js/score.js`, `data/words.txt` | Score, fixes and spelling. The word list is built from SCOWL (free licence, see `data/LICENSE-words.txt`) |
@@ -118,7 +121,7 @@ Without an account, everything stays in the visitor's browser storage. Clearing 
 
 ## Updating
 
-The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=33`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
+The HTML files load scripts and styles with a version number, such as `js/cloud.js?v=34`. Raise the number in all HTML files, and both numbers at the top of `sw.js`, when you change a script or style, so visitors get the new file straight away.
 
 ## Hosting
 

@@ -5,13 +5,16 @@
 - `link.js` runs only on the Opekhar site and takes over the resumes from the builder
 - `popup.*` is the window behind the icon
 - `background.js` runs the filling and remembers per tab which job was filled in
+- `drive.js` is the autopilot: it goes through all pages of an application and through several jobs in a row, and stops before sending
+- `pilot.js` tells it what kind of page is open, what is missing and which button leads on. It presses only "Next" and, on the job ad, "Apply"
+- `panel.js` is the small panel on the page. `round.*` is the page for several jobs in a row
 - `fill.js` is put into a page only after a click. It finds the fields, fills them in and reports what is left
 - `watch.js` comes after that and notices when the site confirms the application. `link.js` then hands it to the tracker
 - `page.js` runs in the page itself and hands a value to date pickers and lists that only listen to their own code
 - `answers.js` writes drafts for open questions, the same file as in the builder
 - `portals.js` lists known application systems. `offer.js` is the button there, only if the person switched it on
 
-It never submits, never ticks consent boxes, never answers questions the law protects, and has no server.
+It never submits, never ticks consent boxes, never types passwords, never solves robot checks, never answers questions the law protects, and has no server.
 
 ## After a change
 

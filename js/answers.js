@@ -188,7 +188,11 @@ how: how do you (approach|start|tackle|go about) (a new project|a problem|a new 
     }
     return out.slice(0, 3);
   }
-  return { draft, kindOf, kindsOf, able };
+  // What forms ask again and again and no resume says. The builder and the extension show the same list.
+  const ASK = [['salary', 'Salary you ask for', '45000'], ['start', 'Earliest start', '01.03.2027'], ['notice', 'Notice period', '4 weeks'], ['heard', 'How you find jobs', 'Company website'], ['street', 'Street and number', ''], ['zip', 'Postcode', ''], ['state', 'State or region', ''], ['country', 'Country', 'Germany'], ['salutation', 'Salutation, if you want', '']];
+  const YES = [['permit', 'Allowed to work in the country of the job'], ['sponsor', 'Need visa sponsorship'], ['relocate', 'Ready to move for a job'], ['licence', 'Driving licence'], ['adult', '18 or older'], ['travel', 'Ready to travel for work'], ['shifts', 'Ready to work shifts or weekends'], ['onsite', 'Can come to the office'], ['before', 'Worked or applied at this company before']];
+  const keep = a => Object.fromEntries([...ASK, ...YES, ['private']].map(([k]) => [k, String(a?.[k] ?? '').trim().slice(0, 300)]).filter(x => x[1]));
+  return { draft, kindOf, kindsOf, able, ASK, YES, keep };
 })();
 globalThis.OpekharAnswers = Answers;
 if (typeof module !== 'undefined') module.exports = Answers;

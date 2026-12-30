@@ -8,17 +8,17 @@ Opekhar: fill in job applications
 
 ## Short description
 
-Fills in job applications with your Opekhar resume, attaches the PDF and notes in your tracker what you sent.
+Fills in whole job applications, page by page, with your Opekhar resume and PDF. You check and send. Your tracker notes it.
 
 ## Description
 
 Opekhar puts your resume into application forms, so you don't have to type the same things again.
 
 1. Make your resume for free at opekhar-resume.vercel.app.
-2. Open the application form of a company.
-3. Click the Opekhar icon and choose "Fill in this page".
+2. Open a job on the company's own site.
+3. Click the Opekhar icon and choose "Fill in the whole application".
 
-It fills in your name and contact details, jobs, studies, languages and the answers you saved, such as salary and notice period. It attaches your resume and cover letter as PDF, and it goes on when the form has several pages. For open questions it writes a first draft from your resume and the job ad, with fixed rules and without AI. You check everything and send it yourself. When the site confirms the application, Opekhar notes it in your tracker with the company, the link and the date.
+It fills in your name and contact details, jobs, studies, languages and the answers you saved, such as salary and notice period. It attaches your resume and cover letter as PDF, goes from page to page, stops where only you can answer, and stops before the last button. Several saved jobs can be filled in one after the other. For open questions it writes a first draft from your resume and the job ad, with fixed rules and without AI. You check everything and send it yourself. When the site confirms the application, Opekhar notes it in your tracker with the company, the link and the date.
 
 What it never does:
 - It never sends an application.
@@ -43,7 +43,7 @@ Fill in job application forms with the person's own resume and note which applic
 - activeTab: read and fill in the form in the open tab after the person clicks.
 - scripting: put the fill-in script into that tab (a part of it runs in the page itself, because some date pickers only accept a value that way), and the small button on known application sites if the person switches it on.
 - storage: keep the resumes, saved answers and the list of sent applications in the browser.
-- Optional access to sites: asked for only when a form is built into the page from another site, or when the person switches on the button for known application sites or for every site with an application form.
+- Optional access to sites: asked for only when a form is on another site than the job ad, when the person starts several jobs in a row, or when the person switches on the button for known application sites or for every site with an application form.
 - Access to opekhar-resume.vercel.app: take over the resumes from the builder and hand sent applications to the tracker.
 - Remote code: none.
 
